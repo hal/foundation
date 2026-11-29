@@ -21,6 +21,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import static java.util.function.UnaryOperator.identity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,46 +31,46 @@ class CatalogQueryTest {
     @Test
     void emptyQueryProducesEmptyString() {
         var q = new CatalogQuery(null, ModelGraphType.ALL, 50, 0, Map.of());
-        assertEquals("", q.toQueryString());
+        assertEquals("", q.toQueryString(identity()));
     }
 
     @Test
     void allTypeNotInQueryString() {
         var q = new CatalogQuery(null, ModelGraphType.ALL, 50, 0, Map.of());
-        assertFalse(q.toQueryString().contains("type="));
+        assertFalse(q.toQueryString(identity()).contains("type="));
     }
 
     @Test
     void specificTypeInQueryString() {
         var q = new CatalogQuery(null, ModelGraphType.ATTRIBUTE, 50, 0, Map.of());
-        assertTrue(q.toQueryString().contains("type=attribute"));
+        assertTrue(q.toQueryString(identity()).contains("type=attribute"));
     }
 
     @Test
     void queryTextIncluded() {
         var q = new CatalogQuery("datasource", ModelGraphType.ALL, 50, 0, Map.of());
-        assertTrue(q.toQueryString().contains("q=datasource"));
+        assertTrue(q.toQueryString(identity()).contains("q=datasource"));
     }
 
     @Test
     void nonDefaultPaginationIncluded() {
         var q = new CatalogQuery(null, ModelGraphType.ALL, 25, 10, Map.of());
-        assertTrue(q.toQueryString().contains("limit=25"));
-        assertTrue(q.toQueryString().contains("offset=10"));
+        assertTrue(q.toQueryString(identity()).contains("limit=25"));
+        assertTrue(q.toQueryString(identity()).contains("offset=10"));
     }
 
     @Test
     void defaultPaginationOmitted() {
         var q = new CatalogQuery(null, ModelGraphType.ALL, 50, 0, Map.of());
-        assertFalse(q.toQueryString().contains("limit="));
-        assertFalse(q.toQueryString().contains("offset="));
+        assertFalse(q.toQueryString(identity()).contains("limit="));
+        assertFalse(q.toQueryString(identity()).contains("offset="));
     }
 
     @Test
     void facetsRendered() {
         var facets = Map.of(CatalogFacet.REQUIRED, (FacetValue) new FacetValue.Bool(true));
         var q = new CatalogQuery(null, ModelGraphType.ALL, 50, 0, facets);
-        assertTrue(q.toQueryString().contains("required=true"));
+        assertTrue(q.toQueryString(identity()).contains("required=true"));
     }
 
     @Test
@@ -79,10 +80,22 @@ class CatalogQueryTest {
                 CatalogFacet.STABILITY,
                 (FacetValue) new FacetValue.Multi(new LinkedHashSet<>(List.of("default", "community"))));
         var q = new CatalogQuery("test", ModelGraphType.ATTRIBUTE, 50, 0, facets);
-        String qs = q.toQueryString();
+        String qs = q.toQueryString(identity());
         assertTrue(qs.contains("q=test"));
         assertTrue(qs.contains("type=attribute"));
         assertTrue(qs.contains("required=true"));
         assertTrue(qs.contains("stability="));
+    }
+
+    @Test
+    void freeTextValuesAreEncoded() {
+        var facets = Map.of(CatalogFacet.STABILITY,
+                (FacetValue) new FacetValue.Multi(new LinkedHashSet<>(List.of("default", "community"))));
+        var q = new CatalogQuery("a&b", ModelGraphType.ATTRIBUTE, 25, 0, facets);
+        String qs = q.toQueryString(value -> "[" + value + "]");
+        assertTrue(qs.contains("q=[a&b]"));
+        assertTrue(qs.contains("stability=[default,community]"));
+        assertTrue(qs.contains("type=attribute"));
+        assertTrue(qs.contains("limit=25"));
     }
 }

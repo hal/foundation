@@ -20,12 +20,11 @@ import jakarta.inject.Inject;
 
 import org.jboss.elemento.logger.Logger;
 
-import elemental2.dom.RequestInit;
+import elemental2.core.Global;
 import elemental2.promise.Promise;
 import jsinterop.base.Js;
 import jsinterop.base.JsPropertyMap;
 
-import static elemental2.dom.DomGlobal.fetch;
 
 /**
  * Queries the MGT catalog API for faceted search across resources, attributes, operations, and capabilities.
@@ -45,41 +44,16 @@ public class ModelGraphCatalog {
     /** Queries the MGT catalog API with the given filter. Returns a promise that resolves to the catalog response. */
     public Promise<CatalogResponse> search(CatalogQuery query) {
         StringBuilder url = endpoint.api().append("catalog");
-        String queryString = query.toQueryString();
+        String queryString = query.toQueryString(Global::encodeURIComponent);
         if (!queryString.isEmpty()) {
             url.append("?").append(queryString);
         }
-
-        RequestInit init = RequestInit.create();
-        init.setMethod("GET");
-        init.setMode("cors");
-
-        logger.debug("Searching model graph catalog at %s", url);
-        return fetch(url.toString(), init)
-                .then(response -> {
-                    if (response.ok) {
-                        return response.json()
-                                .then(json -> {
-                                    CatalogResponse catalogResponse = (CatalogResponse) json;
-                                    logger.debug("Model graph catalog returned %d of %d results",
-                                            catalogResponse.results != null ? catalogResponse.results.length : 0,
-                                            catalogResponse.total);
-                                    return Promise.resolve(catalogResponse);
-                                })
-                                .catch_(error -> {
-                                    logger.error("Failed to parse model graph catalog response: %s",
-                                            String.valueOf(error));
-                                    return Promise.resolve(emptyCatalogResponse());
-                                });
-                    } else {
-                        logger.error("Model graph catalog search failed: %d", response.status);
-                        return Promise.resolve(emptyCatalogResponse());
-                    }
-                })
-                .catch_(error -> {
-                    logger.error("Model graph catalog search failed: %s", error);
-                    return Promise.resolve(emptyCatalogResponse());
-                });
+        return ModelGraphHttp.get(url.toString(), "Model graph catalog search", json -> {
+            CatalogResponse catalogResponse = (CatalogResponse) json;
+            logger.debug("Model graph catalog returned %d of %d results",
+                    catalogResponse.results != null ? catalogResponse.results.length : 0, catalogResponse.total);
+            return catalogResponse;
+        }, emptyCatalogResponse());
     }
 
     private CatalogResponse emptyCatalogResponse() {

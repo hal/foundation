@@ -25,6 +25,7 @@ import org.patternfly.component.pagination.PageInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static java.util.function.UnaryOperator.identity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -51,7 +52,7 @@ class CatalogStateTest {
     @Test
     void emptyStateHasNoFilters() {
         assertFalse(state.hasActiveFilters());
-        assertEquals("", state.buildQuery().toQueryString());
+        assertEquals("", state.buildQuery().toQueryString(identity()));
     }
 
     // ------------------------------------------------------ explicit type
@@ -188,7 +189,7 @@ class CatalogStateTest {
         assertEquals(ModelGraphType.ALL, state.effectiveType());
         assertFalse(state.typeSelection().implicit());
         assertFalse(state.hasActiveFilters());
-        assertEquals("", state.buildQuery().toQueryString());
+        assertEquals("", state.buildQuery().toQueryString(identity()));
     }
 
     @Test
@@ -256,7 +257,7 @@ class CatalogStateTest {
     void clearQuery() {
         state.query("connection");
         state.clearQuery();
-        assertEquals("", state.buildQuery().toQueryString());
+        assertEquals("", state.buildQuery().toQueryString(identity()));
     }
 
     // ------------------------------------------------------ BoolText query generation
@@ -264,21 +265,21 @@ class CatalogStateTest {
     @Test
     void boolTextWithTextProducesContainsQuery() {
         state.applyFacetValue(CatalogFacet.DECLARES_CAP, new FacetValue.BoolText(true, "datasource"));
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("declaresCap=contains:datasource"));
     }
 
     @Test
     void boolTextWithEmptyTextProducesBooleanQuery() {
         state.applyFacetValue(CatalogFacet.DECLARES_CAP, new FacetValue.BoolText(true, ""));
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("declaresCap=true"));
     }
 
     @Test
     void boolTextWithNullTextProducesBooleanQuery() {
         state.applyFacetValue(CatalogFacet.DECLARES_CAP, new FacetValue.BoolText(true, null));
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("declaresCap=true"));
     }
 
@@ -298,7 +299,7 @@ class CatalogStateTest {
         state.applyFacetValue(CatalogFacet.DECLARES_CAP, new FacetValue.BoolText(true, "elytron"));
         FacetValue fv = state.facetValue(CatalogFacet.DECLARES_CAP);
         assertEquals("elytron", ((FacetValue.BoolText) fv).text());
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("declaresCap=contains:elytron"));
         assertFalse(qs.contains("datasource"));
     }
@@ -307,7 +308,7 @@ class CatalogStateTest {
     void refsCapTextFilterIndependentOfDeclaresCap() {
         state.applyFacetValue(CatalogFacet.DECLARES_CAP, new FacetValue.BoolText(true, "datasource"));
         state.applyFacetValue(CatalogFacet.REFS_CAP, new FacetValue.BoolText(true, "elytron"));
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("declaresCap=contains:datasource"));
         assertTrue(qs.contains("refsCap=contains:elytron"));
     }
@@ -345,7 +346,7 @@ class CatalogStateTest {
         state.applyFacetValue(CatalogFacet.DECLARES_CAP, new FacetValue.Bool(false));
         FacetValue fv = state.facetValue(CatalogFacet.DECLARES_CAP);
         assertInstanceOf(FacetValue.Bool.class, fv);
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("declaresCap=false"));
         assertFalse(qs.contains("contains"));
     }
@@ -357,7 +358,7 @@ class CatalogStateTest {
         state.selectType(ModelGraphType.ATTRIBUTE);
         state.applyFacetValue(CatalogFacet.REQUIRED, new FacetValue.Bool(true));
         state.query("test");
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("type=attribute"));
         assertTrue(qs.contains("required=true"));
         assertTrue(qs.contains("q=test"));
@@ -368,7 +369,7 @@ class CatalogStateTest {
         state.selectType(ModelGraphType.ATTRIBUTE);
         state.applyFacetValue(CatalogFacet.REQUIRED, new FacetValue.Bool(true));
         state.applyFacetValue(CatalogFacet.NILLABLE, new FacetValue.Bool(false));
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("required=true"));
         assertTrue(qs.contains("nillable=false"));
     }
@@ -378,7 +379,7 @@ class CatalogStateTest {
         state.selectType(ModelGraphType.ATTRIBUTE);
         state.applyFacetValue(CatalogFacet.ACCESS_TYPE,
                 new FacetValue.Multi(new LinkedHashSet<>(List.of("read-write", "metric"))));
-        String qs = state.buildQuery().toQueryString();
+        String qs = state.buildQuery().toQueryString(identity());
         assertTrue(qs.contains("accessType="));
         assertTrue(qs.contains("read-write"));
         assertTrue(qs.contains("metric"));

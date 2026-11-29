@@ -20,10 +20,10 @@ import jakarta.inject.Inject;
 
 import org.jboss.elemento.logger.Logger;
 
-import elemental2.dom.RequestInit;
 import elemental2.promise.Promise;
 
-import static elemental2.dom.DomGlobal.fetch;
+import static elemental2.core.Global.encodeURIComponent;
+
 
 /**
  * Queries the MGT search API for resources, attributes, operations, and capabilities matching a given term.
@@ -54,37 +54,12 @@ public class ModelGraphSearch {
      * promise that resolves to the array of search results or an empty array if the request fails.
      */
     public Promise<SearchResult[]> search(String term, int limit) {
-        String url = endpoint.api().append("search?q=").append(term).append("&limit=").append(limit).toString();
-
-        RequestInit init = RequestInit.create();
-        init.setMethod("GET");
-        init.setMode("cors");
-
-        logger.debug("Searching model graph at %s", url);
-        return fetch(url, init)
-                .then(response -> {
-                    if (response.ok) {
-                        return response.json()
-                                .then(json -> {
-                                    SearchResponse searchResponse = (SearchResponse) json;
-                                    SearchResult[] results = searchResponse.results;
-                                    logger.debug("Model graph returned %d results for '%s'",
-                                            results != null ? results.length : 0, term);
-                                    return Promise.resolve(results != null ? results : new SearchResult[0]);
-                                })
-                                .catch_(error -> {
-                                    logger.error("Failed to parse model graph search response: %s",
-                                            String.valueOf(error));
-                                    return Promise.resolve(new SearchResult[0]);
-                                });
-                    } else {
-                        logger.error("Model graph search failed: %d", response.status);
-                        return Promise.resolve(new SearchResult[0]);
-                    }
-                })
-                .catch_(error -> {
-                    logger.error("Model graph search failed: %s", error);
-                    return Promise.resolve(new SearchResult[0]);
-                });
+        String url = endpoint.api().append("search?q=").append(encodeURIComponent(term))
+                .append("&limit=").append(limit).toString();
+        return ModelGraphHttp.get(url, "Model graph search", json -> {
+            SearchResult[] results = ((SearchResponse) json).results;
+            logger.debug("Model graph returned %d results for '%s'", results != null ? results.length : 0, term);
+            return results != null ? results : new SearchResult[0];
+        }, new SearchResult[0]);
     }
 }

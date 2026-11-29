@@ -18,6 +18,7 @@ package org.jboss.hal.mgt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 public record CatalogQuery(
         String q,
@@ -33,16 +34,21 @@ public record CatalogQuery(
     private static final int DEFAULT_LIMIT = 50;
     private static final int DEFAULT_OFFSET = 0;
 
-    public String toQueryString() {
+    /**
+     * Returns the query string (without leading {@code ?}). Free-text values ({@code q} and facet values) are encoded using
+     * the given encoder. In the browser pass {@code Global::encodeURIComponent}; tests can pass
+     * {@code UnaryOperator.identity()}.
+     */
+    public String toQueryString(UnaryOperator<String> encoder) {
         List<String> params = new ArrayList<>();
         if (q != null && !q.isEmpty()) {
-            params.add("q=" + q);
+            params.add("q=" + encoder.apply(q));
         }
         if (type != ModelGraphType.ALL) {
             params.add("type=" + type.type);
         }
         for (Map.Entry<CatalogFacet, FacetValue> entry : facets.entrySet()) {
-            params.add(entry.getKey().key + "=" + entry.getValue().toQueryParam());
+            params.add(entry.getKey().key + "=" + encoder.apply(entry.getValue().toQueryParam()));
         }
         if (limit != DEFAULT_LIMIT) {
             params.add("limit=" + limit);
