@@ -19,7 +19,6 @@ import org.gwtproject.safehtml.shared.SafeHtmlUtils;
 import org.jboss.elemento.By;
 import org.jboss.elemento.Id;
 import org.jboss.elemento.IsElement;
-import org.jboss.hal.mgt.ModelGraphAvailabilityEvent;
 import org.jboss.hal.resources.Urls;
 import org.patternfly.component.menu.MenuToggleType;
 import org.patternfly.component.menu.SingleSelect;
@@ -152,10 +151,6 @@ public class ModelGraphIndicator implements IsElement<HTMLElement>, OuiaSupport<
     }
 
     public void refresh() {
-        uic().modelGraphConnection().ping()
-                .then(available -> {
-                    ModelGraphAvailabilityEvent.dispatch(available);
-                    return null;
-                });
+        uic().modelGraphConnection().ping();
     }
 }

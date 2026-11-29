@@ -17,15 +17,20 @@ package org.jboss.hal.mgt;
 
 import java.util.function.Consumer;
 
+import org.gwtproject.event.shared.HandlerRegistration;
 import org.jboss.hal.event.UIEvent;
 
 import elemental2.dom.CustomEvent;
+import elemental2.dom.EventListener;
 
 import static elemental2.dom.DomGlobal.document;
 
 /**
- * UI event dispatched on {@code document.body} when MGT availability changes. Carries a boolean payload indicating
- * whether the MGT sidecar container is available.
+ * UI event dispatched on {@code document.body} when MGT availability changes. Carries a boolean payload indicating whether an
+ * MGT sidecar container is available.
+ *
+ * <p>The event is dispatched by {@link ModelGraphConnection} only, after a {@link ModelGraphConnection#ping() ping} changed the
+ * availability (the first ping always dispatches an event). To trigger a check, call {@link ModelGraphConnection#ping()}.
  */
 public interface ModelGraphAvailabilityEvent extends UIEvent {
 
@@ -36,19 +41,14 @@ public interface ModelGraphAvailabilityEvent extends UIEvent {
         public boolean available;
     }
 
-    /** Dispatches an availability event on {@code document.body}. */
-    static void dispatch(boolean available) {
-        Details details = new Details();
-        details.available = available;
-        document.body.dispatchEvent(UIEvent.create(TYPE, details));
-    }
-
-    /** Registers a listener for availability events on {@code document.body}. */
+    /**
+     * Registers a listener for availability events on {@code document.body}. Remove the listener using the returned
+     * registration if the listening component is shorter-lived than the application.
+     */
     @SuppressWarnings("unchecked")
-    static void listen(Consumer<Details> listener) {
-        document.body.addEventListener(TYPE, event -> {
-            CustomEvent<Details> customEvent = (CustomEvent<Details>) event;
-            listener.accept(customEvent.detail);
-        });
+    static HandlerRegistration listen(Consumer<Details> listener) {
+        EventListener eventListener = event -> listener.accept(((CustomEvent<Details>) event).detail);
+        document.body.addEventListener(TYPE, eventListener);
+        return () -> document.body.removeEventListener(TYPE, eventListener);
     }
 }

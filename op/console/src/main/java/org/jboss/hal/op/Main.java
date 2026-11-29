@@ -21,7 +21,6 @@ import jakarta.inject.Inject;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.elemento.router.PlaceManager;
 import org.jboss.hal.core.ActivityTracker;
-import org.jboss.hal.mgt.ModelGraphAvailabilityEvent;
 import org.jboss.hal.mgt.ModelGraphConnection;
 import org.jboss.hal.op.bootstrap.Bootstrap;
 import org.jboss.hal.op.bootstrap.BootstrapError;
@@ -76,16 +75,10 @@ public class Main {
         insertFirst(document.body, skeleton(endpointStorage, placeManager, navigation));
         placeManager.start();
         UniversalSearch.registerShortcut();
-        modelGraphConnection.ping().then(available -> {
-            ModelGraphAvailabilityEvent.dispatch(available);
-            return null;
-        });
+        modelGraphConnection.ping();
 
         new ActivityTracker(
-                () -> modelGraphConnection.ping().then(available -> {
-                    ModelGraphAvailabilityEvent.dispatch(available);
-                    return null;
-                }),
+                modelGraphConnection::ping,
                 () -> {
                     // pause any polling intervals
                 }).start();

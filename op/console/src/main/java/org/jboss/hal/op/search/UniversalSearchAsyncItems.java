@@ -50,13 +50,13 @@ class UniversalSearchAsyncItems implements AsyncItems<MenuList, MenuItem> {
     private final HasValue<String> valueProvider;
     private final ResourceAddressAsyncItems addressItems;
     private final ModelGraphSearchAsyncItems mgtItems;
-    private final boolean mgtAvailable;
+    private final ModelGraphConnection modelGraphConnection;
 
     UniversalSearchAsyncItems(HasValue<String> valueProvider, ModelGraphConnection modelGraphConnection, ModelGraphSearch modelGraphSearch) {
         this.valueProvider = valueProvider;
         this.addressItems = new ResourceAddressAsyncItems(valueProvider);
         this.mgtItems = new ModelGraphSearchAsyncItems(valueProvider, modelGraphSearch);
-        this.mgtAvailable = modelGraphConnection.available();
+        this.modelGraphConnection = modelGraphConnection;
     }
 
     @Override
@@ -66,7 +66,7 @@ class UniversalSearchAsyncItems implements AsyncItems<MenuList, MenuItem> {
             return Promise.resolve(emptyList());
         }
         if (ModelGraphSearchAsyncItems.hasTypeFilter(value)) {
-            if (mgtAvailable) {
+            if (modelGraphConnection.available()) {
                 return mgtItems.apply(menuList);
             }
             return Promise.resolve(emptyList());
@@ -74,7 +74,7 @@ class UniversalSearchAsyncItems implements AsyncItems<MenuList, MenuItem> {
         if (value.startsWith("/")) {
             return addressItems.apply(menuList);
         }
-        if (mgtAvailable) {
+        if (modelGraphConnection.available()) {
             return mgtItems.apply(menuList);
         }
         return Promise.resolve(emptyList());

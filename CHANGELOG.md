@@ -7,6 +7,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Fall back to the model graph (MGT) container of the previous major version when connected to a WildFly snapshot version that has no matching container yet (e.g. use MGT for WildFly 42.0 when connected to 43.0.0-SNAPSHOT)
+- Add the `model-graph-port` setting to override the port of the MGT container (stored in the `hal-cookie-model-graph-port` cookie)
+
+### Fixed
+
+- Only accept MGT containers whose identity matches the expected WildFly version
+- URL-encode search terms, catalog filters, and capability names in requests to the model graph
+- Keep the universal search in sync with model graph availability (placeholder and model graph results no longer depend on the availability at the time the search was opened)
+
 ## [0.6.7] - 2026-11-27
 
 ### Added

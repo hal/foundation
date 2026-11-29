@@ -25,6 +25,7 @@ import elemental2.promise.Promise;
 
 import static org.jboss.hal.env.Settings.DEFAULT_LOCALE;
 import static org.jboss.hal.env.Settings.Key.LOCALE;
+import static org.jboss.hal.env.Settings.Key.MODEL_GRAPH_PORT;
 import static org.jboss.hal.env.Settings.Key.RUN_AS;
 import static org.jboss.hal.env.Settings.Key.SHOW_GLOBAL_OPERATIONS;
 import static org.jboss.hal.env.Settings.Key.TITLE;
@@ -47,6 +48,7 @@ class LoadSettings implements Task<FlowContext> {
         settings.load(TITLE, Names.BROWSER_DEFAULT_TITLE);
         settings.load(LOCALE, DEFAULT_LOCALE);
         settings.load(SHOW_GLOBAL_OPERATIONS, false);
+        settings.load(MODEL_GRAPH_PORT, null);
         settings.load(RUN_AS, null);
         logger.info("Settings: %s", settings);
         return Promise.resolve(context);

@@ -13,61 +13,30 @@
  * @externs
  */
 
-// ------------------------------------------------------ SearchResponse
+// ------------------------------------------------------ AccessTypeCounts
 
 /** @record */
-function SearchResponse() {}
+function AccessTypeCounts() {}
 
-/** @type {!Array<!SearchResult>} */
-SearchResponse.prototype.results;
+/** @type {number} */
+AccessTypeCounts.prototype['read-write'];
 
-// ------------------------------------------------------ SearchResult
+/** @type {number} */
+AccessTypeCounts.prototype['read-only'];
 
-/** @record */
-function SearchResult() {}
+/** @type {number} */
+AccessTypeCounts.prototype.metric;
 
-/** @type {string} */
-SearchResult.prototype.type;
-
-/** @type {string} */
-SearchResult.prototype.name;
-
-/** @type {?string} */
-SearchResult.prototype.description;
-
-/** @type {?string} */
-SearchResult.prototype.address;
-
-/** @type {?boolean} */
-SearchResult.prototype.singleton;
-
-/** @type {?Array<!ResourceRef>} */
-SearchResult.prototype.providedBy;
-
-/** @type {?string} */
-SearchResult.prototype.stability;
-
-// ------------------------------------------------------ ResourceRef
+// ------------------------------------------------------ BooleanCounts
 
 /** @record */
-function ResourceRef() {}
+function BooleanCounts() {}
 
-/** @type {string} */
-ResourceRef.prototype.name;
+/** @type {number} */
+BooleanCounts.prototype['true'];
 
-/** @type {string} */
-ResourceRef.prototype.address;
-
-// ------------------------------------------------------ CapabilityReferencesResponse
-
-/** @record */
-function CapabilityReferencesResponse() {}
-
-/** @type {string} */
-CapabilityReferencesResponse.prototype.capability;
-
-/** @type {!Array<!CapabilityReference>} */
-CapabilityReferencesResponse.prototype.references;
+/** @type {number} */
+BooleanCounts.prototype['false'];
 
 // ------------------------------------------------------ CapabilityReference
 
@@ -89,124 +58,16 @@ CapabilityReference.prototype.attributeStability;
 /** @type {?string} */
 CapabilityReference.prototype.resourceStability;
 
-// ------------------------------------------------------ CatalogResponse
+// ------------------------------------------------------ CapabilityReferencesResponse
 
 /** @record */
-function CatalogResponse() {}
-
-/** @type {!Array<!CatalogResult>} */
-CatalogResponse.prototype.results;
-
-/** @type {?CatalogFacets} */
-CatalogResponse.prototype.facets;
-
-/** @type {number} */
-CatalogResponse.prototype.total;
-
-/** @type {number} */
-CatalogResponse.prototype.limit;
-
-/** @type {number} */
-CatalogResponse.prototype.offset;
-
-// ------------------------------------------------------ CatalogResult
-
-/** @record */
-function CatalogResult() {}
+function CapabilityReferencesResponse() {}
 
 /** @type {string} */
-CatalogResult.prototype.type;
+CapabilityReferencesResponse.prototype.capability;
 
-/** @type {string} */
-CatalogResult.prototype.name;
-
-/** @type {?string} */
-CatalogResult.prototype.description;
-
-/** @type {?string} */
-CatalogResult.prototype.resourceAddress;
-
-/** @type {?string} */
-CatalogResult.prototype.stability;
-
-/** @type {boolean} */
-CatalogResult.prototype.deprecated;
-
-/** @type {?CatalogProperties} */
-CatalogResult.prototype.properties;
-
-// ------------------------------------------------------ CatalogProperties
-
-/** @record */
-function CatalogProperties() {}
-
-/** @type {?string} */
-CatalogProperties.prototype.dataType;
-
-/** @type {?string} */
-CatalogProperties.prototype.accessType;
-
-/** @type {?string} */
-CatalogProperties.prototype.storage;
-
-/** @type {?string} */
-CatalogProperties.prototype.restart;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.required;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.nillable;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.expressions;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.sensitive;
-
-/** @type {?string} */
-CatalogProperties.prototype.unit;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.readOnly;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.runtimeOnly;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.global;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.hasParams;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.hasReturnValue;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.singleton;
-
-/** @type {?Array<string>} */
-CatalogProperties.prototype.capabilities;
-
-/** @type {?boolean} */
-CatalogProperties.prototype.definesAttrGroups;
-
-/** @type {?string} */
-CatalogProperties.prototype.capabilityReference;
-
-/** @type {?Array<!DeclaringResource>} */
-CatalogProperties.prototype.declaringResources;
-
-// ------------------------------------------------------ DeclaringResource
-
-/** @record */
-function DeclaringResource() {}
-
-/** @type {string} */
-DeclaringResource.prototype.address;
-
-/** @type {?string} */
-DeclaringResource.prototype.stability;
+/** @type {!Array<!CapabilityReference>} */
+CapabilityReferencesResponse.prototype.references;
 
 // ------------------------------------------------------ CatalogFacets
 
@@ -285,50 +146,113 @@ CatalogFacets.prototype.hasParams;
 /** @type {?BooleanCounts} */
 CatalogFacets.prototype.hasReturnValue;
 
-// ------------------------------------------------------ BooleanCounts
+// ------------------------------------------------------ CatalogProperties
 
 /** @record */
-function BooleanCounts() {}
+function CatalogProperties() {}
 
-/** @type {number} */
-BooleanCounts.prototype['true'];
+/** @type {?string} */
+CatalogProperties.prototype.dataType;
 
-/** @type {number} */
-BooleanCounts.prototype['false'];
+/** @type {?string} */
+CatalogProperties.prototype.accessType;
 
-// ------------------------------------------------------ TypeCounts
+/** @type {?string} */
+CatalogProperties.prototype.storage;
+
+/** @type {?string} */
+CatalogProperties.prototype.restart;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.required;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.nillable;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.expressions;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.sensitive;
+
+/** @type {?string} */
+CatalogProperties.prototype.unit;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.readOnly;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.runtimeOnly;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.global;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.hasParams;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.hasReturnValue;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.singleton;
+
+/** @type {?Array<string>} */
+CatalogProperties.prototype.capabilities;
+
+/** @type {?boolean} */
+CatalogProperties.prototype.definesAttrGroups;
+
+/** @type {?string} */
+CatalogProperties.prototype.capabilityReference;
+
+/** @type {?Array<!DeclaringResource>} */
+CatalogProperties.prototype.declaringResources;
+
+// ------------------------------------------------------ CatalogResponse
 
 /** @record */
-function TypeCounts() {}
+function CatalogResponse() {}
+
+/** @type {!Array<!CatalogResult>} */
+CatalogResponse.prototype.results;
+
+/** @type {?CatalogFacets} */
+CatalogResponse.prototype.facets;
 
 /** @type {number} */
-TypeCounts.prototype.resource;
+CatalogResponse.prototype.total;
 
 /** @type {number} */
-TypeCounts.prototype.attribute;
+CatalogResponse.prototype.limit;
 
 /** @type {number} */
-TypeCounts.prototype.operation;
+CatalogResponse.prototype.offset;
 
-/** @type {number} */
-TypeCounts.prototype.capability;
-
-// ------------------------------------------------------ StabilityCounts
+// ------------------------------------------------------ CatalogResult
 
 /** @record */
-function StabilityCounts() {}
+function CatalogResult() {}
 
-/** @type {number} */
-StabilityCounts.prototype['default'];
+/** @type {string} */
+CatalogResult.prototype.type;
 
-/** @type {number} */
-StabilityCounts.prototype.community;
+/** @type {string} */
+CatalogResult.prototype.name;
 
-/** @type {number} */
-StabilityCounts.prototype.preview;
+/** @type {?string} */
+CatalogResult.prototype.description;
 
-/** @type {number} */
-StabilityCounts.prototype.experimental;
+/** @type {?string} */
+CatalogResult.prototype.resourceAddress;
+
+/** @type {?string} */
+CatalogResult.prototype.stability;
+
+/** @type {boolean} */
+CatalogResult.prototype.deprecated;
+
+/** @type {?CatalogProperties} */
+CatalogResult.prototype.properties;
 
 // ------------------------------------------------------ DataTypeCounts
 
@@ -371,30 +295,41 @@ DataTypeCounts.prototype['list-simple'];
 /** @type {number} */
 DataTypeCounts.prototype['list-object'];
 
-// ------------------------------------------------------ AccessTypeCounts
+// ------------------------------------------------------ DeclaringResource
 
 /** @record */
-function AccessTypeCounts() {}
+function DeclaringResource() {}
 
-/** @type {number} */
-AccessTypeCounts.prototype['read-write'];
+/** @type {string} */
+DeclaringResource.prototype.address;
 
-/** @type {number} */
-AccessTypeCounts.prototype['read-only'];
+/** @type {?string} */
+DeclaringResource.prototype.stability;
 
-/** @type {number} */
-AccessTypeCounts.prototype.metric;
-
-// ------------------------------------------------------ StorageCounts
+// ------------------------------------------------------ ModelGraphIdentity
 
 /** @record */
-function StorageCounts() {}
+function ModelGraphIdentity() {}
 
-/** @type {number} */
-StorageCounts.prototype.configuration;
+/** @type {?string} */
+ModelGraphIdentity.prototype.type;
 
-/** @type {number} */
-StorageCounts.prototype.runtime;
+/** @type {?string} */
+ModelGraphIdentity.prototype.identifier;
+
+/** @type {?string} */
+ModelGraphIdentity.prototype.version;
+
+// ------------------------------------------------------ ResourceRef
+
+/** @record */
+function ResourceRef() {}
+
+/** @type {string} */
+ResourceRef.prototype.name;
+
+/** @type {string} */
+ResourceRef.prototype.address;
 
 // ------------------------------------------------------ RestartCounts
 
@@ -412,3 +347,82 @@ RestartCounts.prototype['resource-services'];
 
 /** @type {number} */
 RestartCounts.prototype.jvm;
+
+// ------------------------------------------------------ SearchResponse
+
+/** @record */
+function SearchResponse() {}
+
+/** @type {!Array<!SearchResult>} */
+SearchResponse.prototype.results;
+
+// ------------------------------------------------------ SearchResult
+
+/** @record */
+function SearchResult() {}
+
+/** @type {string} */
+SearchResult.prototype.type;
+
+/** @type {string} */
+SearchResult.prototype.name;
+
+/** @type {?string} */
+SearchResult.prototype.description;
+
+/** @type {?string} */
+SearchResult.prototype.address;
+
+/** @type {?boolean} */
+SearchResult.prototype.singleton;
+
+/** @type {?Array<!ResourceRef>} */
+SearchResult.prototype.providedBy;
+
+/** @type {?string} */
+SearchResult.prototype.stability;
+
+// ------------------------------------------------------ StabilityCounts
+
+/** @record */
+function StabilityCounts() {}
+
+/** @type {number} */
+StabilityCounts.prototype['default'];
+
+/** @type {number} */
+StabilityCounts.prototype.community;
+
+/** @type {number} */
+StabilityCounts.prototype.preview;
+
+/** @type {number} */
+StabilityCounts.prototype.experimental;
+
+// ------------------------------------------------------ StorageCounts
+
+/** @record */
+function StorageCounts() {}
+
+/** @type {number} */
+StorageCounts.prototype.configuration;
+
+/** @type {number} */
+StorageCounts.prototype.runtime;
+
+// ------------------------------------------------------ TypeCounts
+
+/** @record */
+function TypeCounts() {}
+
+/** @type {number} */
+TypeCounts.prototype.resource;
+
+/** @type {number} */
+TypeCounts.prototype.attribute;
+
+/** @type {number} */
+TypeCounts.prototype.operation;
+
+/** @type {number} */
+TypeCounts.prototype.capability;

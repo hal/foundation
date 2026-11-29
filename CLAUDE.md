@@ -141,7 +141,7 @@ Style: 4-space indent, UTF-8, max line length 128, LF line endings.
 
 **Data Layer**: DMR operations for WildFly management API communication. PouchDB-based local database for caching. Async/Promise-based API pattern throughout.
 
-**Model Graph Tools (MGT)**: The `mgt` module integrates with the MGT sidecar container — a Neo4j-backed service that indexes the WildFly management model. Provides REST client, DTOs, availability events, catalog search, and endpoint management. The `mgt` module is a pure data/service layer; it does not dispatch UI events — callers decide how to react to results (e.g., by dispatching `ModelGraphAvailabilityEvent`).
+**Model Graph Tools (MGT)**: The `mgt` module integrates with the MGT sidecar container — a Neo4j-backed service that indexes the WildFly management model. Provides REST client, DTOs, availability events, catalog search, and endpoint management. `ModelGraphConnection` is the single owner of MGT availability: `ping()` probes the MGT container and dispatches `ModelGraphAvailabilityEvent` whenever availability changes (the first ping always dispatches). No other class dispatches this event; components depending on availability listen to it instead of caching `available()`.
 
 **Key Services**:
 - `Dispatcher` — executes DMR operations against WildFly

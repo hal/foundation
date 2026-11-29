@@ -23,6 +23,7 @@ import org.jboss.elemento.By;
 import org.jboss.elemento.EventType;
 import org.jboss.elemento.Id;
 import org.jboss.elemento.flow.FlowContext;
+import org.jboss.hal.mgt.ModelGraphAvailabilityEvent;
 import org.jboss.hal.mgt.ModelGraphConnection;
 import org.jboss.hal.mgt.ModelGraphSearch;
 import org.jboss.hal.mgt.ResourceRef;
@@ -155,6 +156,7 @@ public class UniversalSearchBox {
     /** Set when an address segment is selected via the menu to prevent the Enter keyup from triggering resolution. */
     private boolean addressSegmentSelected;
     private HandlerRegistration outsideClickHandler;
+    private HandlerRegistration availabilityHandler;
 
     UniversalSearchBox(HTMLElement trigger) {
         this.trigger = trigger;
@@ -163,7 +165,7 @@ public class UniversalSearchBox {
         ModelGraphConnection modelGraphConnection = uic().modelGraphConnection();
         ModelGraphSearch modelGraphSearch = uic().modelGraphSearch();
         UniversalSearchAsyncItems asyncItems = new UniversalSearchAsyncItems(searchInput, modelGraphConnection, modelGraphSearch);
-        searchInput.placeholder(modelGraphConnection.available() ? PLACEHOLDER_MGT : PLACEHOLDER_ADDRESS_ONLY)
+        searchInput.placeholder(placeholder(modelGraphConnection.available()))
                 .addMenu(menu(menu, SelectionMode.click).scrollable()
                         .addContent(menuContent()
                                 .addList(menuList = menuList()
@@ -191,6 +193,11 @@ public class UniversalSearchBox {
         modal.open();
         searchInput.input().element().focus();
         outsideClickHandler = bind(document, EventType.click.name, this::onOutsideClick);
+        availabilityHandler = ModelGraphAvailabilityEvent.listen(details -> searchInput.placeholder(placeholder(details.available)));
+    }
+
+    private static String placeholder(boolean mgtAvailable) {
+        return mgtAvailable ? PLACEHOLDER_MGT : PLACEHOLDER_ADDRESS_ONLY;
     }
 
     // ------------------------------------------------------ event handlers
@@ -597,6 +604,10 @@ public class UniversalSearchBox {
         if (outsideClickHandler != null) {
             outsideClickHandler.removeHandler();
             outsideClickHandler = null;
+        }
+        if (availabilityHandler != null) {
+            availabilityHandler.removeHandler();
+            availabilityHandler = null;
         }
         searchInput.collapse(false);
         menuList.reset();

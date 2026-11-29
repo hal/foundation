@@ -121,6 +121,12 @@ public class Settings {
         /** Whether to show global operations in the model browser. */
         SHOW_GLOBAL_OPERATIONS("show-global-operations", true),
 
+        /**
+         * Port of the MGT container to use instead of the one derived from the WildFly version. Useful if no MGT container
+         * matches the connected WildFly version.
+         */
+        MODEL_GRAPH_PORT("model-graph-port", true),
+
         /** Roles to impersonate (session-scoped); multiple roles are separated by commas. */
         RUN_AS("run-as", false),
 
@@ -133,6 +139,7 @@ public class Settings {
                 case "title" -> TITLE;
                 case "locale" -> LOCALE;
                 case "show-global-operations" -> SHOW_GLOBAL_OPERATIONS;
+                case "model-graph-port" -> MODEL_GRAPH_PORT;
                 case "run-as" -> RUN_AS;
                 default -> UNDEFINED;
             };
