@@ -98,4 +98,11 @@ class CatalogQueryTest {
         assertTrue(qs.contains("type=attribute"));
         assertTrue(qs.contains("limit=25"));
     }
+
+    @Test
+    void capabilityTextFacetIsEncoded() {
+        var facets = Map.of(CatalogFacet.DECLARES_CAP, (FacetValue) new FacetValue.BoolText(true, "a&b"));
+        var q = new CatalogQuery(null, ModelGraphType.ALL, 50, 0, facets);
+        assertEquals("declaresCap=[contains:a&b]", q.toQueryString(value -> "[" + value + "]"));
+    }
 }
