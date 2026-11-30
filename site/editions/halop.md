@@ -1,5 +1,5 @@
 ---
-description: halOP deployment modes — bundled with WildFly via Galleon, standalone JVM/native server, container image, and development setup.
+description: halOP deployment modes — bundled with WildFly Preview, provisioned on WildFly via Galleon, standalone JVM/native server, container image, and development setup.
 ---
 
 # halOP (HAL On Premise)
@@ -30,9 +30,57 @@ Then connect halOP (standalone, container, or dev mode) to `http://localhost:942
 
 halOP supports multiple deployment modes to fit different environments and use cases.
 
-### Bundled with WildFly
+### Bundled with WildFly Preview
 
-In this mode halOP is bundled with WildFly and can be used out of the box. halOP is available as a preview [feature pack](https://central.sonatype.com/artifact/org.jboss.hal/hal-op-feature-pack) that can be provisioned with [Galleon](https://github.com/wildfly/galleon). The feature pack mounts an additional HTTP endpoint on the management interface at http://localhost:9990/halop.
+[WildFly Preview](https://docs.wildfly.org/wildfly-preview/) ships with halOP as a preview feature. A WildFly Preview server serves halOP at `/halop` on the HTTP management interface, while the current HAL console remains available, unchanged, at `/console`. You can try halOP without installing anything extra and always fall back to the current console.
+
+1. Add a management user and start the server:
+
+    ```bash
+    bin/add-user.sh -u admin -p admin --silent
+    bin/standalone.sh
+    ```
+
+2. Open http://localhost:9990/halop
+
+No `--stability` flag is needed, because `preview` is the default stability level of WildFly Preview.
+
+**How it works:**
+
+halOP ships as a WildFly subsystem (`halop`). The subsystem registers the additional `/halop` context on the HTTP management interface, the same way the `health` and `metrics` subsystems register their contexts. Like the current console, the static console resources are served without authentication. Every management operation halOP performs goes through the `/management` endpoint and is authenticated and authorized as usual.
+
+**Configurations:**
+
+The `halop` subsystem is part of the default standalone configurations of WildFly Preview: `standalone.xml`, `standalone-ha.xml`, `standalone-full.xml`, `standalone-full-ha.xml`, `standalone-microprofile.xml` and `standalone-microprofile-ha.xml`.
+
+To add halOP to an existing configuration that doesn't contain the subsystem yet, run these CLI operations on a server running at `preview` or `experimental` stability:
+
+```
+/extension=org.jboss.hal.op:add
+/subsystem=halop:add
+```
+
+To provision a custom server with Galleon or Glow, use the `halop` layer. It depends only on the `management` layer.
+
+**Disabling halOP:**
+
+To disable halOP, remove the subsystem:
+
+```
+/subsystem=halop:remove
+```
+
+Setting `console-enabled=false` on the HTTP management interface disables the current console only, not `/halop`.
+
+**Limitations:**
+
+- halOP doesn't support managed domains. The subsystem isn't available in domain profiles or host configurations.
+- The `/halop` context path is fixed and can't be configured.
+- Deep links whose path contains a dot (for example a system property named `jboss.bind.address`) return 404 when you reload the page.
+
+### Bundled with WildFly (Feature Pack)
+
+To use halOP with standard WildFly, provision it on top of WildFly using the preview [feature pack](https://central.sonatype.com/artifact/org.jboss.hal/hal-op-feature-pack) and [Galleon](https://github.com/wildfly/galleon). The feature pack mounts an additional HTTP endpoint on the management interface at http://localhost:9990/halop.
 
 **Maven Coordinates:**
 
