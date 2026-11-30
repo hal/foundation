@@ -69,9 +69,11 @@ public class MapViewItem extends AbstractViewItem {
 
     @Override
     public boolean canHighlight(Highlight highlight) {
-        for (Property property : attribute().value().asPropertyList()) {
-            if (highlight.name().equals(property.getName())) {
-                return true;
+        if (attribute().value().isDefined()) {
+            for (Property property : attribute().value().asPropertyList()) {
+                if (highlight.name().equals(property.getName())) {
+                    return true;
+                }
             }
         }
         return false;

@@ -180,7 +180,7 @@ public class Settings {
 
         /** Returns the value as an integer, falling back to the given default on parse errors. */
         public int asInt(int defaultValue) {
-            if (value != null) {
+            if (value != null && defined()) {
                 try {
                     return Integer.parseInt(value);
                 } catch (NumberFormatException e) {
