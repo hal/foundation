@@ -18,9 +18,9 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAgeExclude:
-  - "@patternfly-java/charts@0.15.0 || 0.15.1"
-  - "@patternfly-java/core@0.15.0 || 0.15.1"
-  - "@patternfly-java/finder@0.15.0 || 0.15.1"
+  - "@patternfly-java/charts@0.15.0 || 0.15.1 || 0.17.0"
+  - "@patternfly-java/core@0.15.0 || 0.15.1 || 0.17.0"
+  - "@patternfly-java/finder@0.15.0 || 0.15.1 || 0.17.0"
   - "@voidzero-dev/vite-plus-core@1.5.1 || 8.3.8001"
   - "@voidzero-dev/vite-plus-darwin-arm64@1.5.1 || 1.8.0"
   - "@voidzero-dev/vite-plus-darwin-x64@1.5.1 || 1.8.0"
@@ -31,6 +31,7 @@ minimumReleaseAgeExclude:
   - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.5.1 || 1.8.0"
   - "@voidzero-dev/vite-plus-win32-x64-msvc@1.5.1 || 1.8.0"
   - vite-plus@1.5.1 || 1.8.0
+  - "@patternfly-java/codeeditor@0.17.0"
 
 overrides:
   body-parser@>=2.0.0 <2.4.0: ">=2.4.0"

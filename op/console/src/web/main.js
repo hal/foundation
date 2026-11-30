@@ -22,6 +22,7 @@ import "@patternfly/patternfly/patternfly-charts.css";
 import "@patternfly/react-catalog-view-extension/dist/css/react-catalog-view-extension.css";
 import "@patternfly-java/core";
 import "@patternfly-java/finder";
+import "@patternfly-java/codeeditor/dist/codeeditor";
 import "@patternfly-java/charts/dist/charts";
 
 // Variables second

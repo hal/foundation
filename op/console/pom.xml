@@ -149,7 +149,7 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.kie.j2cl.tools</groupId>
+                <groupId>org.treblereel.j2cl.plugin</groupId>
                 <artifactId>j2cl-maven-plugin</artifactId>
                 <configuration>
                     <compilationLevel>${j2cl.compilationLevel}</compilationLevel>
@@ -167,8 +167,6 @@
                         <environment.stability>${environment.stability}</environment.stability>
                     </defines>
                     <enableSourcemaps>${j2cl.sourcemaps}</enableSourcemaps>
-                    <incrementalEnabled>${j2cl.incremental}</incrementalEnabled>
-                    <incrementalEnabled>false</incrementalEnabled>
                     <initialScriptFilename>console.js</initialScriptFilename>
                     <translationsFile>
                         <auto>true</auto>
