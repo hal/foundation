@@ -9,14 +9,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Fall back to the model graph (MGT) container of the previous major version when connected to a WildFly snapshot version that has no matching container yet (e.g. use MGT for WildFly 42.0 when connected to 43.0.0-SNAPSHOT)
-- Add the `model-graph-port` setting to override the port of the MGT container (stored in the `hal-cookie-model-graph-port` cookie)
+- Fall back to the model graph (MGT) container of the previous major version for WildFly snapshots without a matching container (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
+- Add the `model-graph-port` setting to override the MGT container port (stored in the `hal-cookie-model-graph-port` cookie)
 
 ### Fixed
 
 - Only accept MGT containers whose identity matches the expected WildFly version
-- URL-encode search terms, catalog filters, and capability names in requests to the model graph
-- Keep the universal search in sync with model graph availability (placeholder and model graph results no longer depend on the availability at the time the search was opened)
+- URL-encode search terms, catalog filters, and capability names in model graph requests
+- Keep the universal search in sync with model graph availability instead of the availability at the time the search was opened
+- Fix highlighting in the resource view failing for undefined map attributes
+- Fix integer settings such as `model-graph-port` not falling back to their default value when undefined
+
+### Upgrades
+
+- Switch to the `org.treblereel.j2cl.plugin:j2cl-maven-plugin` 0.24.3 (previously `org.kie.j2cl.tools` 0.23.9)
+- Bump Elemento to 2.6.0
+- Bump PatternFly Java to 0.17.0 (Maven and npm) and add the PatternFly Java code editor package
+- Bump npm dependencies
 
 ## [0.6.7] - 2026-11-27
 
