@@ -33,6 +33,10 @@
     <name>HAL On Premise</name>
     <description>HAL console on premise</description>
 
+    <properties>
+        <j2cl.compilationLevel>BUNDLE_JAR</j2cl.compilationLevel>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>${project.groupId}</groupId>
@@ -166,7 +170,6 @@
                         <environment.build>${environment.build}</environment.build>
                         <environment.stability>${environment.stability}</environment.stability>
                     </defines>
-                    <enableSourcemaps>${j2cl.sourcemaps}</enableSourcemaps>
                     <initialScriptFilename>console.js</initialScriptFilename>
                     <translationsFile>
                         <auto>true</auto>
