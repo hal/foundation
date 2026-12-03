@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-03
+
 ### Added
 
 - Fall back to the model graph (MGT) container of the previous major version for WildFly snapshots without a matching container (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
@@ -617,7 +619,8 @@ Initial release.
 
 - for dependency upgrades
 -->
-[Unreleased]: https://github.com/hal/foundation/compare/v0.6.7...HEAD
+[Unreleased]: https://github.com/hal/foundation/compare/v0.6.8...HEAD
+[0.6.8]: https://github.com/hal/foundation/compare/v0.6.7...v0.6.8
 [0.6.7]: https://github.com/hal/foundation/compare/v0.6.6...v0.6.7
 [0.6.6]: https://github.com/hal/foundation/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/hal/foundation/compare/v0.6.4...v0.6.5
