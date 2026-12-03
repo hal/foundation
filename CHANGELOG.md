@@ -27,6 +27,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Bump Elemento to 2.6.0
 - Bump PatternFly Java to 0.17.0 (Maven and npm) and add the PatternFly Java code editor package
 - Bump the feature pack to WildFly 42.0.1.Final and WildFly Galleon plugins 8.2.4.Final
+- Bump Vite+ to 1.9.0 (Vite+ core 8.4.0)
 - Bump Node.js to v26.14.0, pnpm to 12.25.1, and npm dependencies
 
 ## [0.6.7] - 2026-11-27
