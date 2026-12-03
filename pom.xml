@@ -113,9 +113,7 @@
         <github.org>hal</github.org>
         <github.name>foundation</github.name>
         <j2cl.compilationLevel>BUNDLE_JAR</j2cl.compilationLevel>
-        <j2cl.incremental>true</j2cl.incremental>
         <j2cl.phase>prepare-package</j2cl.phase>
-        <j2cl.sourcemaps>true</j2cl.sourcemaps>
         <java.version>21</java.version>
         <javadoc.options/>
         <maven.compiler.release>${java.version}</maven.compiler.release>
