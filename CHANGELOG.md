@@ -23,9 +23,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Upgrades
 
 - Switch to the `org.treblereel.j2cl.plugin:j2cl-maven-plugin` 0.24.3 (previously `org.kie.j2cl.tools` 0.23.9)
+- Bump Crysknife to 0.12
 - Bump Elemento to 2.6.0
 - Bump PatternFly Java to 0.17.0 (Maven and npm) and add the PatternFly Java code editor package
-- Bump npm dependencies
+- Bump the feature pack to WildFly 42.0.1.Final and WildFly Galleon plugins 8.2.4.Final
+- Bump Node.js to v26.14.0, pnpm to 12.25.1, and npm dependencies
 
 ## [0.6.7] - 2026-11-27
 
