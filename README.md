@@ -13,7 +13,7 @@ The work on the new consoles is in an early state and very much in progress.
 - [Java 21](https://jdk.java.net/java-se-ri/21)
 - [J2CL](https://github.com/google/j2cl)
 - [Crysknife CDI](https://github.com/crysknife-io/crysknife)
-- [Elemento](https://github.com/hal/elemento)
+- [Elemento](https://github.com/elemento-java/elemento)
 - [PatternFly Java](https://github.com/patternfly-java)
 - [Maven](https://maven.apache.org/), [Vite](https://vite.dev/), and [PNPM](https://pnpm.io/)
 

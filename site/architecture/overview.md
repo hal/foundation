@@ -108,7 +108,7 @@ CDI events are the default for business logic coordination. UI events are for DO
 
 All DMR operations return browser-native `Promise` instances for asynchronous, non-blocking execution. The Promise API supports chaining with `then`, error handling with `catch`, and parallel composition with `all`. UI components subscribe to Promise completion to update displays, show notifications, or navigate to new resources.
 
-For multi-step asynchronous workflows, HAL uses Elemento's [Flow API](https://hal.github.io/elemento/flow.html) — a sequential execution model where each step returns a Promise, and the flow halts on failure. The bootstrap sequence is the primary example of this pattern.
+For multi-step asynchronous workflows, HAL uses Elemento's [Flow API](https://elemento-java.github.io/flow.html) — a sequential execution model where each step returns a Promise, and the flow halts on failure. The bootstrap sequence is the primary example of this pattern.
 
 ## Localization
 
