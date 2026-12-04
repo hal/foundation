@@ -182,7 +182,7 @@ op/standalone/target/hal-op-standalone-*-runner
 On Apple Silicon Macs, the easiest way to install the native binary is [Homebrew](https://brew.sh/):
 
 ```bash
-brew install hpehl/tap/hal-op
+brew install hal/tap/hal-op
 hal-op
 ```
 
