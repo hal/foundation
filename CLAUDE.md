@@ -135,7 +135,7 @@ Style: 4-space indent, UTF-8, max line length 128, LF line endings.
 
 **Dependency Injection**: Crysknife CDI (Jakarta CDI-compatible, works with J2CL). Uses `@ApplicationScoped`, `@Inject` annotations.
 
-**Bootstrap Flow** (`op/console`): Sequential initialization via Elemento Flow — SetLogLevel → SelectEndpoint → SingleSignOnSupport → ReadEnvironment → ReadHostNames → FindDomainController → ReadStability → LoadSettings → SetTitle.
+**Bootstrap Flow** (`op/console`): Sequential initialization via Elemento Flow — SetLogLevel → LoadSettings → LoadMessages → SelectEndpoint → SingleSignOnSupport → ReadEnvironment → ReadHostNames → FindDomainController → ReadStability → SetTitle.
 
 **UI Framework**: PatternFly Java bindings over PatternFly 6 components, with Elemento for DOM abstraction.
 

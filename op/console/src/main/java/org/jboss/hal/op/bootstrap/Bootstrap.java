@@ -34,8 +34,8 @@ import static org.jboss.elemento.flow.Flow.sequential;
 
 /**
  * Orchestrates the sequential bootstrap process for the halOP console. The bootstrap runs a series of tasks in order:
- * SetLogLevel, SelectEndpoint, SingleSignOnSupport, ReadEnvironment, ReadHostNames, FindDomainController, ReadStability,
- * LoadSettings, and SetTitle. Fails fast on the first error.
+ * SetLogLevel, LoadSettings, LoadMessages, SelectEndpoint, SingleSignOnSupport, ReadEnvironment, ReadHostNames,
+ * FindDomainController, ReadStability, and SetTitle. Fails fast on the first error.
  */
 @ApplicationScoped
 @SuppressWarnings("CdiUnproxyableBeanTypesInspection")
@@ -53,13 +53,14 @@ public class Bootstrap {
     public Subscription<FlowContext> run() {
         return sequential(new FlowContext(), asList(
                 new SetLogLevel(),
+                new LoadSettings(settings),
+                new LoadMessages(settings),
                 new SelectEndpoint(endpoints, endpointStorage),
                 new SingleSignOnSupport(),
                 new ReadEnvironment(dispatcher, environment, user),
                 new ReadHostNames(dispatcher, environment),
                 new FindDomainController(dispatcher, environment, statementContext),
                 new ReadStability(dispatcher, environment, statementContext),
-                new LoadSettings(settings),
                 new SetTitle(settings, environment)
         )).failFast(true);
     }

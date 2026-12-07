@@ -52,6 +52,15 @@
         </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
+            <artifactId>hal-fnd-i18n</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>hal-fnd-i18n-processor</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>hal-fnd-meta</artifactId>
         </dependency>
         <dependency>
@@ -102,6 +111,14 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
             <scope>test</scope>
+        </dependency>
+        <!-- Required by hal-fnd-i18n-processor (ICU message validation) at compile time, and by Catalog's ICU4J
+             formatter when BootstrapMessagesTest runs on the JVM. See resources/pom.xml for why this must be declared
+             explicitly. -->
+        <dependency>
+            <groupId>com.ibm.icu</groupId>
+            <artifactId>icu4j</artifactId>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 

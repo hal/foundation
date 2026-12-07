@@ -6,7 +6,7 @@
     "build:feature-pack": "vp build --config vite.config.js --mode feature-pack",
     "build:standalone": "vp build --config vite.config.js --mode standalone",
     "build:test-suite": "vp build --config vite.config.js --mode test-suite",
-    "sbom": "cdxgen -o target/npm-bom.cdx.json -t js --json-pretty --only patternfly --only dompurify",
+    "sbom": "cdxgen -o target/npm-bom.cdx.json -t js --json-pretty --only patternfly --only dompurify --only intl-messageformat",
     "watch": "vp dev --config vite.config.js"
   },
   "dependencies": {
@@ -16,7 +16,8 @@
     "@patternfly-java/finder": "0.17.0",
     "@patternfly/patternfly": "^6.7.0",
     "@patternfly/react-catalog-view-extension": "^6.5.0",
-    "dompurify": "3.5.1"
+    "dompurify": "3.5.1",
+    "intl-messageformat": "12.2.1"
   },
   "devDependencies": {
     "@cyclonedx/cdxgen": "12.9.3",
