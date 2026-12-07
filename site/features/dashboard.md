@@ -1,5 +1,5 @@
 ---
-description: Card-based dashboard providing an at-a-glance overview of WildFly server status, memory, threads, deployments, and domain topology.
+description: Card-based dashboard providing an at-a-glance overview of WildFly server status, runtime metrics, deployments, logs, and health checks.
 ---
 
 # Dashboard
@@ -8,28 +8,26 @@ The dashboard provides an at-a-glance overview of key information about your Wil
 
 ![Dashboard overview with server info, status, memory, threads, and deployment cards](../media/screenshots/dashboard.png)
 
-## Universal Cards
+## Cards
 
 These cards appear in both standalone server and domain mode:
 
-- **General Information**: Server or domain identity, version, and configuration details
-- **Deployments**: Status and overview of deployed applications
-- **Log File**: Quick access to log file viewing and searching
-- **Host**: Host system information
-- **JVM**: Java Virtual Machine details and configuration
-- **Runtime**: WildFly runtime information
-- **Memory**: Heap and non-heap memory usage
-- **Threads**: Thread pool status and metrics
-- **Help Links**: Quick access to documentation and community resources
+- **Overview**: Product name and version, instance name, console version, stability level, operation mode, configuration file, and uptime
+- **Status**: Configuration state, running mode, server or host state, and suspend state
+- **Runtime**: Host details (operating system, architecture, cores), JVM details (name, version, vendor), and live charts for heap memory and thread counts
+- **Deployments**: Number and status of deployed applications (domain mode support is not implemented yet)
+- **Documentation**: Links to WildFly documentation, community resources, and help channels
 
-## Domain-Specific Cards
+## Standalone-Only Cards
 
-When connected to a domain controller, additional cards provide domain-wide visibility:
+When connected to a standalone server, the dashboard shows two additional cards:
 
-- **Hosts**: Overview of all managed hosts in the domain
-- **Servers**: Status of all server instances across hosts
-- **Profiles**: Available server profiles
-- **Server Groups**: Server group configuration and membership
+- **Log**: A summary of errors and warnings from the last 100 lines of `server.log`, with a link to the full log file
+- **Health**: The status (UP/DOWN) of each MicroProfile Health check — shown only if the `microprofile-health-smallrye` subsystem is available
+
+## Live Updates
+
+The Overview, Status, and Runtime cards refresh automatically: uptime every 10 seconds, status labels every 5 seconds, and memory and thread charts every 1.5 seconds. The Deployments, Log, and Health cards have a refresh button to reload their content on demand.
 
 The dashboard adapts to the selected theme and contrast settings, ensuring readability in any visual mode:
 
