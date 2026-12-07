@@ -30,6 +30,7 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
+import javax.lang.model.element.NestingKind;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.TypeKind;
@@ -43,6 +44,8 @@ import org.jboss.hal.i18n.MessageBundle;
 import org.jboss.hal.i18n.processor.MessageModel.ParamModel;
 import org.jboss.hal.i18n.processor.MessageModel.ParamModel.ParamKind;
 import org.jboss.hal.i18n.processor.MessageModel.ReturnKind;
+
+import com.palantir.javapoet.TypeName;
 
 /**
  * Generates a {@code <Bundle>Impl} implementation and a {@code META-INF/hal-i18n/<Bundle>.json} fragment for every
@@ -82,6 +85,11 @@ public final class MessageBundleProcessor extends AbstractProcessor {
         if (!bundleElement.getInterfaces().isEmpty()) {
             messager.printMessage(Kind.ERROR,
                     "A @MessageBundle interface must not extend other interfaces", bundleElement);
+            return;
+        }
+        if (bundleElement.getNestingKind() != NestingKind.TOP_LEVEL) {
+            messager.printMessage(Kind.ERROR,
+                    "@MessageBundle can only be applied to a top-level interface", bundleElement);
             return;
         }
 
@@ -178,21 +186,21 @@ public final class MessageBundleProcessor extends AbstractProcessor {
         String name = parameter.getSimpleName().toString();
         TypeKind kind = type.getKind();
         if (kind == TypeKind.INT) {
-            return new ParamModel(name, ParamKind.INT, "int");
+            return new ParamModel(name, ParamKind.INT, TypeName.get(type));
         }
         if (kind == TypeKind.LONG) {
-            return new ParamModel(name, ParamKind.LONG, "long");
+            return new ParamModel(name, ParamKind.LONG, TypeName.get(type));
         }
         if (kind == TypeKind.DOUBLE) {
-            return new ParamModel(name, ParamKind.DOUBLE, "double");
+            return new ParamModel(name, ParamKind.DOUBLE, TypeName.get(type));
         }
         if (isType(type, JAVA_LANG_STRING)) {
-            return new ParamModel(name, ParamKind.STRING, "String");
+            return new ParamModel(name, ParamKind.STRING, TypeName.get(type));
         }
         if (type.getKind() == TypeKind.DECLARED) {
             Element element = processingEnv.getTypeUtils().asElement(type);
             if (element != null && element.getKind() == ElementKind.ENUM) {
-                return new ParamModel(name, ParamKind.ENUM, type.toString());
+                return new ParamModel(name, ParamKind.ENUM, TypeName.get(type));
             }
         }
         messager.printMessage(Kind.ERROR,

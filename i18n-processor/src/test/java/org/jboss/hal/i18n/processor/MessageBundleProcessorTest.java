@@ -241,4 +241,29 @@ class MessageBundleProcessorTest {
         assertThat(compilation).failed();
         assertThat(compilation).hadErrorContaining("interface");
     }
+
+    @Test
+    void failsOnNestedInterface() {
+        JavaFileObject source = forSourceString("test.Outer", """
+                package test;
+
+                import org.jboss.hal.i18n.Message;
+                import org.jboss.hal.i18n.MessageBundle;
+
+                public class Outer {
+
+                    @MessageBundle
+                    public interface TestMessages {
+
+                        /** Saves the current state. */
+                        @Message("Save")
+                        String save();
+                    }
+                }
+                """);
+
+        Compilation compilation = javac().withProcessors(new MessageBundleProcessor()).compile(source);
+        assertThat(compilation).failed();
+        assertThat(compilation).hadErrorContaining("top-level");
+    }
 }

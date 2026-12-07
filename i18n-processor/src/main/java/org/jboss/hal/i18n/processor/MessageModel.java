@@ -17,6 +17,8 @@ package org.jboss.hal.i18n.processor;
 
 import java.util.List;
 
+import com.palantir.javapoet.TypeName;
+
 /**
  * A single {@code @Message}-annotated method of a {@link org.jboss.hal.i18n.MessageBundle} interface.
  *
@@ -40,10 +42,10 @@ public record MessageModel(String methodName, String english, String javadoc, Li
      *
      * @param name     the parameter name
      * @param kind     the supported parameter kind, determining how the value is turned into the {@code Catalog} argument
-     * @param typeName the type as it must appear in the generated method signature (a primitive keyword, {@code String},
-     *                 or the parameter type's fully qualified name for enums)
+     * @param typeName the type as it must appear in the generated method signature, derived from the parameter's
+     *                 {@code TypeMirror} via {@code TypeName.get(...)}
      */
-    public record ParamModel(String name, ParamKind kind, String typeName) {
+    public record ParamModel(String name, ParamKind kind, TypeName typeName) {
 
         /** The supported parameter kinds. */
         public enum ParamKind {
