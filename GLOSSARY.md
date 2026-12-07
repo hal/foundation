@@ -67,3 +67,38 @@ values are included.
 Enum representing the four MGT node types: `resource`, `attribute`, `operation`,
 `capability`. Shared by both `SearchResult` and `CatalogResult` (unified from the former
 `SearchResultType`).
+
+## Message Bundle
+
+A typed Java interface that declares the user-facing texts of one module or feature, one
+method per message, with the English text attached. Its simple name is unique across the
+codebase.
+_Avoid_: translation bundle, L10nBundle, resource bundle
+
+## Message Key
+
+The identifier of a message across all locales: the message bundle's simple name and the
+method name (e.g. `ResourceMessages.add`).
+
+## Message Catalog
+
+The set of translated messages for one locale, keyed by message key. English is built in;
+other locales are loaded at runtime.
+_Avoid_: dictionary, translation file, resource bundle
+
+## Rich-Text Message
+
+A message whose text contains inline HTML markup (bold, emphasis, code, line breaks,
+links) that is rendered as HTML. Every other message is plain text.
+_Avoid_: HTML message
+
+## Allow-List
+
+The set of HTML tags and attributes that survive sanitizing for one kind of content;
+everything else is removed.
+_Avoid_: whitelist, safe list
+
+## Pseudo-Locale
+
+A generated, never-shipped locale (`en-XA`) that alters every English message visibly
+(accents, padding, brackets) to reveal untranslated or truncated text.
