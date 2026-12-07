@@ -78,12 +78,12 @@ public class Main {
 
     private void afterBootstrap(FlowContext context) {
         logger.debug("Bootstrap completed");
+        insertFirst(document.body, skeleton(endpointStorage, placeManager, navigation));
         String failedLocale = context.get(FAILED_LOCALE);
         if (failedLocale != null) {
             notifications.send(Notification.warning(bootstrapMsg().translationsUnavailable(),
                     bootstrapMsg().translationsUnavailableDescription(failedLocale)));
         }
-        insertFirst(document.body, skeleton(endpointStorage, placeManager, navigation));
         placeManager.start();
         UniversalSearch.registerShortcut();
         modelGraphConnection.ping();
