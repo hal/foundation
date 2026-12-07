@@ -199,7 +199,9 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                 .add(Tooltip.tooltip(By.id(addId), "Add"));
         String refreshId = Id.unique("refresh");
         ToolbarItem refreshItem = toolbarItem()
-                .add(button().id(refreshId).plain().icon(rotateRight()).onClick((e, b) -> refresh()))
+                .add(button().id(refreshId).plain().icon(rotateRight())
+                        .ouiaId(OuiaIds.RESOURCE_LIST_REFRESH_BTN)
+                        .onClick((e, b) -> refresh()))
                 .add(Tooltip.tooltip(By.id(refreshId), "Refresh"));
 
         Variable spacer = componentVar(component(Classes.toolbar), "spacer");
@@ -391,17 +393,25 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
         if (!missing.isEmpty()) {
             if (missing.size() == 1) {
                 ChildResource m = missing.get(0);
-                actions.add(button("Add").link().onClick((e, b) -> fireAdd(m)));
+                actions.add(button("Add").link()
+                        .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
+                        .onClick((e, b) -> fireAdd(m)));
             } else {
-                actions.add(dropdown(menuToggle(plainText).text("Add"))
+                actions.add(dropdown(menuToggle(plainText).text("Add")
+                        .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN))
                         .addMenu(missingMenu(missing)));
             }
         } else if (metadata.resourceDescription().operations().supports(ADD)) {
-            actions.add(button("Add").link().onClick((e, b) -> fireAdd(null)));
+            actions.add(button("Add").link()
+                    .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
+                    .onClick((e, b) -> fireAdd(null)));
         }
-        actions.add(button("Refresh").link().onClick((e, b) -> refresh()));
+        actions.add(button("Refresh").link()
+                .ouiaId(OuiaIds.RESOURCE_LIST_REFRESH_BTN)
+                .onClick((e, b) -> refresh()));
 
         listContainer.appendChild(noItems("No child resources", "This resource has no child resources.")
+                .ouiaId(OuiaIds.RESOURCE_LIST_EMPTY)
                 .addFooter(emptyStateFooter()
                         .addActions(actions))
                 .element());
@@ -416,6 +426,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
         for (ChildResource child : children) {
             String childId = Id.build(child.name);
             dataList.addItem(dataListItem(childId)
+                    .ouiaId(OuiaIds.ouia("child-resource", child.name))
                     .addCell(nameCell(childId, child))
                     .addAction(dataListAction()
                             .run(dataListAction -> {
@@ -424,6 +435,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                                 }
                             })
                             .add(button("View").tertiary()
+                                    .ouiaId(OuiaIds.ouia("child-resource", child.name, "view", "btn"))
                                     .onClick((e, b) -> {
                                         if (onSelect != null) {
                                             onSelect.accept(child.template);
@@ -435,6 +447,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                                         : metadata;
                                 if (childMeta.resourceDescription().operations().supports(REMOVE)) {
                                     action.add(button("Remove").tertiary()
+                                            .ouiaId(OuiaIds.ouia("child-resource", child.name, "remove", "btn"))
                                             .onClick((e, b) -> {
                                                 if (onDelete != null) {
                                                     onDelete.accept(child.template);
@@ -473,12 +486,15 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
         if (supportsAdd) {
             if (missing.isEmpty()) {
                 addItem.add(button().plain().icon(plus())
+                        .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
                         .onClick((e, b) -> fireAdd(null)));
             } else if (missing.size() == 1) {
                 addItem.add(button().plain().icon(plus())
+                        .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
                         .onClick((e, b) -> fireAdd(missing.get(0))));
             } else {
-                addItem.add(dropdown(plus(), "Add")
+                addItem.add(dropdown(menuToggle(plus(), "Add")
+                        .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN))
                         .addMenu(missingMenu(missing)));
             }
             setVisible(addItem, true);

@@ -119,6 +119,9 @@ public interface OuiaIds {
     String RESET_BTN = "hal-op-reset-btn";
     String RESOURCE_BREADCRUMB = "hal-op-resource-breadcrumb";
     String RESOURCE_HEADER = "hal-op-resource-header";
+    String RESOURCE_LIST_ADD_BTN = "hal-op-resource-list-add-btn";
+    String RESOURCE_LIST_EMPTY = "hal-op-resource-list-empty";
+    String RESOURCE_LIST_REFRESH_BTN = "hal-op-resource-list-refresh-btn";
     String RESOURCE_TABS = "hal-op-resource-tabs";
     String SAVE_BTN = "hal-op-save-btn";
     String SEARCH_BTN = "hal-op-search-btn";
