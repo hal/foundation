@@ -33,7 +33,7 @@ import static org.patternfly.icon.IconSets.fas.database;
 public class DataSourceTask implements Task {
 
     /** Unique identifier for this task. */
-    public static final String TASK_ID = DataSourceTask.class.getName();
+    public static final String TASK_ID = "data-source";
 
     @Override
     public String id() {

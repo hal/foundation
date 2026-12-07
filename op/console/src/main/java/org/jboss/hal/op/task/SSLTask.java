@@ -37,7 +37,7 @@ import static org.patternfly.icon.IconSets.fas.shieldHalved;
 public class SSLTask implements Task {
 
     /** Unique identifier for this task. */
-    public static final String TASK_ID = SSLTask.class.getName();
+    public static final String TASK_ID = "ssl";
 
     @Override
     public String id() {

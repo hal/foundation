@@ -26,6 +26,7 @@ import org.jboss.hal.dmr.Operation;
 import org.jboss.hal.dmr.dispatch.Dispatcher;
 import org.jboss.hal.meta.AddressTemplate;
 import org.jboss.hal.resources.Identifiers;
+import org.jboss.hal.resources.OuiaIds;
 import org.jboss.hal.meta.Metadata;
 import org.jboss.hal.meta.MetadataRepository;
 import org.jboss.hal.meta.StatementContext;
@@ -206,7 +207,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
 
     private Card hostInfoCard(ModelNode modelNode, AttributeDescriptions ad) {
         AttributeDescriptions cpuAd = ad.get("host-cpu").valueTypeAttributeDescriptions();
-        return card().fullHeight()
+        return card().ouiaId(OuiaIds.DASHBOARD_HOST_CARD).fullHeight()
                 .addTitle(cardTitle()
                         .run(ct -> ct.textDelegate().appendChild(title(2, xl, "Host").element())))
                 .addBody(cardBody().add(descriptionList()
@@ -231,7 +232,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
 
     private Card jvmInfoCard(ModelNode modelNode, AttributeDescriptions ad) {
         AttributeDescriptions jvmAd = ad.get("jvm").valueTypeAttributeDescriptions();
-        return card().fullHeight()
+        return card().ouiaId(OuiaIds.DASHBOARD_JVM_CARD).fullHeight()
                 .addTitle(cardTitle()
                         .run(ct -> ct.textDelegate().appendChild(title(2, xl, "JVM").element())))
                 .addBody(cardBody().add(descriptionList()
@@ -254,7 +255,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
     }
 
     private Card memoryCard() {
-        return card().fullHeight()
+        return card().ouiaId(OuiaIds.DASHBOARD_MEMORY_CARD).fullHeight()
                 .addTitle(cardTitle()
                         .run(ct -> ct.textDelegate().appendChild(title(2, xl, "Memory & Threads").element())))
                 .addBody(cardBody()

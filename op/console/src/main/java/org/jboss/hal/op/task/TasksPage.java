@@ -108,7 +108,7 @@ public class TasksPage implements Page {
 
     private GalleryItem taskItem(Task task) {
         return galleryItem()
-                .add(card().ouiaId(OuiaIds.ouia(task.id(), "card")).fullHeight()
+                .add(card().ouiaId(OuiaIds.ouia("task", task.id(), "card")).fullHeight()
                         .addHeader(cardHeader()
                                 .add(flex().direction(row).alignItems(center)
                                         .addItem(flexItem().add(icon(task.icon()).size(xl)))
@@ -117,7 +117,7 @@ public class TasksPage implements Page {
                                 .add(task.summary()))
                         .addFooter(cardFooter()
                                 .add(button().css(util("mr-md")).secondary().text("Launch")
-                                        .ouiaId(OuiaIds.ouia(task.id(), "btn"))
+                                        .ouiaId(OuiaIds.ouia("task", task.id(), "launch", "btn"))
                                         .disabled(!task.enabled())
                                         .onClick((e, c) -> startTask(task)))));
     }
