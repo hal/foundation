@@ -15,6 +15,9 @@
  */
 package org.jboss.hal.ui;
 
+import org.gwtproject.safehtml.shared.SafeHtml;
+import org.jboss.hal.safehtml.Sanitizer;
+
 import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsType;
 
@@ -29,49 +32,49 @@ import static jsinterop.annotations.JsPackage.GLOBAL;
 public class Marked {
 
     /**
-     * Parses a Markdown string into HTML and sanitizes the resulting HTML using {@link DOMPurify#sanitize(String)}.
+     * Parses a Markdown string into HTML and sanitizes the resulting HTML using {@link Sanitizer#sanitize(String)}.
      *
      * @param markdown the Markdown string to be parsed and sanitized
-     * @return the sanitized HTML string
+     * @return the sanitized HTML
      */
     @JsOverlay
-    public static String parseAndPurify(String markdown) {
-        return DOMPurify.sanitize(parse(markdown));
+    public static SafeHtml parseAndPurify(String markdown) {
+        return Sanitizer.sanitize(parse(markdown));
     }
 
     /**
-     * Parses a Markdown string into HTML and sanitizes the resulting HTML using {@link DOMPurify#sanitize(String)}.
+     * Parses a Markdown string into HTML and sanitizes the resulting HTML using {@link Sanitizer#sanitize(String)}.
      *
      * @param markdown the Markdown string to be parsed and sanitized
      * @param options  the options for parsing
-     * @return the sanitized HTML string
+     * @return the sanitized HTML
      */
     @JsOverlay
-    public static String parseAndPurify(String markdown, MarkedOptions options) {
-        return DOMPurify.sanitize(parse(markdown, options));
+    public static SafeHtml parseAndPurify(String markdown, MarkedOptions options) {
+        return Sanitizer.sanitize(parse(markdown, options));
     }
 
     /**
-     * Parses a Markdown string inline into HTML and sanitizes the resulting HTML using {@link DOMPurify#sanitize(String)}.
+     * Parses a Markdown string inline into HTML and sanitizes the resulting HTML using {@link Sanitizer#sanitize(String)}.
      *
      * @param markdown the Markdown string to be parsed and sanitized
-     * @return the sanitized HTML string
+     * @return the sanitized HTML
      */
     @JsOverlay
-    public static String parseInlineAndPurify(String markdown) {
-        return DOMPurify.sanitize(parseInline(markdown));
+    public static SafeHtml parseInlineAndPurify(String markdown) {
+        return Sanitizer.sanitize(parseInline(markdown));
     }
 
     /**
-     * Parses a Markdown string inline into HTML and sanitizes the resulting HTML using {@link DOMPurify#sanitize(String)}.
+     * Parses a Markdown string inline into HTML and sanitizes the resulting HTML using {@link Sanitizer#sanitize(String)}.
      *
      * @param markdown the Markdown string to be parsed and sanitized
      * @param options  the options for parsing
-     * @return the sanitized HTML string
+     * @return the sanitized HTML
      */
     @JsOverlay
-    public static String parseInlineAndPurify(String markdown, MarkedOptions options) {
-        return DOMPurify.sanitize(parseInline(markdown, options));
+    public static SafeHtml parseInlineAndPurify(String markdown, MarkedOptions options) {
+        return Sanitizer.sanitize(parseInline(markdown, options));
     }
 
     /**

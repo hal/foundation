@@ -135,6 +135,7 @@
         <module>mgt</module>
         <module>model</module>
         <module>resources</module>
+        <module>safehtml</module>
         <module>task</module>
         <module>ui</module>
     </modules>
