@@ -39,19 +39,19 @@ export default defineConfig({
                 items: [
                     { text: "Overview", link: "/features/overview" },
                     { text: "Dashboard", link: "/features/dashboard" },
-                    { text: "Universal Search", link: "/features/universal-search" },
-                    { text: "Tasks", link: "/features/tasks" },
                     { text: "Finder Navigation", link: "/features/finder" },
+                    { text: "Model Browser", link: "/features/model-browser" },
                     {
                         text: "Resource Management",
                         link: "/features/resource-management",
                     },
+                    { text: "Model Catalog", link: "/features/model-catalog" },
+                    { text: "Universal Search", link: "/features/universal-search" },
+                    { text: "Tasks", link: "/features/tasks" },
                     {
                         text: "Stability Level Highlighting",
                         link: "/features/stability",
                     },
-                    { text: "Model Browser", link: "/features/model-browser" },
-                    { text: "Model Catalog", link: "/features/model-catalog" },
                 ],
             },
             {
@@ -72,6 +72,10 @@ export default defineConfig({
                         text: "Attribute Pipeline Coverage",
                         link: "/architecture/attribute-pipeline-coverage",
                     },
+                    {
+                        text: "Stability Highlighting",
+                        link: "/architecture/stability-highlighting",
+                    },
                 ],
             },
             {
@@ -89,6 +93,7 @@ export default defineConfig({
                 text: "Development",
                 items: [
                     { text: "Building", link: "/development/building" },
+                    { text: "Development Mode", link: "/development/dev-mode" },
                     { text: "Test Automation", link: "/development/test-automation" },
                 ],
             },

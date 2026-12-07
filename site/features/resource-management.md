@@ -4,7 +4,7 @@ description: Resource configuration features including attribute groups, auto-gr
 
 # Resource Management
 
-Managing WildFly resources efficiently requires clear presentation of attributes, their values, constraints, and relationships. The console provides several features to make resource configuration more intuitive and less error-prone.
+Managing WildFly resources efficiently requires clear presentation of attributes, their values, constraints, and relationships. The console provides several features to make resource configuration more intuitive and less error-prone. They apply wherever the console shows a resource's attributes — most prominently in the Data tab of the [model browser](./model-browser.md).
 
 ## Attribute Groups
 
@@ -13,6 +13,8 @@ Attributes are organized using **attribute groups** defined in the resource desc
 ## Auto-Grouping for Large Resources
 
 When working with resources that define 20 or more attributes and no metadata-defined groups exist, the console applies **automatic alphabetical grouping**. Attributes are split into chunks of roughly equal size along first-letter boundaries — attributes starting with the same letter are never split across groups. Group names use abbreviated attribute labels (e.g., "Allow EJB … – Disable default …"), so you can see at a glance which attributes each section contains.
+
+![Auto-grouping splits 20+ attributes into alphabetical chunks with abbreviated group names](../media/screenshots/auto-grouping.png)
 
 ## Attribute Descriptions
 
@@ -32,7 +34,7 @@ For attributes with constrained value sets (enumerations or predefined options),
 
 ## Expression Syntax Highlighting
 
-WildFly expressions (such as `${jboss.bind.address:127.0.0.1}`) are highlighted with **syntax highlighting** to distinguish literal values from expressions. This visual distinction makes it clear when configuration uses environment variables, system properties, or vault expressions.
+WildFly expressions (such as `${jboss.bind.address:127.0.0.1}`) are **syntax-highlighted** to distinguish literal values from expressions. This visual distinction makes it clear when configuration uses environment variables, system properties, or encrypted expressions backed by a credential store.
 
 ## Form-Level Validation
 

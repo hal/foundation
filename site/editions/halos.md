@@ -2,7 +2,7 @@
 description: Planned OpenShift edition of the HAL management console for managing WildFly instances on OpenShift.
 ---
 
-# halOS (HAL on OpenShift)
+# halOS (HAL On OpenShift)
 
 ::: info Planned
 halOS is not yet implemented. This page describes the planned vision and will be updated as the edition takes shape.

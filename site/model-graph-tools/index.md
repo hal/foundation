@@ -10,7 +10,7 @@ Model Graph Tools (MGT) is an optional companion for the HAL management console.
 
 WildFly's management model is large. A single WildFly release defines hundreds of resources, thousands of attributes, and a web of capabilities that link them together. The console already lets you browse and edit this model, but answering questions like _"which attributes were deprecated between WildFly 38 and 39?"_ or _"what capabilities does the Elytron subsystem provide?"_ requires manually navigating many resources.
 
-MGT solves this by importing the complete static metadata of a WildFly release into a [Neo4j](https://neo4j.com/) graph database. Every resource, attribute, operation, capability, and their relationships become graph nodes and edges that can be queried instantly. The console can then tap into this data to surface richer information — and AI tools like [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) or [GitHub Copilot](https://github.com/features/copilot) can use it as a knowledge base when writing WildFly configuration code.
+MGT solves this by importing the complete static metadata of a WildFly release into a [Neo4j](https://neo4j.com/) graph database. Every resource, attribute, operation, capability, and their relationships become graph nodes and edges that can be queried instantly. The console can then tap into this data to surface richer information — and AI tools like [Claude Code](https://code.claude.com/docs/en/overview) or [GitHub Copilot](https://github.com/features/copilot) can use it as a knowledge base when writing WildFly configuration code.
 
 ## How It Works
 
@@ -93,7 +93,6 @@ Once the MGT container is running and detected by the console, you gain access t
 
 - **[Model catalog](../features/model-catalog.md)**: A dedicated page for exploring the entire management model with faceted filters. Search by name or address, filter by type, stability, data type, access type, restart requirements, and more. Use **Verify on server** to cross-reference results with the connected WildFly instance.
 - **[Universal search](../features/universal-search.md)**: A global search bar queries resources, attributes, operations, and capabilities in one go. Results link directly to the matching configuration page in the console, so you can jump from a search term like `buffer-pool` straight to the right subsystem form.
-- **Richer metadata**: The console can display additional context about resources, attributes, and operations drawn from the full management model graph.
 - **Capability cross-references**: For any capability, the console can show which resources reference it — answering "where is this used?" with one click and linking to each dependent configuration page.
 
 ### For AI-Assisted Development

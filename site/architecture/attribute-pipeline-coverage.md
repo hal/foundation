@@ -18,26 +18,7 @@ Coverage statistics and planned work for the [attribute pipeline](attribute-pipe
 
 ### Handler Chain
 
-Handlers and providers are registered in `Pipeline.java` and evaluated in priority order (first match wins). Handlers produce full form-item groups; providers produce individual form items.
-
-#### Handlers (priority order)
-
-| Priority | Handler                      | Pattern                                                                        |
-| -------- | ---------------------------- | ------------------------------------------------------------------------------ |
-| 1        | `CredentialReferenceHandler` | OBJECT with `{store, alias, clear-text}` value-type                            |
-| 2        | `TimeUnitHandler`            | OBJECT with `{time, unit}` value-type                                          |
-| 3        | `FileHandler`                | OBJECT with `{path, relative-to}` value-type                                   |
-| 4        | `PathRelativeToHandler`      | Sibling STRING pair (`*path` + `*relative-to`) rendered as one unit            |
-| 5        | `MapHandler`                 | Simple scalar value-type maps                                                  |
-| 6        | `ListSimpleRecordHandler`    | LIST of simple records                                                         |
-| 7        | `FlatteningHandler`          | Remaining simple records (all simple sub-attributes) — catch-all, must be last |
-
-#### Providers (priority order)
-
-| Priority | Provider             | Pattern                                                                 |
-| -------- | -------------------- | ----------------------------------------------------------------------- |
-| 1        | `RelativeToProvider` | Standalone `*relative-to` STRING not claimed by `PathRelativeToHandler` |
-| 2        | `DefaultProvider`    | Catch-all fallback for all remaining attributes                         |
+The breakdowns below refer to the handlers and providers registered in `Pipeline.java`. See [Handlers](attribute-pipeline.md#handlers) and [Providers](attribute-pipeline.md#providers) for their priority order and the patterns they match.
 
 ### OBJECT Breakdown (303 total)
 
@@ -63,7 +44,7 @@ Counts for specialized handlers are subsets carved from the 111 simple-record to
 
 ### Summary
 
-The pipeline covers ~95% of all active configuration attributes (~97% excluding the 14 complex OBJECTs and 7 complex LISTs). Only 21 active attribute definitions remain uncovered, all with complex nested structures.
+The pipeline covers 4,100 of 4,121 active configuration attributes (~99.5%). Only 21 attribute definitions remain uncovered — the 14 complex OBJECTs and 7 complex LISTs, all with nested structures.
 
 ## Planned Handlers
 

@@ -78,7 +78,7 @@ Setting `console-enabled=false` on the HTTP management interface disables the cu
 - The `/halop` context path is fixed and can't be configured.
 - Deep links whose path contains a dot (for example a system property named `jboss.bind.address`) return 404 when you reload the page.
 
-### Bundled with WildFly (Feature Pack)
+### Provisioned on WildFly (Feature Pack)
 
 To use halOP with standard WildFly, provision it on top of WildFly using the preview [feature pack](https://central.sonatype.com/artifact/org.jboss.hal/hal-op-feature-pack) and [Galleon](https://github.com/wildfly/galleon). The feature pack mounts an additional HTTP endpoint on the management interface at http://localhost:9990/halop.
 
@@ -141,7 +141,7 @@ java -jar op/standalone/target/quarkus-app/quarkus-run.jar
 
 #### Use from Maven Central
 
-Download and run the latest release as an Uber-Jar. Replace `<version>` with the version from the [latest release](https://github.com/hal/foundation/releases):
+Download and run the latest release as an Uber-JAR. Replace `<version>` with the version from the [latest release](https://github.com/hal/foundation/releases):
 
 ```bash
 mvn dependency:copy -Dartifact=org.jboss.hal:hal-op-standalone:<version>:jar:runner -DoutputDirectory=.
@@ -218,42 +218,9 @@ quay.io/halconsole/hal-op
 podman run -it -p 9090:9090 quay.io/halconsole/hal-op
 ```
 
-## Development Mode
-
-To contribute to halOP or develop features locally, run halOP in development mode. This requires two processes running simultaneously:
-
-### Process 1: J2CL Watch
-
-Transpiles Java code to JavaScript using J2CL:
-
-```bash
-mvn compile j2cl:watch -P op
-```
-
-Wait for the message:
-
-```
-[INFO] -----  Build Complete: ready for browser refresh  -----
-```
-
-### Process 2: Vite Dev Server
-
-Serves HTML and CSS with hot module replacement:
-
-```bash
-cd op/console
-pnpm run watch
-```
-
-This opens a browser at http://localhost:1234.
-
-**Development Workflow:**
-
-- **Java changes:** Detected by J2CL, requires manual browser refresh
-- **HTML/CSS changes:** Detected by Vite, auto-reloads via HMR
-
 ## Next Steps
 
 - Explore the [Features](../features/overview.md) available in halOP
+- Run halOP in [development mode](../development/dev-mode.md) to contribute
 - Learn about the [Architecture](../architecture/overview.md) and extension points
 - Set up [Model Graph Tools](../model-graph-tools/index.md) for enhanced search and model exploration

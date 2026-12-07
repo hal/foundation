@@ -20,7 +20,7 @@ This dual use means there is one consistent tool for both discovery (full mode) 
 
 The model browser features a **resizable tree view** for browsing the resource hierarchy. A **history mechanism** tracks your navigation path with backward and forward buttons, making it easy to retrace your steps.
 
-**Search capabilities** let you find resources by address, type, or name. The **go-to address** feature allows jumping directly to any resource by entering its management model address. **Clickable breadcrumbs** show your current location in the hierarchy and provide quick navigation to parent resources. You can **copy the current address to the clipboard** for use in CLI commands or scripts.
+**Search** lets you find resources by address, type, or name. The **go-to address** feature allows jumping directly to any resource by entering its management model address. **Clickable breadcrumbs** show your current location in the hierarchy and provide quick navigation to parent resources. You can **copy the current address to the clipboard** for use in CLI commands or scripts.
 
 For cross-cutting search across the entire management model, use the [Universal Search](./universal-search.md) (Cmd+K / Ctrl+K).
 
@@ -43,23 +43,19 @@ When configuring a resource that references another resource, the model browser 
 
 ## Data Tab
 
-The Data tab displays the current values of a resource's attributes with powerful filtering and organization:
+The Data tab displays the current values of a resource's attributes with filtering and grouping:
 
-**Filtering** options let you narrow down attributes by name, status (defined/undefined, required/not required, deprecated/not deprecated), and mode (storage vs. access type).
+**Filtering** options let you narrow down attributes by name, status (defined/undefined, required/not required, deprecated/not deprecated), and mode (storage and access type).
 
-**Attribute groups** organize attributes into logical sections. When a resource defines attribute groups in its metadata, those groups are used directly. For resources with 20 or more attributes and no metadata-defined groups, **auto-grouping** splits attributes into chunks of roughly equal size along first-letter boundaries, with group names derived from abbreviated attribute labels (e.g., "Allow EJB … – Disable default …"):
+Attributes are organized into **attribute groups** — taken from the resource metadata, or generated automatically for large resources. The tab also shows attribute descriptions as popovers, links to referenced capabilities, nested attributes, allowed values, and highlighted expressions. See [Resource Management](./resource-management.md) for details on each of these features.
 
-![Auto-grouping splits 20+ attributes into alphabetical chunks with abbreviated group names](../media/screenshots/auto-grouping.png)
-
-**Attribute descriptions** appear as popovers when you hover over an attribute name, providing context without cluttering the interface. Attributes that reference capabilities show **links to the referenced resources**, with support for multiple references displayed in a popup.
-
-The Data tab supports both **simple nested attributes** and **complex nested attributes** in a read-only view, allowing you to inspect deeply structured configuration. **Allowed values** are displayed for attributes with constrained value sets, and **expression syntax** is highlighted for attributes that use WildFly expressions. For resources that need a tailored presentation, the [Resource Shell SPI](../architecture/resource-shell-spi.md) can provide custom tabs, layouts, or editors in place of the generic rendering.
+For resources that need a tailored presentation, the [Resource Shell SPI](../architecture/resource-shell-spi.md) can provide custom tabs, layouts, or editors in place of the generic rendering.
 
 ## Attributes Tab
 
 The Attributes tab provides a metadata-focused view of all attributes defined for the resource:
 
-**Filtering** by name, type, status (required/not required, deprecated/not deprecated), and mode (storage/access type) helps you locate specific attributes. Full support for **nested attributes** allows exploration of complex attribute structures.
+**Filtering** by name, type, status (required/not required, deprecated/not deprecated), and mode (storage and access type) helps you locate specific attributes. Full support for **nested attributes** allows exploration of complex attribute structures.
 
 ## Operations Tab
 

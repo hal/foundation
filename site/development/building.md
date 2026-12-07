@@ -4,6 +4,16 @@ description: Maven build profiles, packaging targets, common build combinations,
 
 # Building
 
+HAL Foundation is built with Maven. A single `-P` flag selects the edition and packaging target, and modifier profiles add formatting, validation, or release steps. To run the console locally while you develop, see [Development Mode](./dev-mode.md).
+
+## Prerequisites
+
+- JDK 21 or later
+- Maven 3.9.9 or later
+- GraalVM — only for native builds (`native` profile)
+
+The build downloads Node.js and pnpm for the frontend bundling automatically.
+
 ## Maven Profiles
 
 The build uses Maven profiles to select editions, packaging targets, and build options. Profiles are layered across three levels: the root `pom.xml` sets J2CL and environment properties, `op/pom.xml` activates modules, and `op/console/pom.xml` runs the appropriate Vite build and assembly.
@@ -19,11 +29,11 @@ The build uses Maven profiles to select editions, packaging targets, and build o
 
 Each packaging profile requires `op` as a prerequisite. They are mutually exclusive for local development.
 
-| Profile        | Purpose                                                               | J2CL Compilation           |
-| -------------- | --------------------------------------------------------------------- | -------------------------- |
-| `standalone`   | Builds the Quarkus standalone edition                                 | `ADVANCED` (production)    |
-| `feature-pack` | Builds the Galleon feature pack and the WildFly subsystem             | `ADVANCED` (production)    |
-| `test-suite`   | Builds the test-suite edition for [dave](https://github.com/hal/dave) | `BUNDLE_JAR` (development) |
+| Profile        | Purpose                                                              | J2CL Compilation           |
+| -------------- | -------------------------------------------------------------------- | -------------------------- |
+| `standalone`   | Builds the Quarkus standalone server                                 | `ADVANCED` (production)    |
+| `feature-pack` | Builds the Galleon feature pack and the WildFly subsystem            | `ADVANCED` (production)    |
+| `test-suite`   | Builds the halOP console used by [dave](https://github.com/hal/dave) | `BUNDLE_JAR` (development) |
 
 ### Modifier Profiles
 
@@ -43,8 +53,8 @@ These can be combined with the profiles above.
 ```bash
 mvn verify                                  # Code modules only (no edition)
 mvn compile -P op                           # Compile halOP
-mvn install -P op,standalone                # Standalone edition (JVM)
-mvn install -P op,standalone,native         # Standalone edition (native binary)
+mvn install -P op,standalone                # Standalone server (JVM)
+mvn install -P op,standalone,native         # Standalone server (native binary)
 mvn install -P op,feature-pack              # Galleon feature pack
 mvn package -P op,test-suite                # Test suite container
 mvn install -P quick-build                  # Fast build, skip tests

@@ -4,7 +4,7 @@ description: Technical architecture of HAL Foundation — Java-to-JavaScript com
 
 # Architecture Overview
 
-HAL Foundation is a management console for WildFly and JBoss, written entirely in Java but running in the browser. The Java source compiles to JavaScript via J2CL, bundles with Vite, and optionally packages inside a Quarkus HTTP server for standalone deployment. The result is a fully client-side application with enterprise-grade tooling behind the scenes.
+HAL Foundation is a management console for WildFly and JBoss EAP, written entirely in Java but running in the browser. The Java source compiles to JavaScript via J2CL, bundles with Vite, and optionally packages inside a Quarkus HTTP server for standalone deployment. The result is a fully client-side application built with mature Java tooling.
 
 ## Technical Stack
 
@@ -16,7 +16,7 @@ The stack bridges Java's type safety and tooling with browser-native deployment:
 - **Elemento** abstracts the DOM with fluent Java APIs for building HTML elements
 - **PatternFly Java** wraps PatternFly 6 components in Java bindings, delivering consistent enterprise UI patterns
 - **Maven** orchestrates the build through a multi-level profile system that controls edition and packaging
-- **Vite + PNPM** handle frontend bundling and CSS dependency management
+- **Vite + pnpm** handle frontend bundling and CSS dependency management
 - **Quarkus** provides an optional HTTP server for standalone deployment, with native binary support via GraalVM
 
 ## Module Structure
@@ -116,7 +116,7 @@ The `resources` module contains the `L10nBundle` interface for accessing transla
 
 ## JavaScript API
 
-For advanced users and automation scenarios, several classes expose a JavaScript API accessible from the browser console. The `MetadataRepository` provides methods to retrieve, lookup, and dump metadata for any resource address. Logging can be controlled programmatically using methods documented in the [Elemento Logger guide](https://hal-console.gitbook.io/elemento/logger#controlling-log-levels-from-javascript).
+For advanced users and automation scenarios, several classes expose a JavaScript API accessible from the browser console. The `MetadataRepository` provides methods to retrieve, look up, and dump metadata for any resource address. Logging can be controlled programmatically using methods documented in the [Elemento Logger guide](https://elemento-java.github.io/logger.html#controlling-log-levels-from-javascript).
 
 ## Test Automation
 

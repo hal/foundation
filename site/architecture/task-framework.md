@@ -20,7 +20,8 @@ Each task implements `org.jboss.hal.task.Task` and provides everything the frame
 - **summary()** — HTML description of the task's purpose and effect
 - **elements()** — the task's UI elements (forms, lists, custom widgets)
 - **run()** — execution logic that performs the actual operations
-- **enabled()** — optional conditional enablement based on server state
+- **enabled()** — optional conditional enablement based on server state; disabled tasks are hidden
+- **header()** — optional custom page header; defaults to the icon, title, and summary
 
 ### Discovery
 

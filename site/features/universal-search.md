@@ -4,7 +4,7 @@ description: Global search across WildFly's management model with keyword search
 
 # Universal Search
 
-The console includes a universal search that lets you find resources, attributes, and operations across the entire WildFly management model. Open it with **Cmd+K** (macOS) or **Ctrl+K** (Windows/Linux), or click the search icon in the toolbar.
+The console includes a universal search that lets you find resources, attributes, operations, and capabilities across the entire WildFly management model. Open it with **Cmd+K** (macOS) or **Ctrl+K** (Windows/Linux), or click the search icon in the toolbar.
 
 ## Search Modes
 

@@ -52,7 +52,7 @@ You can combine a search term with a type selection and facet filters to narrow 
 
 The sidebar provides facet filters to refine your search. Available filters depend on the selected type. All types share common filters:
 
-- **Stability** — filter by stability level (default, community, preview)
+- **Stability** — filter by stability level (default, community, preview, experimental — only levels with matches are shown)
 - **Deprecated** — show or hide deprecated items
 
 Type-specific filters offer additional dimensions:
