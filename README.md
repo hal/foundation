@@ -37,7 +37,7 @@ java -jar op/standalone/target/quarkus-app/quarkus-run.jar
 jbang hal-op@hal
 
 # Or use Homebrew (macOS, Apple Silicon)
-brew install hpehl/tap/hal-op
+brew install hal/tap/hal-op
 hal-op
 
 # Or use a container
