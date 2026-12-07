@@ -30,6 +30,7 @@ export default defineConfig({
             { text: "Model Graph Tools", link: "/model-graph-tools/" },
             { text: "Editions", link: "/editions/halop" },
             { text: "Development", link: "/development/building" },
+            { text: "HAL Console", link: "https://hal.github.io/" },
         ],
 
         sidebar: [
