@@ -79,6 +79,11 @@ public final class MessageBundleProcessor extends AbstractProcessor {
             messager.printMessage(Kind.ERROR, "@MessageBundle can only be applied to an interface", bundleElement);
             return;
         }
+        if (!bundleElement.getInterfaces().isEmpty()) {
+            messager.printMessage(Kind.ERROR,
+                    "A @MessageBundle interface must not extend other interfaces", bundleElement);
+            return;
+        }
 
         List<MessageModel> messages = new ArrayList<>();
         boolean hasError = false;

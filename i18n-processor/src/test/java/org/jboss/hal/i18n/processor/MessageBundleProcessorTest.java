@@ -53,7 +53,10 @@ class MessageBundleProcessorTest {
 
         Compilation compilation = javac().withProcessors(new MessageBundleProcessor()).compile(source);
         assertThat(compilation).succeededWithoutWarnings();
-        assertThat(compilation).generatedSourceFile("test.TestMessagesImpl");
+        JavaFileObject impl = compilation.generatedSourceFile("test.TestMessagesImpl").orElseThrow();
+        String implSource = impl.getCharContent(true).toString();
+        // The Catalog key must be "<Bundle>.<method>", not the English text, so translations can be looked up.
+        assertThat(implSource).contains("Catalog.format(\"TestMessages.save\", \"Save\", Map.of())");
 
         JavaFileObject fragment = compilation.generatedFile(StandardLocation.CLASS_OUTPUT, "",
                 "META-INF/hal-i18n/TestMessages.json").orElseThrow();
@@ -61,6 +64,31 @@ class MessageBundleProcessorTest {
         assertThat(json).contains("\"save\"");
         assertThat(json).contains("\"Save\"");
         assertThat(json).contains("Saves the current state.");
+    }
+
+    @Test
+    void failsOnSuperInterface() {
+        JavaFileObject source = forSourceString("test.TestMessages", """
+                package test;
+
+                import org.jboss.hal.i18n.Message;
+                import org.jboss.hal.i18n.MessageBundle;
+
+                interface SuperMessages {
+                }
+
+                @MessageBundle
+                public interface TestMessages extends SuperMessages {
+
+                    /** Saves the current state. */
+                    @Message("Save")
+                    String save();
+                }
+                """);
+
+        Compilation compilation = javac().withProcessors(new MessageBundleProcessor()).compile(source);
+        assertThat(compilation).failed();
+        assertThat(compilation).hadErrorContaining("extend");
     }
 
     @Test

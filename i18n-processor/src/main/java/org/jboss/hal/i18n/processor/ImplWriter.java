@@ -65,7 +65,7 @@ final class ImplWriter {
         source.append("    private ").append(implSimpleName).append("() {\n    }\n");
         for (MessageModel message : bundle.messages()) {
             source.append("\n");
-            appendMethod(source, message);
+            appendMethod(source, bundle, message);
         }
         source.append("}\n");
 
@@ -75,7 +75,7 @@ final class ImplWriter {
         }
     }
 
-    private void appendMethod(StringBuilder source, MessageModel message) {
+    private void appendMethod(StringBuilder source, BundleModel bundle, MessageModel message) {
         String returnType = message.returnKind() == ReturnKind.SAFE_HTML ? "SafeHtml" : "String";
         source.append("    @Override\n");
         source.append("    public ").append(returnType).append(" ").append(message.methodName()).append("(");
@@ -88,14 +88,15 @@ final class ImplWriter {
             source.append(parameter.typeName()).append(" ").append(parameter.name());
         }
         source.append(") {\n");
-        source.append("        ").append(returnStatement(message)).append("\n");
+        source.append("        ").append(returnStatement(bundle, message)).append("\n");
         source.append("    }\n");
     }
 
-    private String returnStatement(MessageModel message) {
-        String literal = javaStringLiteral(message.english());
+    private String returnStatement(BundleModel bundle, MessageModel message) {
+        String key = javaStringLiteral(bundle.simpleName() + "." + message.methodName());
+        String english = javaStringLiteral(message.english());
         String args = argsExpression(message);
-        String catalogCall = "Catalog.format(" + literal + ", " + literal + ", " + args + ")";
+        String catalogCall = "Catalog.format(" + key + ", " + english + ", " + args + ")";
         if (message.returnKind() == ReturnKind.SAFE_HTML) {
             return "return RichText.sanitize(" + catalogCall + ");";
         }

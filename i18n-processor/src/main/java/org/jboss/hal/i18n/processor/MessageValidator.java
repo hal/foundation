@@ -50,11 +50,19 @@ public final class MessageValidator {
         }
 
         Set<String> used;
+        boolean hasNumberedArgument;
         try {
-            used = arguments(text);
+            MessagePattern pattern = new MessagePattern(text);
+            used = argumentNames(pattern);
+            hasNumberedArgument = hasNumberedArgument(pattern);
         } catch (RuntimeException e) {
             problems.add("ICU message syntax error: " + e.getMessage());
             return problems;
+        }
+
+        if (hasNumberedArgument) {
+            problems.add("Message uses a numbered argument (e.g. {0}), but arguments are passed by name; use a named "
+                    + "argument instead: " + text);
         }
 
         for (String argument : used) {
@@ -78,7 +86,10 @@ public final class MessageValidator {
      * @throws RuntimeException if the pattern has a syntax error
      */
     public static Set<String> arguments(String text) {
-        MessagePattern pattern = new MessagePattern(text);
+        return argumentNames(new MessagePattern(text));
+    }
+
+    private static Set<String> argumentNames(MessagePattern pattern) {
         Set<String> arguments = new LinkedHashSet<>();
         int count = pattern.countParts();
         for (int i = 0; i < count; i++) {
@@ -88,6 +99,16 @@ public final class MessageValidator {
             }
         }
         return arguments;
+    }
+
+    private static boolean hasNumberedArgument(MessagePattern pattern) {
+        int count = pattern.countParts();
+        for (int i = 0; i < count; i++) {
+            if (pattern.getPart(i).getType() == MessagePattern.Part.Type.ARG_NUMBER) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasApostropheBeforeBrace(String text) {

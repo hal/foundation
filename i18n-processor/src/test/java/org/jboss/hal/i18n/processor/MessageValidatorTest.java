@@ -45,6 +45,12 @@ class MessageValidatorTest {
     }
 
     @Test
+    void rejectsNumberedArgument() {
+        List<String> problems = MessageValidator.validate("Hi {0}", of());
+        assertTrue(problems.stream().anyMatch(p -> p.toLowerCase().contains("numbered")));
+    }
+
+    @Test
     void rejectsUnknownArgument() {
         List<String> problems = MessageValidator.validate("Hi {name}", of());
         assertTrue(problems.stream().anyMatch(p -> p.contains("name")));

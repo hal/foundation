@@ -16,10 +16,15 @@
 package org.jboss.hal.i18n.processor;
 
 import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Map;
 
 import javax.tools.JavaFileObject;
 
 import org.gwtproject.safehtml.shared.SafeHtml;
+import org.jboss.hal.i18n.Catalog;
+import org.jboss.hal.i18n.Translations;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import com.google.testing.compile.Compilation;
@@ -49,6 +54,10 @@ class GeneratedImplTest {
                     RUNNING, STOPPED
                 }
 
+                /** Saves the current state. */
+                @Message("Save")
+                String save();
+
                 /** Shows the number of items. */
                 @Message("{count, plural, one {# item} other {# items}}")
                 String count(int count);
@@ -73,6 +82,22 @@ class GeneratedImplTest {
     private Object instance(GeneratedClassLoader loader) throws Exception {
         Class<?> implClass = Class.forName("test.TestMessagesImpl", true, loader);
         return implClass.getField("INSTANCE").get(null);
+    }
+
+    @AfterEach
+    void resetCatalog() {
+        Catalog.reset();
+    }
+
+    @Test
+    void looksUpTranslationByBundleQualifiedKey() throws Exception {
+        GeneratedClassLoader loader = compile();
+        Object bundle = instance(loader);
+
+        Catalog.install(List.of(new Translations("de", Map.of("TestMessages.save", "Speichern"))));
+
+        Method save = bundle.getClass().getMethod("save");
+        assertEquals("Speichern", save.invoke(bundle));
     }
 
     @Test
