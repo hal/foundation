@@ -1,0 +1,5 @@
+{
+  "BootstrapMessages.unknownErrorTitle": "Unbekannter Fehler",
+  "BootstrapMessages.doesNotExist": "Nicht vorhanden",
+  "BootstrapMessages.networkErrorTitle": "Netzwerkfehler {oops}"
+}
