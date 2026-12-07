@@ -88,6 +88,7 @@
         <version.elemento>2.6.1</version.elemento>
         <version.gwt.event>1.0.0-RC1</version.gwt.event>
         <version.gwt.safehtml>1.0.0-RC1</version.gwt.safehtml>
+        <version.icu4j>79.1</version.icu4j>
         <version.junit>6.1.3</version.junit>
         <version.j2cl.processors>0.12</version.j2cl.processors>
         <version.mockito>5.25.0</version.mockito>
@@ -131,6 +132,7 @@
         <module>dmr</module>
         <module>environment</module>
         <module>event</module>
+        <module>i18n</module>
         <module>meta</module>
         <module>mgt</module>
         <module>model</module>
