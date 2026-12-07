@@ -130,6 +130,11 @@
             </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>
+                <artifactId>hal-fnd-i18n-processor</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
                 <artifactId>hal-fnd-meta</artifactId>
                 <version>${project.version}</version>
             </dependency>
