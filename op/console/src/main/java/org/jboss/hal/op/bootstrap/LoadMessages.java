@@ -15,6 +15,7 @@
  */
 package org.jboss.hal.op.bootstrap;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -28,10 +29,13 @@ import org.jboss.hal.i18n.Catalog;
 import org.jboss.hal.i18n.Locales;
 import org.jboss.hal.i18n.Translations;
 
+import elemental2.promise.IThenable;
 import elemental2.promise.Promise;
+import jsinterop.annotations.JsType;
 import jsinterop.base.JsPropertyMap;
 
 import static elemental2.dom.DomGlobal.document;
+import static jsinterop.annotations.JsPackage.GLOBAL;
 
 /**
  * Loads translated message catalogs for the user's preferred locale and installs them in the {@link Catalog}.
@@ -66,12 +70,16 @@ public class LoadMessages implements Task<FlowContext> {
         }
 
         @SuppressWarnings("unchecked")
-        Promise<Translations>[] promises = resolved.stream()
+        IThenable<Translations>[] promises = resolved.stream()
                 .map(locale -> I18nHost.load(locale).then(messages -> Promise.resolve(toTranslations(locale, messages))))
-                .toArray(Promise[]::new);
-        return Promise.all(promises)
-                .then(translations -> {
-                    Catalog.install(Arrays.asList(translations));
+                .toArray(IThenable[]::new);
+        return UntypedPromise.all(promises)
+                .then(results -> {
+                    List<Translations> translations = new ArrayList<>();
+                    for (Object result : results) {
+                        translations.add((Translations) result);
+                    }
+                    Catalog.install(translations);
                     return context.resolve();
                 })
                 .catch_(error -> {
@@ -85,5 +93,17 @@ public class LoadMessages implements Task<FlowContext> {
         Map<String, String> copy = new HashMap<>();
         messages.forEach(key -> copy.put(key, messages.get(key)));
         return new Translations(locale, copy);
+    }
+
+    /**
+     * Narrow {@code Promise.all} binding that resolves to {@code Object[]} instead of a generically typed array.
+     * {@code elemental2}'s {@code Promise.all} resolves to {@code V[]}, and J2CL inserts a checked array cast wherever that
+     * value is consumed as a Java array; the cast fails at runtime because the array produced by native {@code Promise.all}
+     * has no Java component type. Mirrors the same workaround used by {@code elemento-flow}'s internal {@code FlowPromise}.
+     */
+    @JsType(isNative = true, name = "Promise", namespace = GLOBAL)
+    private static class UntypedPromise {
+
+        static native Promise<Object[]> all(IThenable<?>[] promises);
     }
 }
