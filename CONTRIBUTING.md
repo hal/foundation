@@ -122,6 +122,95 @@ Here are some tips on increasing the chance that your pull request is accepted:
  * Write a [good commit message](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html)
  * Include tests that fail without your code, and pass with it
 
+# How to add a message
+
+User-facing text in halOP goes through a **message bundle** — a typed Java interface annotated with `@MessageBundle`, with one `@Message`-annotated method per text. The `hal-fnd-i18n-processor` annotation processor generates the implementation (`XImpl`) and an English fragment at compile time; see `resources/src/main/java/org/jboss/hal/resources/ResourceMessages.java` and `op/console/src/main/java/org/jboss/hal/op/bootstrap/BootstrapMessages.java` for examples.
+
+## Create or extend a bundle
+
+Pick an existing bundle if your text belongs to the same module or feature, otherwise create a new interface:
+
+```java
+@MessageBundle
+public interface MyMessages {
+
+    /** @return the singleton instance of this bundle. */
+    static MyMessages myMsg() {
+        return MyMessagesImpl.INSTANCE;
+    }
+
+    /** Label for the button that starts the export. */
+    @Message("Export")
+    String export();
+}
+```
+
+A bundle's simple name must be unique across the codebase (it becomes part of every message key, `Interface.method`). Every `@Message` method **requires a Javadoc comment** describing when the text is shown — the processor fails the build if it's missing.
+
+## Module wiring (pom.xml)
+
+A module that declares message bundles needs, in addition to its own dependencies:
+
+```xml
+<dependency>
+    <groupId>${project.groupId}</groupId>
+    <artifactId>hal-fnd-i18n</artifactId>
+</dependency>
+<dependency>
+    <groupId>${project.groupId}</groupId>
+    <artifactId>hal-fnd-i18n-processor</artifactId>
+    <scope>provided</scope>
+</dependency>
+<dependency>
+    <groupId>com.ibm.icu</groupId>
+    <artifactId>icu4j</artifactId>
+    <scope>provided</scope>
+</dependency>
+```
+
+plus `<proc>full</proc>` on `maven-compiler-plugin`. See `resources/pom.xml` for the full, annotated example.
+
+## ICU message syntax
+
+Message text uses [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/), formatted at runtime by `intl-messageformat`. Parameters are declared as method arguments and referenced by name in `{braces}`:
+
+```java
+/** Count of attributes, shown when all attributes are visible. */
+@Message("{count, plural, one {# attribute} other {# attributes}}")
+String attributes(int count);
+```
+
+**The apostrophe trap:** in ICU syntax, a single `'` immediately before a `{` (or inside certain constructs) escapes the following text instead of being printed literally. Write `''` for a literal apostrophe next to a brace, or use a typographic quote (`’`) instead. The processor's build-time validation flags this.
+
+## Rich-text messages (`SafeHtml`)
+
+A message whose text contains inline markup (bold, emphasis, code, line breaks, links) is a **rich-text message** and must declare `SafeHtml` as its return type, not `String`:
+
+```java
+/** Body text shown when the named management interface was not found in storage. */
+@Message("The management interface <code>{name}</code> was not found.")
+SafeHtml noEndpointFound(String name);
+```
+
+The generated implementation escapes every argument and sanitizes the formatted result against `RichText`'s allow-list (tags `b`, `strong`, `em`, `code`, `br`, `a`; attributes `href`, `target`) before wrapping it as `SafeHtml`, so untrusted argument values (and untrusted translations) can't inject markup or executable content such as `<img onerror>` or `javascript:` links.
+
+## The static accessor
+
+Every bundle exposes a `static` accessor method (`myMsg()` above) returning the generated singleton (`MyMessagesImpl.INSTANCE`). Call sites use the accessor, e.g. `myMsg().export()`, rather than referencing the generated `XImpl` class directly.
+
+## Where translations go
+
+English is compiled into the generated code and needs no network request. Translations for other locales are plain JSON files under `src/i18n/<locale>.json` (e.g. `op/console/src/i18n/de.json`), keyed by message key (`Interface.method`):
+
+```json
+{
+  "ResourceMessages.save": "Speichern",
+  "ResourceMessages.attributes": "{count, plural, one {# Attribut} other {# Attribute}}"
+}
+```
+
+`op/console`'s `CatalogFilesTest` validates every file under `src/i18n` against the compiled-in English fragments: every key must exist (no orphans) and every translation must be a valid ICU pattern for its message's parameters. The console picks a locale from the `locale` setting (cookie), falling back to the browser language and then English; a missing or invalid catalog keeps the console in English and shows a "Translations not available" notification.
+
 # Issues
 
 HAL uses JIRA to manage issues. All issues can be found [here](https://issues.redhat.com/projects/HAL/issues).
