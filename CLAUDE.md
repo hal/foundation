@@ -109,7 +109,7 @@ Start the provisioned server with `--stability=preview`.
 
 Two processes are needed simultaneously:
 
-1. **J2CL watch** (Java → JS compilation): `mvn j2cl:watch -P op`
+1. **J2CL watch** (Java → JS compilation): `mvn compile j2cl:watch -P op`
    Wait for `Build Complete: ready for browser refresh`
 2. **Vite dev server** (HTML/CSS bundling): `cd op/console && pnpm run watch`
    Opens browser at http://localhost:1234
