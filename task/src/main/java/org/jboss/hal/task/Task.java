@@ -43,7 +43,10 @@ import static org.patternfly.style.Size._3xl;
  */
 public interface Task {
 
-    /** Returns a unique identifier for this task, typically the fully qualified class name. */
+    /**
+     * Returns a unique, stable kebab-case identifier for this task (e.g. {@code data-source}). The identifier is also used to
+     * build OUIA IDs for QA automation, so don't change it lightly.
+     */
     String id();
 
     /** Returns the human-readable title displayed on the tasks page and in the task header. */

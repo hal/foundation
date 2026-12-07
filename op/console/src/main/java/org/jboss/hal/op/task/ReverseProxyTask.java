@@ -33,7 +33,7 @@ import static org.patternfly.icon.IconSets.fas.server;
 public class ReverseProxyTask implements Task {
 
     /** Unique identifier for this task. */
-    public static final String TASK_ID = ReverseProxyTask.class.getName();
+    public static final String TASK_ID = "reverse-proxy";
 
     @Override
     public String id() {

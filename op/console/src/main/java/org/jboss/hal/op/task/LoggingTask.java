@@ -37,7 +37,7 @@ import static org.patternfly.icon.IconSets.far.clipboard;
 public class LoggingTask implements Task {
 
     /** Unique identifier for this task. */
-    public static final String TASK_ID = LoggingTask.class.getName();
+    public static final String TASK_ID = "logging";
 
     @Override
     public String id() {

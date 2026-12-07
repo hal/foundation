@@ -47,7 +47,10 @@ public interface OuiaIds {
     String DASHBOARD_DEPLOYMENT_CARD = "hal-op-dashboard-deployment-card";
     String DASHBOARD_DOCUMENTATION_CARD = "hal-op-dashboard-documentation-card";
     String DASHBOARD_HEALTH_CARD = "hal-op-dashboard-health-card";
+    String DASHBOARD_HOST_CARD = "hal-op-dashboard-host-card";
+    String DASHBOARD_JVM_CARD = "hal-op-dashboard-jvm-card";
     String DASHBOARD_LOG_CARD = "hal-op-dashboard-log-card";
+    String DASHBOARD_MEMORY_CARD = "hal-op-dashboard-memory-card";
     String DASHBOARD_OVERVIEW_CARD = "hal-op-dashboard-overview-card";
     String DASHBOARD_STATUS_CARD = "hal-op-dashboard-status-card";
     String DELETE_BTN = "hal-op-delete-btn";

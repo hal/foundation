@@ -77,7 +77,7 @@ public class StatisticsTask implements Task {
     private static final Logger logger = Logger.getLogger(StatisticsTask.class.getName());
 
     /** Unique identifier for this task. */
-    public static final String TASK_ID = StatisticsTask.class.getName();
+    public static final String TASK_ID = "statistics";
 
     final Set<String> expressions;
     final Map<AddressTemplate, StatisticsEnabledState> resources;
