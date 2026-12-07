@@ -43,6 +43,7 @@ import elemental2.dom.HTMLElement;
 
 import static org.jboss.elemento.Elements.failSafeRemoveFromParent;
 import static org.jboss.elemento.Elements.setVisible;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.filter.DeReDeExMultiSelect.deReDeExMultiSelect;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
@@ -115,7 +116,7 @@ public class ResourceDataToolbar implements IsElement<HTMLElement>, OuiaSupport<
                                 .addItem(toolbarItem().add(storageAccessTypeMultiSelect(filter))))
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
-                                .add(itemCount(visible, total, "attribute", "attributes"))))
+                                .add(itemCount(visible, total, resourceMsg()::attributes, resourceMsg()::attributesFiltered))))
                 .addFilterContent(toolbarFilterContent()
                         .bindVisibility(filter,
                                 TypesAttribute.NAME,
@@ -204,11 +205,11 @@ public class ResourceDataToolbar implements IsElement<HTMLElement>, OuiaSupport<
         ToolbarItem groupToggleItem = groupToggleItem();
         setVisible(groupToggleItem, resourceData.supportsGrouping());
         ToolbarItem saveItem = toolbarItem()
-                .add(button("Save").primary()
+                .add(button(resourceMsg().save()).primary()
                         .ouiaId(OuiaIds.SAVE_BTN)
                         .onClick((e, b) -> resourceData.save()));
         ToolbarItem cancelItem = toolbarItem()
-                .add(button("Cancel").secondary()
+                .add(button(resourceMsg().cancel()).secondary()
                         .ouiaId(OuiaIds.CANCEL_BTN)
                         .onClick((e, b) -> resourceData.cancel()));
         editActionGroup = toolbarGroup(buttonGroup).css(modifier("align-right"))

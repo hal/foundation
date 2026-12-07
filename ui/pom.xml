@@ -52,6 +52,11 @@
         </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
+            <artifactId>hal-fnd-i18n-processor</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>hal-fnd-meta</artifactId>
         </dependency>
         <dependency>
@@ -90,5 +95,25 @@
             <groupId>org.jboss.elemento</groupId>
             <artifactId>elemento-router</artifactId>
         </dependency>
+        <!-- Required by hal-fnd-i18n-processor (ICU message validation) at compile time, and by Catalog's ICU4J
+             formatter when ItemCountTest runs on the JVM. See resources/pom.xml for why this must be declared
+             explicitly. -->
+        <dependency>
+            <groupId>com.ibm.icu</groupId>
+            <artifactId>icu4j</artifactId>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
