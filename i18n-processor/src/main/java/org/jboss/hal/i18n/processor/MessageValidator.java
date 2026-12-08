@@ -23,12 +23,21 @@ import java.util.Set;
 
 import com.ibm.icu.text.MessagePattern;
 
+import static java.util.Locale.ROOT;
+
 /**
  * Validates ICU message format patterns used as {@code @Message} values: syntax errors, arguments referenced in the
  * pattern but missing from the method signature, parameters declared on the method but not referenced in the pattern, and
  * the classic apostrophe-before-brace pitfall of ICU message format.
+ * <p>
+ * Messages are formatted with {@code intl-messageformat} in the browser, which supports only a subset of ICU4J's syntax.
+ * Plural, select and selectordinal arguments are allowed, as are simple arguments of type {@code number}, {@code date}
+ * and {@code time}. Choice arguments and other simple argument types (e.g. {@code spellout}, {@code ordinal},
+ * {@code duration}) are rejected.
  */
 public final class MessageValidator {
+
+    private static final Set<String> SUPPORTED_SIMPLE_TYPES = Set.of("number", "date", "time");
 
     private MessageValidator() {
     }
@@ -51,13 +60,20 @@ public final class MessageValidator {
 
         Set<String> used;
         boolean hasNumberedArgument;
+        List<String> unsupportedTypes;
         try {
             MessagePattern pattern = new MessagePattern(text);
             used = argumentNames(pattern);
             hasNumberedArgument = hasNumberedArgument(pattern);
+            unsupportedTypes = unsupportedArgumentTypes(pattern);
         } catch (RuntimeException e) {
             problems.add("ICU message syntax error: " + e.getMessage());
             return problems;
+        }
+
+        for (String type : unsupportedTypes) {
+            problems.add("Argument type '" + type + "' is not supported by intl-messageformat; use plural, select, "
+                    + "selectordinal, number, date or time instead: " + text);
         }
 
         if (hasNumberedArgument) {
@@ -109,6 +125,27 @@ public final class MessageValidator {
             }
         }
         return false;
+    }
+
+    private static List<String> unsupportedArgumentTypes(MessagePattern pattern) {
+        List<String> unsupported = new ArrayList<>();
+        int count = pattern.countParts();
+        for (int i = 0; i < count; i++) {
+            MessagePattern.Part part = pattern.getPart(i);
+            if (part.getType() == MessagePattern.Part.Type.ARG_START) {
+                MessagePattern.ArgType argType = part.getArgType();
+                if (argType == MessagePattern.ArgType.CHOICE) {
+                    unsupported.add("choice");
+                } else if (argType == MessagePattern.ArgType.SIMPLE) {
+                    // A simple argument is ARG_START, ARG_NAME|ARG_NUMBER, ARG_TYPE, ...
+                    String type = pattern.getSubstring(pattern.getPart(i + 2)).toLowerCase(ROOT);
+                    if (!SUPPORTED_SIMPLE_TYPES.contains(type)) {
+                        unsupported.add(type);
+                    }
+                }
+            }
+        }
+        return unsupported;
     }
 
     private static boolean hasApostropheBeforeBrace(String text) {

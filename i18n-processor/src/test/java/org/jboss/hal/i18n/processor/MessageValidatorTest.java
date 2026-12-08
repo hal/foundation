@@ -73,4 +73,47 @@ class MessageValidatorTest {
         List<String> problems = MessageValidator.validate("Discard ''{name}''?", of("name"));
         assertEquals(emptyList(), problems);
     }
+
+    @Test
+    void acceptsNumberDateAndTimeArguments() {
+        List<String> problems = MessageValidator.validate("{n, number} {d, date, short} {t, time}", of("n", "d", "t"));
+        assertEquals(emptyList(), problems);
+    }
+
+    @Test
+    void acceptsSelectAndSelectOrdinal() {
+        List<String> problems = MessageValidator.validate(
+                "{s, select, a {x} other {y}} {n, selectordinal, one {#st} other {#th}}", of("s", "n"));
+        assertEquals(emptyList(), problems);
+    }
+
+    @Test
+    void rejectsChoice() {
+        List<String> problems = MessageValidator.validate("{n, choice, 0#none|1#one|1<many}", of("n"));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("choice")));
+    }
+
+    @Test
+    void rejectsSpellout() {
+        List<String> problems = MessageValidator.validate("{n, spellout}", of("n"));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("spellout")));
+    }
+
+    @Test
+    void rejectsOrdinal() {
+        List<String> problems = MessageValidator.validate("{n, ordinal}", of("n"));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("ordinal")));
+    }
+
+    @Test
+    void rejectsDuration() {
+        List<String> problems = MessageValidator.validate("{n, duration}", of("n"));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("duration")));
+    }
+
+    @Test
+    void rejectsUnsupportedArgumentNestedInPlural() {
+        List<String> problems = MessageValidator.validate("{c, plural, other {{n, spellout}}}", of("c", "n"));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("spellout")));
+    }
 }
