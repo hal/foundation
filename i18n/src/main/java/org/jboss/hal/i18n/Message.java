@@ -22,12 +22,13 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a method inside a {@link MessageBundle} as a message. {@link #value()} is the ICU message format pattern in
- * English, used both as the message key and as the fallback text when no translation is installed in the {@link Catalog}.
+ * English, used as the fallback text when no translation is installed in the {@link Catalog}. The message is looked up in
+ * the {@link Catalog} by the key {@code <Bundle>.<method>}, e.g. {@code ResourceMessages.save}.
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.CLASS)
 public @interface Message {
 
-    /** The English ICU message format pattern. Also serves as the lookup key in the {@link Catalog}. */
+    /** The English ICU message format pattern, used as the fallback text. */
     String value();
 }

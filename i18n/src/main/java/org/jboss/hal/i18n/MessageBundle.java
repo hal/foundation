@@ -21,7 +21,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks an interface as a message bundle. An annotation processor (added in a later task) generates an implementation that
+ * Marks an interface as a message bundle. The {@code i18n-processor} annotation processor generates an implementation that
  * looks up each {@link Message}-annotated method's key in the {@link Catalog}.
  */
 @Target(ElementType.TYPE)

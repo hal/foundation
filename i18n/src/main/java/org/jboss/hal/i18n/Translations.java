@@ -18,10 +18,11 @@ package org.jboss.hal.i18n;
 import java.util.Map;
 
 /**
- * A single locale's set of translated messages, keyed by the {@link Message#value() English message key}.
+ * A single locale's set of translated messages, keyed by message key ({@code <Bundle>.<method>}, e.g.
+ * {@code ResourceMessages.save}).
  *
  * @param locale   the locale this instance holds translations for, e.g. {@code "de"} or {@code "de-AT"}
- * @param messages the translated messages, keyed by the English message key
+ * @param messages the translated messages, keyed by message key
  */
 public record Translations(String locale, Map<String, String> messages) {
 

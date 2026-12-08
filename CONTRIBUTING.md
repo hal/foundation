@@ -182,6 +182,8 @@ String attributes(int count);
 
 **The apostrophe trap:** in ICU syntax, a single `'` immediately before a `{` (or inside certain constructs) escapes the following text instead of being printed literally. Write `''` for a literal apostrophe next to a brace, or use a typographic quote (`’`) instead. The processor's build-time validation flags this.
 
+**Supported syntax:** `intl-messageformat` supports only part of ICU4J's syntax. Use `plural`, `select`, `selectordinal`, and simple `number`, `date` and `time` arguments. The processor rejects `choice` and other simple argument types such as `spellout`, `ordinal` and `duration`.
+
 ## Rich-text messages (`SafeHtml`)
 
 A message whose text contains inline markup (bold, emphasis, code, line breaks, links) is a **rich-text message** and must declare `SafeHtml` as its return type, not `String`:
@@ -192,7 +194,7 @@ A message whose text contains inline markup (bold, emphasis, code, line breaks, 
 SafeHtml noEndpointFound(String name);
 ```
 
-The generated implementation escapes every argument and sanitizes the formatted result against `RichText`'s allow-list (tags `b`, `strong`, `em`, `code`, `br`, `a`; attributes `href`, `target`) before wrapping it as `SafeHtml`, so untrusted argument values (and untrusted translations) can't inject markup or executable content such as `<img onerror>` or `javascript:` links.
+The generated implementation escapes every argument and sanitizes the formatted result against `RichText`'s allow-list (tags `b`, `strong`, `em`, `code`, `br`, `a`; attributes `href`, `target`; `href` only with `http:`, `https:` or relative URLs; no data or ARIA attributes) before wrapping it as `SafeHtml`, so untrusted argument values (and untrusted translations) can't inject markup or executable content such as `<img onerror>` or `javascript:` links.
 
 ## The static accessor
 

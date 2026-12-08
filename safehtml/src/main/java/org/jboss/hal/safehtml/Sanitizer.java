@@ -25,8 +25,8 @@ import org.gwtproject.safehtml.shared.SafeHtmlUtils;
  * Sanitizes untrusted HTML strings and returns a {@link SafeHtml} instance.
  * <p>
  * In the browser (J2CL), sanitization is delegated to the <a href="https://github.com/cure53/DOMPurify">DOMPurify</a>
- * JavaScript library. On the JVM (tests, server-side rendering), DOMPurify is not available, so the HTML is returned
- * unchanged.
+ * JavaScript library. On the JVM, DOMPurify is not available, so the HTML is returned unchanged, wrapped as
+ * {@link SafeHtml}. This JVM implementation is for tests only; never render {@link SafeHtml} produced on the JVM.
  * <p>
  * The JVM fallback is installed via a {@link GwtIncompatible}-annotated static initializer. J2CL strips any member
  * annotated with an annotation named {@code GwtIncompatible}, so in the transpiled JavaScript output only the

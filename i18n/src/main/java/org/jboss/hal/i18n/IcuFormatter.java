@@ -23,8 +23,7 @@ import com.ibm.icu.text.MessageFormat;
 import com.ibm.icu.util.ULocale;
 
 /**
- * JVM {@link Formatter} backed by ICU4J. Used for server-side rendering and tests, where no JavaScript runtime is
- * available.
+ * JVM {@link Formatter} backed by ICU4J. JVM implementation for tests only, where no JavaScript runtime is available.
  * <p>
  * Annotated with {@link GwtIncompatible} at the class level so J2CL strips this class from the transpiled JavaScript
  * output. Every reference to this class in {@link Catalog} lives in a {@link GwtIncompatible}-annotated member, so J2CL

@@ -16,6 +16,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - The Homebrew formula moved to [hal/homebrew-tap](https://github.com/hal/homebrew-tap): `brew install hal/tap/hal-op`. The formula and the JBang catalog now update themselves after a release, so the release no longer needs personal access tokens
+- Number, duration and date formatting, and the `locale` parameter of `read-resource-description` operations, now follow the browser language (or the `locale` setting) instead of always using `en` ([#508](https://github.com/hal/foundation/issues/508))
 
 ### Fixed
 

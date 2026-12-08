@@ -23,7 +23,8 @@ import com.palantir.javapoet.TypeName;
  * A single {@code @Message}-annotated method of a {@link org.jboss.hal.i18n.MessageBundle} interface.
  *
  * @param methodName the method name, used both as the fragment key and as the generated implementation's method name
- * @param english    the English ICU message format pattern, used as the {@code Catalog} key and English fallback
+ * @param english    the English ICU message format pattern, used as the English fallback; the
+ *                   {@code Catalog} key is {@code <Bundle>.<method>}
  * @param javadoc    the trimmed Javadoc comment, used as the fragment description
  * @param parameters the method's parameters, in declaration order
  * @param returnKind whether the method returns {@code String} or {@code SafeHtml}

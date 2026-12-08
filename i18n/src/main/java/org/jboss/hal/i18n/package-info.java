@@ -18,8 +18,8 @@
  * Runtime message catalog for HAL Foundation, based on the ICU message format.
  * <dl>
  * <dt>{@link org.jboss.hal.i18n.MessageBundle} / {@link org.jboss.hal.i18n.Message}</dt>
- * <dd>Annotations marking an interface and its methods as a translatable message bundle. An annotation processor (added
- * in a later task) generates the implementation.</dd>
+ * <dd>Annotations marking an interface and its methods as a translatable message bundle. The {@code i18n-processor}
+ * annotation processor generates the implementation.</dd>
  * <dt>{@link org.jboss.hal.i18n.Translations}</dt>
  * <dd>A single locale's set of translated messages.</dd>
  * <dt>{@link org.jboss.hal.i18n.Catalog}</dt>

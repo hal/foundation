@@ -28,7 +28,7 @@ import org.jboss.hal.safehtml.GwtIncompatible;
  * messages by trying each translation in the chain before falling back to the English text.
  * <p>
  * In the browser (J2CL), messages are formatted with the intl-messageformat JavaScript library ({@link JsFormatter}). On
- * the JVM (tests, server-side rendering), formatting is delegated to ICU4J ({@link IcuFormatter}), installed via a
+ * the JVM (tests only), formatting is delegated to ICU4J ({@link IcuFormatter}), installed via a
  * {@link GwtIncompatible}-annotated static initializer following the same JVM/J2CL split used by
  * {@code org.jboss.hal.safehtml.Sanitizer}.
  * <p>
@@ -91,7 +91,7 @@ public final class Catalog {
      * {@code english} (formatted for locale {@code "en"}) if no translation applies, and finally to {@code key} itself if
      * even the English text is broken.
      *
-     * @param key     the message key, as produced by {@link Message#value()}
+     * @param key     the message key, {@code <Bundle>.<method>}, e.g. {@code ResourceMessages.save}
      * @param english the English ICU message format pattern, used as fallback text
      * @param args    the named arguments referenced by the pattern
      * @return the formatted message, the English fallback, or {@code key} if nothing could be formatted
