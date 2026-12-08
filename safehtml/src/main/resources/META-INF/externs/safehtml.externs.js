@@ -41,6 +41,9 @@ DomPurifyConfig.prototype.ALLOW_ARIA_ATTR;
 /** @type {boolean} */
 DomPurifyConfig.prototype.ALLOW_DATA_ATTR;
 
+/** @type {RegExp} */
+DomPurifyConfig.prototype.ALLOWED_URI_REGEXP;
+
 /** @type {boolean} */
 DomPurifyConfig.prototype.ALLOW_UNKNOWN_PROTOCOLS;
 

@@ -15,6 +15,7 @@
  */
 package org.jboss.hal.safehtml;
 
+import elemental2.core.JsRegExp;
 import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
@@ -63,6 +64,13 @@ public class DOMPurifyConfig {
      * Allow custom data attributes.
      */
     public boolean ALLOW_DATA_ATTR;
+
+    /**
+     * Regular expression that URI-like attribute values (e.g. {@code href}) must match. DOMPurify tests it against the value
+     * with whitespace removed. Defaults to DOMPurify's own expression, which also allows {@code mailto:}, {@code tel:} and
+     * other schemes.
+     */
+    public JsRegExp ALLOWED_URI_REGEXP;
 
     /**
      * Allow unknown protocols.
@@ -143,6 +151,13 @@ public class DOMPurifyConfig {
     @JsOverlay
     public final DOMPurifyConfig allowDataAttr(boolean allowDataAttr) {
         this.ALLOW_DATA_ATTR = allowDataAttr;
+        return this;
+    }
+
+    /** Sets the regular expression that URI-like attribute values must match. */
+    @JsOverlay
+    public final DOMPurifyConfig allowedUriRegexp(JsRegExp allowedUriRegexp) {
+        this.ALLOWED_URI_REGEXP = allowedUriRegexp;
         return this;
     }
 
