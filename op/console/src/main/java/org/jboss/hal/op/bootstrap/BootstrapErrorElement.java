@@ -22,11 +22,9 @@ import org.patternfly.component.content.Content;
 import elemental2.dom.HTMLElement;
 
 import static elemental2.dom.DomGlobal.location;
-import static org.jboss.elemento.Elements.a;
-import static org.jboss.elemento.Elements.br;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.p;
 import static org.jboss.elemento.Elements.pre;
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.content.Content.content;
@@ -58,7 +56,7 @@ public class BootstrapErrorElement implements IsElement<HTMLElement> {
                         .add(details(error)))
                 .addFooter(emptyStateFooter()
                         .addActions(emptyStateActions()
-                                .add(button("Select management interface", selectUrl).primary()
+                                .add(button(bootstrapMsg().selectManagementInterface(), selectUrl).primary()
                                         .ouiaId(OuiaIds.BOOTSTRAP_SELECT_BTN))))
                 .element();
     }
@@ -66,51 +64,37 @@ public class BootstrapErrorElement implements IsElement<HTMLElement> {
     private String header(BootstrapError error) {
         switch (error.failure()) {
             case NO_ENDPOINT_SPECIFIED:
-                return "No management interface specified";
+                return bootstrapMsg().noEndpointSpecifiedTitle();
             case NO_ENDPOINT_FOUND:
-                return "Management interface not found";
+                return bootstrapMsg().noEndpointFoundTitle();
             case NOT_AN_ENDPOINT:
-                return "Not an valid management interface";
+                return bootstrapMsg().notAnEndpointTitle();
             case NETWORK_ERROR:
-                return "Network Error";
+                return bootstrapMsg().networkErrorTitle();
             case UNKNOWN:
-                return "Unknown error";
+                return bootstrapMsg().unknownErrorTitle();
         }
-        return "Unknown error";
+        return bootstrapMsg().unknownErrorTitle();
     }
 
     private HTMLElement details(BootstrapError error) {
         Content textContent = content();
         switch (error.failure()) {
             case NO_ENDPOINT_SPECIFIED:
-                textContent.add(p()
-                        .add("You have not specified a value for parameter ")
-                        .add(code().text(error.data()))
-                        .add(".")
-                        .add(br())
-                        .add("You must specify a URL of a management interface or the name of a saved management interface."));
+                textContent.add(p().html(bootstrapMsg().noEndpointSpecified(error.data())));
                 break;
             case NO_ENDPOINT_FOUND:
-                textContent.add(p()
-                        .add("The management interface ")
-                        .add(code().text(error.data()))
-                        .add(" was not found."));
+                textContent.add(p().html(bootstrapMsg().noEndpointFound(error.data())));
                 break;
             case NOT_AN_ENDPOINT:
-                textContent.add(p()
-                        .add("The management interface ")
-                        .add(a(error.data(), "_blank").text(error.data()))
-                        .add(" is not a valid management interface."));
+                textContent.add(p().html(bootstrapMsg().notAnEndpoint(error.data())));
                 break;
             case NETWORK_ERROR:
-                textContent.add(p()
-                        .add("A network error occurred while accessing ")
-                        .add(a(error.data(), "_blank").text(error.data()))
-                        .add("."));
+                textContent.add(p().html(bootstrapMsg().networkError(error.data())));
                 break;
             case UNKNOWN:
                 textContent
-                        .add(p().text("An unknown error occurred."))
+                        .add(p().text(bootstrapMsg().unknownError()))
                         .add(pre().text(error.data()));
                 break;
         }

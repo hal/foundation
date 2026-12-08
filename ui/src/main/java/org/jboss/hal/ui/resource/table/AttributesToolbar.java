@@ -31,6 +31,7 @@ import org.patternfly.filter.Filter;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
 import static org.jboss.hal.ui.filter.ReDeExMultiSelect.reDeExMultiSelect;
@@ -81,7 +82,7 @@ class AttributesToolbar implements IsElement<HTMLElement> {
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
                                 .css(modifier("align-right"))
-                                .add(itemCount(visible, total, "attribute", "attributes"))))
+                                .add(itemCount(visible, total, resourceMsg()::attributes, resourceMsg()::attributesFiltered))))
                 .addFilterContent(toolbarFilterContent()
                         .bindVisibility(filter,
                                 TypesAttribute.NAME,

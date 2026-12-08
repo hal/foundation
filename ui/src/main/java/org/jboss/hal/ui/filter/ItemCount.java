@@ -15,10 +15,12 @@
  */
 package org.jboss.hal.ui.filter;
 
+import java.util.function.BiFunction;
+import java.util.function.IntFunction;
+
 import org.jboss.elemento.IsElement;
 import org.jboss.hal.resources.OuiaIds;
 import org.patternfly.core.ObservableValue;
-import org.patternfly.core.Ouia;
 
 import elemental2.dom.HTMLElement;
 
@@ -42,30 +44,50 @@ public class ItemCount implements IsElement<HTMLElement> {
      *
      * @param visible  observable value for the number of currently visible items
      * @param total    observable value for the total number of items
+     * @param all      formats the count when all items are visible (singular/plural handled by the message)
+     * @param filtered formats visible and total counts when items are filtered out
+     */
+    public static ItemCount itemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total,
+            IntFunction<String> all, BiFunction<Integer, Integer, String> filtered) {
+        return new ItemCount(visible, total, all, filtered);
+    }
+
+    /**
+     * Creates a new item count display.
+     *
+     * @param visible  observable value for the number of currently visible items
+     * @param total    observable value for the total number of items
      * @param singular singular form of the item noun (e.g., "attribute")
      * @param plural   plural form of the item noun (e.g., "attributes")
+     * @deprecated Use {@link #itemCount(ObservableValue, ObservableValue, IntFunction, BiFunction)} with a
+     *             {@link org.jboss.hal.resources.ResourceMessages}-based message instead. This factory is removed once
+     *             {@code AliasManager} is migrated in #510/#511.
      */
+    @Deprecated
     public static ItemCount itemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total, String singular,
             String plural) {
-        return new ItemCount(visible, total, singular, plural);
+        return new ItemCount(visible, total,
+                count -> count + " " + (count == 1 ? singular : plural),
+                (v, t) -> v + " / " + t + " " + plural);
     }
 
     // ------------------------------------------------------ instance
 
-    private final String singular;
-    private final String plural;
+    private final IntFunction<String> all;
+    private final BiFunction<Integer, Integer, String> filtered;
     private final HTMLElement root;
 
-    ItemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total, String singular, String plural) {
-        this.singular = singular;
-        this.plural = plural;
+    ItemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total, IntFunction<String> all,
+            BiFunction<Integer, Integer, String> filtered) {
+        this.all = all;
+        this.filtered = filtered;
         this.root = span()
                 .style("color", globalTextColorSubtle.var)
                 .style("font-size", globalFontSizeSm.var)
                 .element();
         ouiaId(root, OuiaIds.ITEM_COUNT);
-        visible.subscribe((v, __) -> root.textContent = text(v, total.get()));
-        total.subscribe((t, __) -> root.textContent = text(visible.get(), t));
+        visible.subscribe((v, __) -> root.textContent = text(v, total.get(), all, filtered));
+        total.subscribe((t, __) -> root.textContent = text(visible.get(), t, all, filtered));
         visible.publish();
         total.publish();
     }
@@ -75,11 +97,11 @@ public class ItemCount implements IsElement<HTMLElement> {
         return root;
     }
 
-    String text(int v, int t) {
-        if (v == t) {
-            return t + " " + (t == 1 ? singular : plural);
+    static String text(int visible, int total, IntFunction<String> all, BiFunction<Integer, Integer, String> filtered) {
+        if (visible == total) {
+            return all.apply(total);
         } else {
-            return v + " / " + t + " " + plural;
+            return filtered.apply(visible, total);
         }
     }
 }

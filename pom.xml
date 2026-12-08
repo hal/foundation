@@ -82,22 +82,28 @@
     <properties>
         <!-- Dependency versions -->
         <version.checkstyle.config>1.0.8.Final</version.checkstyle.config>
+        <version.compile.testing>0.24.0</version.compile.testing>
         <version.corepack>v0.35.0</version.corepack>
         <version.crysknife>0.12</version.crysknife>
         <version.elemental2>1.4.0</version.elemental2>
-        <version.elemento>2.6.1</version.elemento>
+        <version.elemento>2.7.1</version.elemento>
+        <version.gson>2.15.0</version.gson>
         <version.gwt.event>1.0.0-RC1</version.gwt.event>
         <version.gwt.safehtml>1.0.0-RC1</version.gwt.safehtml>
-        <version.junit>6.1.3</version.junit>
+        <version.icu4j>79.1</version.icu4j>
         <version.j2cl.processors>0.12</version.j2cl.processors>
+        <version.javapoet>0.23.0</version.javapoet>
+        <version.junit>6.1.3</version.junit>
         <version.mockito>5.25.0</version.mockito>
         <version.node>v26.14.0</version.node>
         <version.patternfly.java>0.17.0</version.patternfly.java>
+        <version.truth>1.4.5</version.truth>
 
         <!-- Plugin versions -->
         <version.central.publishing.plugin>0.12.0</version.central.publishing.plugin>
         <version.editorconfig.plugin>0.2.0</version.editorconfig.plugin>
         <version.enforcer.plugin>3.3.0</version.enforcer.plugin>
+        <version.exec.plugin>3.8.0</version.exec.plugin>
         <version.frontend.plugin>2.0.2</version.frontend.plugin>
         <version.j2cl.plugin>0.24.3</version.j2cl.plugin>
         <version.impsort.plugin>1.13.0</version.impsort.plugin>
@@ -131,10 +137,13 @@
         <module>dmr</module>
         <module>environment</module>
         <module>event</module>
+        <module>i18n</module>
+        <module>i18n-processor</module>
         <module>meta</module>
         <module>mgt</module>
         <module>model</module>
         <module>resources</module>
+        <module>safehtml</module>
         <module>task</module>
         <module>ui</module>
     </modules>
@@ -164,6 +173,11 @@
                             <exclude>**/src/main/resources/META-INF/resources/**</exclude>
                         </excludes>
                     </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${version.exec.plugin}</version>
                 </plugin>
                 <plugin>
                     <groupId>com.github.eirslett</groupId>

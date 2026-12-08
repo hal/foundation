@@ -15,6 +15,7 @@
  */
 
 // External first
+import { IntlMessageFormat } from "intl-messageformat";
 import "dompurify";
 import "@patternfly/patternfly/patternfly.css";
 import "@patternfly/patternfly/patternfly-addons.css";
@@ -45,6 +46,14 @@ import "./tree-view.css";
 import "./ui.css";
 import "./universal-search.css";
 import "./vertical-tabs.css";
+
+// Message catalogs, loaded on demand by the compiled console app
+const catalogs = import.meta.glob("../i18n/*.json", { import: "default" });
+window.IntlMessageFormat = IntlMessageFormat;
+window.halI18n = {
+    locales: Object.keys(catalogs).map((path) => path.slice("../i18n/".length, -".json".length)),
+    load: (locale) => catalogs[`../i18n/${locale}.json`](),
+};
 
 // Load J2CL-compiled console app
 const script = document.createElement("script");

@@ -13,18 +13,16 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
-package org.jboss.hal.resources;
+package org.jboss.hal.i18n.processor;
 
-import org.treblereel.j2cl.processors.annotations.TranslationBundle;
-import org.treblereel.j2cl.processors.annotations.TranslationKey;
+import java.util.List;
 
 /**
- * Localization bundle for translated UI strings, processed by the KIE J2CL translation processor.
+ * A validated {@code @MessageBundle} interface, ready to be turned into a generated implementation and a fragment.
+ *
+ * @param packageName the package of the bundle interface
+ * @param simpleName  the simple name of the bundle interface
+ * @param messages    the bundle's validated message methods, in declaration order
  */
-@TranslationBundle
-public interface L10nBundle {
-
-    /** Success message shown after a resource has been created. */
-    @TranslationKey(defaultValue = "Resource added")
-    String crudCreateSuccess();
+public record BundleModel(String packageName, String simpleName, List<MessageModel> messages) {
 }

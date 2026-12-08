@@ -29,6 +29,7 @@ import org.jboss.hal.env.Stability;
 import org.jboss.hal.meta.AddressTemplate;
 import org.jboss.hal.meta.Metadata;
 import org.jboss.hal.model.filter.NameAttribute;
+import org.jboss.hal.resources.OuiaIds;
 import org.patternfly.component.emptystate.EmptyState;
 import org.patternfly.component.emptystate.EmptyStateActions;
 import org.patternfly.component.list.DataList;
@@ -39,7 +40,6 @@ import org.patternfly.component.toolbar.Toolbar;
 import org.patternfly.component.toolbar.ToolbarItem;
 import org.patternfly.component.tooltip.Tooltip;
 import org.patternfly.core.ObservableValue;
-import org.jboss.hal.resources.OuiaIds;
 import org.patternfly.core.OuiaSupport;
 import org.patternfly.filter.Filter;
 import org.patternfly.filter.FilterOperator;
@@ -62,6 +62,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_SINGLETONS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_CHILDREN_NAMES_OPERATION;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_CHILDREN_TYPES_OPERATION;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.REMOVE;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.brick.DomBricks.toggle;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noItems;
@@ -213,7 +214,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                                 .add(nameSearchInput(filter)))
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
-                                .add(itemCount(visible, total, "resource", "resources")))
+                                .add(itemCount(visible, total, resourceMsg()::resources, resourceMsg()::resourcesFiltered)))
                         .addGroup(toolbarGroup(actionGroupPlain).css(modifier("align-right"))
                                 .addItem(addItem)
                                 .addItem(refreshItem)));

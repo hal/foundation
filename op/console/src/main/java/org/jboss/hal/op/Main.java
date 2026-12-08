@@ -18,9 +18,12 @@ package org.jboss.hal.op;
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Inject;
 
+import org.jboss.elemento.flow.FlowContext;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.elemento.router.PlaceManager;
 import org.jboss.hal.core.ActivityTracker;
+import org.jboss.hal.core.Notification;
+import org.jboss.hal.core.Notifications;
 import org.jboss.hal.mgt.ModelGraphConnection;
 import org.jboss.hal.op.bootstrap.Bootstrap;
 import org.jboss.hal.op.bootstrap.BootstrapError;
@@ -34,6 +37,8 @@ import io.crysknife.annotation.Application;
 import static elemental2.dom.DomGlobal.document;
 import static org.jboss.elemento.Elements.insertFirst;
 import static org.jboss.hal.op.bootstrap.BootstrapErrorElement.bootstrapError;
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
+import static org.jboss.hal.op.bootstrap.LoadMessages.FAILED_LOCALE;
 import static org.jboss.hal.op.skeleton.ErrorSkeleton.errorSkeleton;
 import static org.jboss.hal.op.skeleton.Skeleton.skeleton;
 
@@ -49,6 +54,7 @@ public class Main {
     @Inject Bootstrap bootstrap;
     @Inject EndpointStorage endpointStorage;
     @Inject Navigation navigation;
+    @Inject Notifications notifications;
     @Inject PlaceManager placeManager;
     @Inject ModelGraphConnection modelGraphConnection;
 
@@ -61,7 +67,7 @@ public class Main {
     void init() {
         bootstrap.run().subscribe(context -> {
             if (context.isSuccessful()) {
-                afterBootstrap();
+                afterBootstrap(context);
             } else {
                 logger.debug("Bootstrap failed");
                 BootstrapError error = context.pop(BootstrapError.UNKNOWN);
@@ -70,9 +76,14 @@ public class Main {
         });
     }
 
-    private void afterBootstrap() {
+    private void afterBootstrap(FlowContext context) {
         logger.debug("Bootstrap completed");
         insertFirst(document.body, skeleton(endpointStorage, placeManager, navigation));
+        String failedLocale = context.get(FAILED_LOCALE);
+        if (failedLocale != null) {
+            notifications.send(Notification.warning(bootstrapMsg().translationsUnavailable(),
+                    bootstrapMsg().translationsUnavailableDescription(failedLocale)));
+        }
         placeManager.start();
         UniversalSearch.registerShortcut();
         modelGraphConnection.ping();

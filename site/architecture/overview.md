@@ -44,14 +44,16 @@ HAL uses Crysknife CDI, a Jakarta CDI-compatible container that works within J2C
 When the console starts, it runs a sequential Elemento Flow that configures the application before any UI appears. Each step is a Promise-returning function that may execute DMR operations, update CDI beans, or modify the DOM. If any step fails, the flow halts and displays an error page.
 
 1. **SetLogLevel** — configure logging based on URL parameters or environment
-2. **SelectEndpoint** — determine the WildFly management endpoint (embedded, remote, or user-selected)
-3. **SingleSignOnSupport** — initialize SSO authentication if required
-4. **ReadEnvironment** — query the server for product version, operation mode, and capabilities
-5. **ReadHostNames** — fetch domain controller topology in domain mode
-6. **FindDomainController** — identify the active domain controller
-7. **ReadStability** — determine server stability level (default, community, preview, experimental)
-8. **LoadSettings** — restore user preferences from browser cookies
-9. **SetTitle** — update the browser title with server and product information
+2. **LoadSettings** — restore user preferences from browser cookies (except the run-as role)
+3. **LoadMessages** — load the message catalogs for the preferred locale (locale setting, else browser language, falling back to English)
+4. **SelectEndpoint** — determine the WildFly management endpoint (embedded, remote, or user-selected)
+5. **SingleSignOnSupport** — initialize SSO authentication if required
+6. **ReadEnvironment** — query the server for product version, operation mode, and capabilities
+7. **ReadHostNames** — fetch domain controller topology in domain mode
+8. **FindDomainController** — identify the active domain controller
+9. **ReadStability** — determine server stability level (default, community, preview, experimental)
+10. **LoadRunAs** — restore the run-as role, which the dispatcher applies to all later operations; the DMR steps above run without it
+11. **SetTitle** — update the browser title with server and product information
 
 ## Data Layer
 

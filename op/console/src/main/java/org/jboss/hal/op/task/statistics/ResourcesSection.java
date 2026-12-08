@@ -29,8 +29,8 @@ import org.jboss.hal.dmr.ModelType;
 import org.jboss.hal.dmr.Operation;
 import org.jboss.hal.dmr.dispatch.Dispatcher;
 import org.jboss.hal.meta.AddressTemplate;
-import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.model.filter.NameAttribute;
+import org.jboss.hal.resources.Identifiers;
 import org.patternfly.component.button.Button;
 import org.patternfly.component.emptystate.EmptyState;
 import org.patternfly.component.form.Checkbox;
@@ -66,11 +66,11 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.WILDFLY_STATISTICS_ENA
 import static org.jboss.hal.dmr.ModelDescriptionConstants.WRITE_ATTRIBUTE_OPERATION;
 import static org.jboss.hal.op.task.statistics.NewExpressionModal.newExpressionModal;
 import static org.jboss.hal.op.task.statistics.StatisticsEnabledMultiSelect.statisticsEnabledMultiSelect;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noMatch;
 import static org.jboss.hal.ui.brick.ExpressionBricks.renderExpression;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
-import static org.patternfly.core.Ordered.DATA_ORDER;
 import static org.patternfly.component.SelectionMode.multi;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.content.Content.content;
@@ -103,6 +103,7 @@ import static org.patternfly.component.toolbar.ToolbarGroupType.filterGroup;
 import static org.patternfly.component.toolbar.ToolbarItem.toolbarItem;
 import static org.patternfly.component.toolbar.ToolbarItemType.searchFilter;
 import static org.patternfly.core.ObservableValue.ov;
+import static org.patternfly.core.Ordered.DATA_ORDER;
 import static org.patternfly.filter.FilterOperator.AND;
 import static org.patternfly.icon.IconSets.fas.ellipsisVertical;
 import static org.patternfly.style.Classes.filtered;
@@ -231,7 +232,8 @@ class ResourcesSection implements IsElement<HTMLElement> {
                                                 .addItem(toolbarItem().add(statisticsEnabledMultiSelect(filter))))
                                         .addItem(toolbarItem()
                                                 .style("align-self", "center")
-                                                .add(itemCount(visible, total, "resource", "resources")))
+                                                .add(itemCount(visible, total, resourceMsg()::resources,
+                                                        resourceMsg()::resourcesFiltered)))
                                         .addGroup(toolbarGroup(actionGroup)
                                                 .addItem(toolbarItem().add(bulkTrueButton))
                                                 .addItem(toolbarItem().add(bulkFalseButton))

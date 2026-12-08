@@ -11,10 +11,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Fall back to the model graph (MGT) container of the previous major version for WildFly snapshots without a matching container (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
 - Add the `model-graph-port` setting to override the MGT container port (stored in the `hal-cookie-model-graph-port` cookie)
+- Add typed message bundles (`@MessageBundle`/`@Message`) with build-time validated ICU message syntax, runtime-loaded per-locale message catalogs, and sanitized rich-text messages, as the first tracer bullet of halOP internationalization ([#508](https://github.com/hal/foundation/issues/508))
 
 ### Changed
 
 - The Homebrew formula moved to [hal/homebrew-tap](https://github.com/hal/homebrew-tap): `brew install hal/tap/hal-op`. The formula and the JBang catalog now update themselves after a release, so the release no longer needs personal access tokens
+- Number, duration and date formatting, and the `locale` parameter of `read-resource-description` operations, now follow the browser language (or the `locale` setting) instead of always using `en` ([#508](https://github.com/hal/foundation/issues/508))
 
 ### Fixed
 

@@ -33,6 +33,7 @@ import org.patternfly.filter.Filter;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.filter.DeprecatedMultiSelect.deprecatedMultiSelect;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
@@ -92,7 +93,7 @@ class OperationsToolbar implements IsElement<HTMLElement> {
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
                                 .css(modifier("align-right"))
-                                .add(itemCount(visible, total, "operation", "operations"))))
+                                .add(itemCount(visible, total, resourceMsg()::operations, resourceMsg()::operationsFiltered))))
                 .addFilterContent(toolbarFilterContent()
                         .bindVisibility(filter,
                                 ParametersAttribute.NAME,
