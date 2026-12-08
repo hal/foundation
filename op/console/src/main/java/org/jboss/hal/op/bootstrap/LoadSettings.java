@@ -25,13 +25,15 @@ import elemental2.promise.Promise;
 
 import static org.jboss.hal.env.Settings.Key.LOCALE;
 import static org.jboss.hal.env.Settings.Key.MODEL_GRAPH_PORT;
-import static org.jboss.hal.env.Settings.Key.RUN_AS;
 import static org.jboss.hal.env.Settings.Key.SHOW_GLOBAL_OPERATIONS;
 import static org.jboss.hal.env.Settings.Key.TITLE;
 
 /**
- * Loads the settings. Please make sure this is one of the last bootstrap function. This function loads the run-as role which is
- * then used by the dispatcher. But all previous bootstrap functions must not have a run-as role in the dispatcher.
+ * Loads the settings (except the run-as role) from their cookies. Runs at the very beginning of the bootstrap, so that later
+ * steps like {@link LoadMessages} can use them.
+ * <p>
+ * The run-as role is deliberately not loaded here: the dispatcher applies it to every operation once the access control
+ * provider is known, but the DMR bootstrap steps must run without it. {@link LoadRunAs} loads it after these steps.
  */
 class LoadSettings implements Task<FlowContext> {
 
@@ -48,7 +50,6 @@ class LoadSettings implements Task<FlowContext> {
         settings.load(LOCALE, null);
         settings.load(SHOW_GLOBAL_OPERATIONS, false);
         settings.load(MODEL_GRAPH_PORT, null);
-        settings.load(RUN_AS, null);
         logger.info("Settings: %s", settings);
         return Promise.resolve(context);
     }

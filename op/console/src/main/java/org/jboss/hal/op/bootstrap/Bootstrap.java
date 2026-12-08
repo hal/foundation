@@ -35,7 +35,10 @@ import static org.jboss.elemento.flow.Flow.sequential;
 /**
  * Orchestrates the sequential bootstrap process for the halOP console. The bootstrap runs a series of tasks in order:
  * SetLogLevel, LoadSettings, LoadMessages, SelectEndpoint, SingleSignOnSupport, ReadEnvironment, ReadHostNames,
- * FindDomainController, ReadStability, and SetTitle. Fails fast on the first error.
+ * FindDomainController, ReadStability, LoadRunAs, and SetTitle. Fails fast on the first error.
+ * <p>
+ * {@link LoadSettings} runs first, so that {@link LoadMessages} can use the locale setting. The run-as role is loaded later by
+ * {@link LoadRunAs}, so that the DMR bootstrap steps run without it.
  */
 @ApplicationScoped
 @SuppressWarnings("CdiUnproxyableBeanTypesInspection")
@@ -61,6 +64,7 @@ public class Bootstrap {
                 new ReadHostNames(dispatcher, environment),
                 new FindDomainController(dispatcher, environment, statementContext),
                 new ReadStability(dispatcher, environment, statementContext),
+                new LoadRunAs(settings),
                 new SetTitle(settings, environment)
         )).failFast(true);
     }
