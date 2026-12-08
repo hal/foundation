@@ -18,6 +18,8 @@ package org.jboss.hal.env;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -25,6 +27,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.jboss.elemento.Id;
 import org.jboss.elemento.intl.Locale;
+import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.resources.Ids;
 
 import static elemental2.dom.DomGlobal.navigator;
@@ -41,6 +44,7 @@ public class Settings {
     /** The default locale used when no locale preference is stored. */
     public static final String DEFAULT_LOCALE = "en";
     private static final int EXPIRES = 365; // days
+    private static final Logger logger = Logger.getLogger(Settings.class.getName());
 
     private final Map<Key, Value> values;
 
@@ -87,14 +91,43 @@ public class Settings {
         }
     }
 
-    /** Shortcut to get the locale from the cookie or the browser language. */
-    public Locale locale() {
+    /**
+     * Returns the raw locale preference: the {@link Key#LOCALE} setting if defined, otherwise the browser language. The
+     * value is not validated and may be malformed (e.g. {@code "de_AT"}, {@code ""} or garbage from a hand-edited cookie).
+     */
+    public String requestedLocale() {
         Value value = get(Key.LOCALE);
-        if (value.defined()) {
-            return new Locale(value.value);
-        } else {
-            return new Locale(navigator.language);
+        return value.defined() && value.value != null ? value.value : navigator.language;
+    }
+
+    /**
+     * Returns the locale from the {@link Key#LOCALE} setting, falling back to the browser language and then to
+     * {@link #DEFAULT_LOCALE} if a value is missing or malformed. Never throws.
+     */
+    public Locale locale() {
+        for (String tag : localeCandidates(requestedLocale(), navigator.language)) {
+            try {
+                return new Locale(tag);
+            } catch (RuntimeException e) {
+                logger.debug("Ignore malformed locale '%s': %s", tag, e.getMessage());
+            }
         }
+        return new Locale(DEFAULT_LOCALE);
+    }
+
+    /**
+     * Returns the locale tags to try, in order: the requested locale, the browser language, and {@link #DEFAULT_LOCALE}.
+     * Blank values are skipped, {@code _} is normalized to {@code -}, and duplicates are removed. Malformed tags are kept;
+     * the caller has to reject them.
+     */
+    static List<String> localeCandidates(String requested, String browser) {
+        Set<String> candidates = new LinkedHashSet<>();
+        for (String value : asList(requested, browser, DEFAULT_LOCALE)) {
+            if (value != null && !value.isBlank()) {
+                candidates.add(value.trim().replace('_', '-'));
+            }
+        }
+        return List.copyOf(candidates);
     }
 
     @Override
