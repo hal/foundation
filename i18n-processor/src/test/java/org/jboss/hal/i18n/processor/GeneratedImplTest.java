@@ -69,6 +69,10 @@ class GeneratedImplTest {
                 /** Asks the user to confirm removal of an item. */
                 @Message("Remove <b>{name}</b>?")
                 SafeHtml remove(String name);
+
+                /** Uses more arguments than Map.of supports, so the generated code falls back to Map.ofEntries. */
+                @Message("<b>{a}</b> {b} {c} {d} {e} {f} {g} {h} {i} {j} {k}")
+                SafeHtml eleven(String a, int b, int c, int d, int e, int f, int g, int h, int i, int j, int k);
             }
             """;
 
@@ -130,5 +134,16 @@ class GeneratedImplTest {
         Method remove = bundle.getClass().getMethod("remove", String.class);
         SafeHtml html = (SafeHtml) remove.invoke(bundle, "<img src=x onerror=alert(1)>");
         assertEquals("Remove <b>&lt;img src=x onerror=alert(1)&gt;</b>?", html.asString());
+    }
+
+    @Test
+    void formatsMessagesWithMoreThanTenArguments() throws Exception {
+        GeneratedClassLoader loader = compile();
+        Object bundle = instance(loader);
+        Class<?>[] types = { String.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class,
+                int.class, int.class, int.class };
+        Method eleven = bundle.getClass().getMethod("eleven", types);
+        SafeHtml html = (SafeHtml) eleven.invoke(bundle, "<i>x</i>", 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
+        assertEquals("<b>&lt;i&gt;x&lt;/i&gt;</b> 2 3 4 5 6 7 8 9 10 11", html.asString());
     }
 }
