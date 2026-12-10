@@ -59,6 +59,7 @@ import static org.jboss.elemento.Key.Escape;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.PROFILE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.SUBSYSTEM;
 import static org.jboss.hal.op.search.ModelGraphSearchAsyncItems.hasTypeFilter;
+import static org.jboss.hal.op.search.UniversalSearchMessages.searchMsg;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.halModifier;
 import static org.jboss.hal.resources.HalClasses.universalSearch;
@@ -142,8 +143,6 @@ public class UniversalSearchBox {
 
     private static final String ANCHOR_NAME = "--hal-universal-search";
     private static final int DEBOUNCE_MS = 300;
-    private static final String PLACEHOLDER_ADDRESS_ONLY = "Go to a resource…";
-    private static final String PLACEHOLDER_MGT = "Search or filter by a: r: o: c: — start with / for addresses…";
 
     private final Modal modal;
     private final MenuList menuList;
@@ -197,7 +196,7 @@ public class UniversalSearchBox {
     }
 
     private static String placeholder(boolean mgtAvailable) {
-        return mgtAvailable ? PLACEHOLDER_MGT : PLACEHOLDER_ADDRESS_ONLY;
+        return mgtAvailable ? searchMsg().placeholder() : searchMsg().placeholderAddressOnly();
     }
 
     // ------------------------------------------------------ event handlers
@@ -331,7 +330,7 @@ public class UniversalSearchBox {
                     .map(List::of)
                     .ifPresentOrElse(
                             templates -> resolveTemplates(templates, null),
-                            () -> showError("\"" + value + "\" is not a valid resource address"));
+                            () -> showError(searchMsg().invalidAddress(value)));
         }
     }
 
@@ -476,7 +475,7 @@ public class UniversalSearchBox {
         clearSpecialItems();
         menuList.clear();
         if (templates.isEmpty()) {
-            showError("No matching resources found");
+            showError(searchMsg().noMatchingResources());
         } else {
             menuList.addItem(headerItem = menuItem(Id.unique("pick"), pickListHeader(templates.size(), searchResult))
                     .disabled()
@@ -493,35 +492,15 @@ public class UniversalSearchBox {
 
     private String pickListHeader(int count, SearchResult searchResult) {
         if (searchResult != null && searchResult.type != null && searchResult.name != null) {
-            StringBuilder header = new StringBuilder();
-            switch (searchResult.type()) {
-                case RESOURCE -> header.append("The resource \"")
-                        .append(searchResult.name)
-                        .append("\" can be resolved to ")
-                        .append(count)
-                        .append(" resources. ");
-                case ATTRIBUTE -> header.append("The attribute \"")
-                        .append(searchResult.name)
-                        .append("\" is defined in ")
-                        .append(count)
-                        .append(" resources. ");
-                case OPERATION -> header.append("The operation \"")
-                        .append(searchResult.name)
-                        .append("\" is defined in ")
-                        .append(count)
-                        .append(" resources. ");
-                case CAPABILITY -> header.append("The capability \"")
-                        .append(searchResult.name)
-                        .append(" is declared in ")
-                        .append(count)
-                        .append(" resources. ");
-                default -> header.append("Found ")
-                        .append(count)
-                        .append(" matching resources. ");
-            }
-            return header.append("Please select one.").toString();
+            return switch (searchResult.type()) {
+                case RESOURCE -> searchMsg().pickResource(searchResult.name, count);
+                case ATTRIBUTE -> searchMsg().pickAttribute(searchResult.name, count);
+                case OPERATION -> searchMsg().pickOperation(searchResult.name, count);
+                case CAPABILITY -> searchMsg().pickCapability(searchResult.name, count);
+                default -> searchMsg().pickMatching(count);
+            };
         }
-        return "Found " + count + " matching resources. Please select one.";
+        return searchMsg().pickMatching(count);
     }
 
     private String noMatchingResources(SearchResult searchResult) {
@@ -529,13 +508,13 @@ public class UniversalSearchBox {
             return resourceNotFound(searchResult.address);
         }
         if (searchResult != null && searchResult.name != null) {
-            return "No resources found for " + searchResult.name + ".";
+            return searchMsg().noResourcesFoundFor(searchResult.name);
         }
-        return "No matching resources found.";
+        return searchMsg().noMatchingResourcesForResult();
     }
 
     private String resourceNotFound(String address) {
-        return "The resources " + address + " does not exist.";
+        return searchMsg().resourceNotFound(address);
     }
 
     /**
