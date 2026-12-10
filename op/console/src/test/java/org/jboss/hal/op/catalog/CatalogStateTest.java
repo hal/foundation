@@ -21,9 +21,9 @@ import java.util.List;
 import org.jboss.hal.mgt.CatalogFacet;
 import org.jboss.hal.mgt.FacetValue;
 import org.jboss.hal.mgt.ModelGraphType;
-import org.patternfly.component.pagination.PageInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.patternfly.component.pagination.PageInfo;
 
 import static java.util.function.UnaryOperator.identity;
 import static org.junit.jupiter.api.Assertions.assertEquals;

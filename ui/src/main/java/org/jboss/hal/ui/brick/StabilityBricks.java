@@ -21,7 +21,6 @@ import org.jboss.hal.env.Stability;
 import org.patternfly.icon.PredefinedIcon;
 import org.patternfly.style.Status;
 
-import static org.jboss.hal.env.Stability.COMMUNITY;
 import static org.jboss.hal.env.Stability.DEFAULT;
 import static org.jboss.hal.env.Stability.EXPERIMENTAL;
 import static org.jboss.hal.env.Stability.PREVIEW;

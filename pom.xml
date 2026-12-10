@@ -162,6 +162,15 @@
                     <version>${version.editorconfig.plugin}</version>
                     <configuration>
                         <excludes>
+                            <!-- Local tool state and generated output, not under version control -->
+                            <exclude>.claude/**</exclude>
+                            <exclude>.idea/**</exclude>
+                            <exclude>.serena/**</exclude>
+                            <exclude>.superpowers/**</exclude>
+                            <exclude>.worktrees/**</exclude>
+                            <exclude>**/.vitepress/cache/**</exclude>
+                            <exclude>**/.vitepress/dist/**</exclude>
+                            <exclude>**/target/**</exclude>
                             <exclude>**/.pnpm-store/**</exclude>
                             <exclude>**/*.png</exclude>
                             <exclude>**/*.mp4</exclude>
@@ -225,6 +234,13 @@
                             <licenseSet>
                                 <header>build-config/src/main/resources/etc/license.txt</header>
                                 <excludes>
+                                    <!-- Local tool state and generated output, not under version control -->
+                                    <exclude>.claude/**</exclude>
+                                    <exclude>.idea/**</exclude>
+                                    <exclude>.serena/**</exclude>
+                                    <exclude>.superpowers/**</exclude>
+                                    <exclude>.worktrees/**</exclude>
+                                    <exclude>**/target/**</exclude>
                                     <exclude>**/*.ftl</exclude>
                                     <exclude>**/*.mjs</exclude>
                                     <exclude>**/*.mp4</exclude>
@@ -248,6 +264,7 @@
                                     <exclude>**/src/main/resources/META-INF/externs/**</exclude>
                                     <exclude>**/src/main/resources/META-INF/resources/**</exclude>
                                     <exclude>CODEOWNERS</exclude>
+                                    <exclude>dco.txt</exclude>
                                     <exclude>LICENSE</exclude>
                                     <exclude>README.md</exclude>
                                     <exclude>degraph-style.json</exclude>
