@@ -35,12 +35,14 @@ class UniversalSearchMessagesTest {
                 searchMsg().pickAttribute("enabled", 4));
         assertEquals("The operation \"reload\" is defined in 2 resources. Please select one.",
                 searchMsg().pickOperation("reload", 2));
+        assertEquals("The capability \"org.wildfly.data-source\" is declared in 2 resources. Please select one.",
+                searchMsg().pickCapability("org.wildfly.data-source", 2));
         assertEquals("Found 5 matching resources. Please select one.", searchMsg().pickMatching(5));
     }
 
     @Test
     void errors() {
         assertEquals("No resources found for enabled.", searchMsg().noResourcesFoundFor("enabled"));
-        assertEquals("The resources /foo=bar does not exist.", searchMsg().resourceNotFound("/foo=bar"));
+        assertEquals("The resource /foo=bar does not exist.", searchMsg().resourceNotFound("/foo=bar"));
     }
 }

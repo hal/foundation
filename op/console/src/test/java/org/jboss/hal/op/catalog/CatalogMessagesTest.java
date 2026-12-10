@@ -48,7 +48,7 @@ class CatalogMessagesTest {
 
     @Test
     void notifications() {
-        assertEquals("The address /foo=* does not resolve do any resources.", catalogMsg().noMatchingResources("/foo=*"));
+        assertEquals("The address /foo=* does not resolve to any resources.", catalogMsg().noMatchingResources("/foo=*"));
         assertEquals("The address foo is invalid.", catalogMsg().invalidAddress("foo"));
         assertEquals("1 result verified.", catalogMsg().verificationComplete(1));
         assertEquals("7 results verified.", catalogMsg().verificationComplete(7));

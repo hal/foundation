@@ -30,10 +30,10 @@ import static org.patternfly.token.Token.globalFontSizeSm;
 import static org.patternfly.token.Token.globalTextColorSubtle;
 
 /**
- * Displays the count of visible items relative to the total (e.g., "3 of 10").
+ * Displays the count of visible items relative to the total (e.g., "3 / 10 attributes").
  * <p>
- * Observes changes to both visible and total counts and updates the display text automatically. Uses singular or plural
- * forms based on the count values.
+ * Observes changes to both visible and total counts and updates the display text automatically. The texts come from
+ * message functions, which handle singular and plural forms.
  */
 public class ItemCount implements IsElement<HTMLElement> {
 
@@ -50,26 +50,6 @@ public class ItemCount implements IsElement<HTMLElement> {
     public static ItemCount itemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total,
             IntFunction<String> all, BiFunction<Integer, Integer, String> filtered) {
         return new ItemCount(visible, total, all, filtered);
-    }
-
-    /**
-     * Creates a new item count display.
-     *
-     * @param visible  observable value for the number of currently visible items
-     * @param total    observable value for the total number of items
-     * @param singular singular form of the item noun (e.g., "attribute")
-     * @param plural   plural form of the item noun (e.g., "attributes")
-     * @deprecated Use {@link #itemCount(ObservableValue, ObservableValue, IntFunction, BiFunction)} with a
-     *             {@link org.jboss.hal.resources.ResourceMessages}-based message instead. This factory is removed once
-     *             {@code AliasManager} is migrated in #510/#511.
-     */
-    // Builds the text by concatenation; kept only until AliasManager in op/console is migrated (#511).
-    @Deprecated
-    public static ItemCount itemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total, String singular,
-            String plural) {
-        return new ItemCount(visible, total,
-                count -> count + " " + (count == 1 ? singular : plural),
-                (v, t) -> v + " / " + t + " " + plural);
     }
 
     // ------------------------------------------------------ instance
