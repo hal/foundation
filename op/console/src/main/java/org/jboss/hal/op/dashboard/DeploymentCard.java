@@ -37,6 +37,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.hal.op.dashboard.Dashboard.dashboardEmptyState;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.card.Card.card;
 import static org.patternfly.component.card.CardBody.cardBody;
@@ -93,15 +94,10 @@ class DeploymentCard implements DashboardCard {
                 if (deployments.isEmpty()) {
                     cardBody.add(dashboardEmptyState()
                             .icon(IconSets.fas.ban())
-                            .text("No deployments")
-                            .addBody(emptyStateBody().text("This server contains no deployments.")));
+                            .text(dashboardMsg().noDeploymentsTitle())
+                            .addBody(emptyStateBody().text(dashboardMsg().noDeployments())));
                 } else {
-                    Title title;
-                    if (deployments.size() == 1) {
-                        title = title(2, Size.xl, "1 Deployment");
-                    } else {
-                        title = title(2, Size.xl, deployments.size() + " Deployments");
-                    }
+                    Title title = title(2, Size.xl, dashboardMsg().deployments(deployments.size()));
                     cardTitle.textDelegate().appendChild(title.element());
                     Map<DeploymentStatus, Long> status = deployments.stream()
                             .collect(groupingBy(Deployment::status, counting()));
@@ -129,8 +125,8 @@ class DeploymentCard implements DashboardCard {
             // TODO Add support for domain mode
             cardBody.add(dashboardEmptyState()
                     .status(danger)
-                    .text("Domain mode")
-                    .addBody(emptyStateBody().text("Domain mode is not supported yet.")));
+                    .text(dashboardMsg().domainModeTitle())
+                    .addBody(emptyStateBody().text(dashboardMsg().domainModeNotSupported())));
         }
     }
 

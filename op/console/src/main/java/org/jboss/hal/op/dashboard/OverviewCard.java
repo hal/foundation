@@ -51,6 +51,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_RESOURCE_OPERATIO
 import static org.jboss.hal.dmr.ModelDescriptionConstants.RESULT;
 import static org.jboss.hal.op.dashboard.Dashboard.dashboardEmptyState;
 import static org.jboss.hal.op.dashboard.Dashboard.dlg;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.jboss.hal.ui.Format.duration;
 import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescriptionPopover;
 import static org.jboss.hal.ui.brick.CodeBricks.errorCode;
@@ -104,7 +105,7 @@ class OverviewCard implements Attachable, AutoRefresh, DashboardCard {
         this.metadataRepository = metadataRepository;
         this.card = card().ouiaId(OuiaIds.DASHBOARD_OVERVIEW_CARD)
                 .addTitle(cardTitle()
-                        .run(ct -> ct.textDelegate().appendChild(title(2, Size.xl, "Overview").element())))
+                        .run(ct -> ct.textDelegate().appendChild(title(2, Size.xl, dashboardMsg().overviewTitle()).element())))
                 .addBody(cardBody = cardBody());
         Attachable.register(this, this);
     }
@@ -185,8 +186,7 @@ class OverviewCard implements Attachable, AutoRefresh, DashboardCard {
                         .css(util("min-width"))
                         .style(utilVar("min-width", "MinWidth").name, "40ch")
                         .addHeader(sentenceCase("console-version"))
-                        .addBody(popoverBody().add(
-                                "The version of the console you're currently using. If not available, the version defaults to '0.0.0'.")));
+                        .addBody(popoverBody().add(dashboardMsg().consoleVersionDescription())));
 
                 cardBody.add(descriptionList()
                         .autoFit()
@@ -209,7 +209,7 @@ class OverviewCard implements Attachable, AutoRefresh, DashboardCard {
             } else {
                 cardBody.add(dashboardEmptyState()
                         .status(danger)
-                        .text("Runtime error")
+                        .text(dashboardMsg().runtimeError())
                         .addBody(emptyStateBody().add(errorCode(context.failureReason())))
                         .element());
             }

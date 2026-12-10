@@ -50,6 +50,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_RUNTIME;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_RESOURCE_OPERATION;
 import static org.jboss.hal.op.dashboard.Dashboard.dashboardEmptyState;
 import static org.jboss.hal.op.dashboard.Dashboard.dlg;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescriptionPopover;
 import static org.jboss.hal.ui.brick.CodeBricks.errorCode;
 import static org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent.descriptionOnly;
@@ -155,8 +156,8 @@ class StatusCard implements Attachable, AutoRefresh, DashboardCard {
                 cardBody.add(descriptionList()
                         .autoFit()
                         .addItem(descriptionListGroup(Identifiers.RUNTIME_CONFIGURATION_STATE)
-                                .addTerm(descriptionListTerm("Configuration state")
-                                        .help(attributeDescriptionPopover("Configuration state",
+                                .addTerm(descriptionListTerm(dashboardMsg().configurationState())
+                                        .help(attributeDescriptionPopover(dashboardMsg().configurationState(),
                                                 rootAttributes.get("runtime-configuration-state"), descriptionOnly)))
                                 .addDescription(stateDld = descriptionListDescription()
                                         .add(runtimeConfigurationStateLabel(runtimeConfigurationState))))
@@ -176,7 +177,7 @@ class StatusCard implements Attachable, AutoRefresh, DashboardCard {
             } else {
                 cardBody.add(dashboardEmptyState()
                         .status(danger)
-                        .text("Runtime error")
+                        .text(dashboardMsg().runtimeError())
                         .addBody(emptyStateBody().add(errorCode(context.failureReason())))
                         .element());
             }

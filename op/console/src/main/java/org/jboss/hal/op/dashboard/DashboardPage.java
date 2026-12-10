@@ -136,6 +136,7 @@ public class DashboardPage implements Page {
         }
 
         HTMLElement header = pageSection().ouiaId(PAGE_DASHBOARD_HEADER).limitWidth()
+                // product name: not translated
                 .add(content().add(title(1, _3xl).text("WildFly Application Server")))
                 .element();
         HTMLElement dashboard = pageSection().ouiaId(PAGE_DASHBOARD).limitWidth()

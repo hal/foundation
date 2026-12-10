@@ -36,6 +36,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.CHECKS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.NAME;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.STATUS;
 import static org.jboss.hal.op.dashboard.Dashboard.dashboardEmptyState;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.jboss.hal.ui.brick.CodeBricks.errorCode;
 import static org.patternfly.component.card.Card.card;
 import static org.patternfly.component.card.CardBody.cardBody;
@@ -71,7 +72,7 @@ class HealthCard implements DashboardCard {
         this.root = card().ouiaId(OuiaIds.DASHBOARD_HEALTH_CARD)
                 .addHeader(cardHeader()
                         .addTitle(cardTitle()
-                                .run(ct -> ct.textDelegate().appendChild(title(2, xl, "Health").element())))
+                                .run(ct -> ct.textDelegate().appendChild(title(2, xl, dashboardMsg().healthTitle()).element())))
                         .addActions(refreshActions()))
                 .add(cardBody = cardBody())
                 .element();
@@ -100,19 +101,19 @@ class HealthCard implements DashboardCard {
                         } else {
                             cardBody.add(dashboardEmptyState()
                                     .status(Severity.warning)
-                                    .text("No checks found"));
+                                    .text(dashboardMsg().noChecks()));
                         }
                     } else {
                         cardBody.add(dashboardEmptyState()
                                 .status(Severity.warning)
-                                .text("No checks found"));
+                                .text(dashboardMsg().noChecks()));
                     }
                     return null;
                 })
                 .catch_(error -> {
                     cardBody.add(dashboardEmptyState()
                             .status(Severity.warning)
-                            .text("MicroProfile Health error")
+                            .text(dashboardMsg().healthError())
                             .addBody(emptyStateBody().add(errorCode(String.valueOf(error)))));
                     return null;
                 });
