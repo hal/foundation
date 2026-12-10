@@ -38,6 +38,7 @@ import static org.jboss.hal.resources.HalClasses.stabilityLevel;
 import static org.jboss.hal.resources.HalClasses.undefined;
 import static org.jboss.hal.resources.HalClasses.view;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescriptionPopover;
 import static org.jboss.hal.ui.brick.AttributeBricks.pathRelativeTo;
 import static org.jboss.hal.ui.brick.AttributeBricks.slashSeparator;
@@ -163,7 +164,7 @@ class ViewItemBricks {
         return span()
                 .add(renderExpression(attribute.value().asString()))
                 .add(resolveButton)
-                .add(tooltip(resolveButton, "Resolve expression"))
+                .add(tooltip(resolveButton, uiMsg().resolveExpression()))
                 .element();
     }
 
@@ -175,7 +176,7 @@ class ViewItemBricks {
 
     static HTMLElement restrictedValue() {
         return span().css(halModifier(restricted))
-                .text("restricted")
+                .text(uiMsg().valueRestricted())
                 .add(icon(lock().css(util("ml-sm"))))
                 .element();
     }
@@ -183,7 +184,7 @@ class ViewItemBricks {
     static HTMLElement undefinedValue() {
         return span()
                 .css(halComponent(resource, view, undefined))
-                .text("undefined")
+                .text(uiMsg().valueUndefined())
                 .element();
     }
 }

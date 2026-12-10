@@ -41,8 +41,10 @@ import static org.jboss.elemento.Elements.insertAfter;
 import static org.jboss.elemento.flow.Flow.sequential;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.tree;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowserEngine.mbn2tvi;
+import static org.jboss.hal.ui.modelbrowser.ModelBrowserMessages.modelBrowserMsg;
 import static org.patternfly.async.AsyncStatus.pending;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.page.PageSection.pageSection;
@@ -128,19 +130,19 @@ class ModelBrowserTree implements IsElement<HTMLElement>, OuiaSupport<HTMLElemen
                                                         .add(forwardButton))
                                                 .addItem(toolbarItem().css(modifier("gap", sm))
                                                         .add(homeButton)
-                                                        .add(tooltip(homeButton.element(), "Home")))
+                                                        .add(tooltip(homeButton.element(), modelBrowserMsg().home())))
                                                 .addItem(toolbarItem().css(modifier("gap", sm))
                                                         .add(refreshButton)
-                                                        .add(tooltip(refreshButton.element(), "Refresh")))
+                                                        .add(tooltip(refreshButton.element(), resourceMsg().refresh())))
                                                 .addItem(toolbarItem().css(modifier("gap", sm))
                                                         .add(findResource)
-                                                        .add(tooltip(findResource.element(), "Find a resource")))
+                                                        .add(tooltip(findResource.element(), modelBrowserMsg().findResourceTooltip())))
                                                 .addItem(toolbarItem().css(modifier("gap", sm))
                                                         .add(gotoResource)
-                                                        .add(tooltip(gotoResource.element(), "Go to resource")))
+                                                        .add(tooltip(gotoResource.element(), modelBrowserMsg().gotoResourceTooltip())))
                                                 .addItem(toolbarItem().css(modifier("gap", sm))
                                                         .add(collapseButton)
-                                                        .add(tooltip(collapseButton.element(), "Collapse all")))))))
+                                                        .add(tooltip(collapseButton.element(), modelBrowserMsg().collapseAll())))))))
                 .add(pageSection().padding(noPadding).add(treeView))
                 .element();
         initOuia();
@@ -334,7 +336,7 @@ class ModelBrowserTree implements IsElement<HTMLElement>, OuiaSupport<HTMLElemen
                 insertAfter(backTooltip, backButton.element());
             }
             if (node != null) {
-                backTooltip.text("Go back to " + node.template);
+                backTooltip.text(modelBrowserMsg().goBackTo(node.template.toString()));
             }
         } else {
             failSafeRemoveFromParent(backTooltip);
@@ -352,7 +354,7 @@ class ModelBrowserTree implements IsElement<HTMLElement>, OuiaSupport<HTMLElemen
                 insertAfter(forwardTooltip, forwardButton.element());
             }
             if (node != null) {
-                forwardTooltip.text("Go forward to " + node.template);
+                forwardTooltip.text(modelBrowserMsg().goForwardTo(node.template.toString()));
             }
         } else {
             failSafeRemoveFromParent(forwardTooltip);

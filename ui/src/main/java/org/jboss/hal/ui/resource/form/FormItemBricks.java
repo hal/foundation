@@ -55,12 +55,14 @@ import static org.jboss.hal.resources.HalClasses.halModifier;
 import static org.jboss.hal.resources.HalClasses.resource;
 import static org.jboss.hal.resources.HalClasses.stabilityLevel;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescriptionPopover;
 import static org.jboss.hal.ui.brick.AttributeBricks.slashSeparator;
 import static org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent.all;
 import static org.jboss.hal.ui.brick.ExpressionBricks.resolveExpressionIcon;
 import static org.jboss.hal.ui.component.StabilityLabel.stabilityLabel;
 import static org.jboss.hal.ui.resource.PipelineFlags.Placeholder.DEFAULT_VALUE;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.jboss.hal.ui.resource.form.SearchReloadInput.searchReloadInput;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.button.Button.button;
@@ -116,7 +118,7 @@ final class FormItemBricks {
             String nestedLabel = sentenceCase(attributeDescription.name());
             fgl = formGroupLabel(nestedLabel)
                     .css(halComponent(resource, HalClasses.compositeLabel))
-                    .help(nestedLabel + " description", attributeDescriptionPopover(nestedLabel, attributeDescription, all));
+                    .help(uiMsg().attributeDescriptionLabel(nestedLabel), attributeDescriptionPopover(nestedLabel, attributeDescription, all));
 
             HTMLElement parentLabelElement = labelElement(identifier, parentLabel);
             HTMLElement parentHelpButton = helpElement(parentLabel);
@@ -128,7 +130,7 @@ final class FormItemBricks {
         } else {
             String lbl = sentenceCase(attributeDescription.name());
             fgl = formGroupLabel(lbl)
-                    .help(lbl + " description", attributeDescriptionPopover(lbl, attributeDescription, all));
+                    .help(uiMsg().attributeDescriptionLabel(lbl), attributeDescriptionPopover(lbl, attributeDescription, all));
 
             if (uic().environment()
                     .highlightStability(context.resourceDescription().stability(), attributeDescription.stability())) {
@@ -156,7 +158,7 @@ final class FormItemBricks {
         String secondLabel = sentenceCase(second.name());
         FormGroupLabel fgl = formGroupLabel(firstLabel)
                 .css(halComponent(resource, HalClasses.compositeLabel))
-                .help(firstLabel + " description", attributeDescriptionPopover(firstLabel, first, all));
+                .help(uiMsg().attributeDescriptionLabel(firstLabel), attributeDescriptionPopover(firstLabel, first, all));
 
         HTMLElement secondLabelElement = labelElement(identifier, secondLabel);
         HTMLElement secondHelpButton = helpElement(secondLabel);
@@ -189,7 +191,7 @@ final class FormItemBricks {
                         .attr(type, "button")
                         .attr(role, Roles.button)
                         .attr(tabindex, 0)
-                        .aria(Aria.label, label + " description")
+                        .aria(Aria.label, uiMsg().attributeDescriptionLabel(label))
                         .add(span().css(component(Classes.button, icon))
                                 .add(questionMarkCircle())))
                 .element();
@@ -229,7 +231,7 @@ final class FormItemBricks {
 
     /** Creates a "required" error helper text for the given attribute. */
     static HelperText requiredHelperText(ResolvedAttribute attribute) {
-        return helperText(sentenceCase(attribute.name()) + " is a required attribute.", error);
+        return helperText(formMsg().requiredAttribute(sentenceCase(attribute.name())), error);
     }
 
     /** Returns {@code true} if the attribute is required and has no ALTERNATIVES or REQUIRES relationships. */
@@ -268,7 +270,7 @@ final class FormItemBricks {
                                 .addList(menuList()
                                         .addItems(asyncItems))));
         if (createItem != null) {
-            typeahead.allowNewItems(value -> "Add \"" + value + "\"...", createItem);
+            typeahead.allowNewItems(value -> formMsg().addNewItem(value), createItem);
         }
         searchReloadInput.onReload((e, c) -> typeahead.menu().refresh());
 

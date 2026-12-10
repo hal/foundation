@@ -34,6 +34,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
 import static org.jboss.hal.ui.resource.form.CapabilityReferenceSupport.capabilityItems;
 import static org.jboss.hal.ui.resource.form.CapabilityReferenceSupport.newItem;
 import static org.jboss.hal.ui.resource.form.FilterReloadInput.filterReloadInput;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.jboss.hal.ui.resource.form.StringListSupport.defaultValues;
 import static org.jboss.hal.ui.resource.form.StringListSupport.isExistingModified;
 import static org.jboss.hal.ui.resource.form.StringListSupport.isNewModified;
@@ -60,7 +61,7 @@ public final class CapabilitiesReferenceControl implements NativeControl<MultiSe
                 .placeholder("");
         MultiSelectTypeahead typeahead = multiSelectTypeahead(fri)
                 .applyToMenuToggle(FullWidth::fullWidth)
-                .allowNewItems(value -> "Add \"" + value + "\"...", value -> newItem(value, capability))
+                .allowNewItems(value -> formMsg().addNewItem(value), value -> newItem(value, capability))
                 .addMenu(multiSelectMenu()
                         .addContent(menuContent()
                                 .addList(menuList()

@@ -36,8 +36,10 @@ import elemental2.dom.HTMLElement;
 import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.filter.DeprecatedMultiSelect.deprecatedMultiSelect;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.ParametersReturnValueMultiSelect.parametersReturnValueMultiSelect;
+import static org.jboss.hal.ui.resource.table.ResourceTableMessages.resourceTableMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.switch_.Switch.switch_;
 import static org.patternfly.component.toolbar.Toolbar.toolbar;
@@ -80,11 +82,11 @@ class OperationsToolbar implements IsElement<HTMLElement> {
                         .addItem(toolbarItem(searchFilter).add(NameSearchInput.nameSearchInput(filter).ouiaId(OuiaIds.MODEL_BROWSER_OPERATIONS_FILTER)))
                         .addGroup(toolbarGroup(filterGroup)
                                 .addItem(toolbarItem().add(parametersReturnValueMultiSelect(filter)))
-                                .addItem(toolbarItem().add(deprecatedMultiSelect(filter, "Status"))))
+                                .addItem(toolbarItem().add(deprecatedMultiSelect(filter, filterMsg().status()))))
                         .addItem(toolbarItem().style("align-self", "center")
                                 .add(globalOperationsSwitch = switch_(Id.unique("global-operations"), "global-operations")
                                         .ouiaId(OuiaIds.MODEL_BROWSER_GLOBAL_OPS_SWITCH)
-                                        .label("Show global operations")
+                                        .label(resourceTableMsg().showGlobalOperations())
                                         .value(showGlobalOperations, false)
                                         .onChange((e, c, v) -> {
                                             uic().settings().set(Settings.Key.SHOW_GLOBAL_OPERATIONS, v);
@@ -100,14 +102,14 @@ class OperationsToolbar implements IsElement<HTMLElement> {
                                 ReturnValueAttribute.NAME,
                                 DeprecatedAttribute.NAME)
                         .addGroup(toolbarGroup()
-                                .add(toolbarFilterLabelGroup(filter, "Signature")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().signature())
                                         .filterAttributes(ParametersAttribute.NAME, ReturnValueAttribute.NAME)
                                         .filterToLabels(FilterLabels::parametersReturnValueLabels))
-                                .add(toolbarFilterLabelGroup(filter, "Status")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().status())
                                         .filterAttributes(DeprecatedAttribute.NAME)
                                         .filterToLabels(FilterLabels::deprecatedLabels)))
                         .addItem(toolbarItem()
-                                .add(button("Clear all filters").link().inline().onClick((e, c) -> filter.resetAll()))));
+                                .add(button(filterMsg().clearAllFilters()).link().inline().onClick((e, c) -> filter.resetAll()))));
 
         filter.onChange((f, origin) -> {
             if (!origin.equals(ORIGIN)) {

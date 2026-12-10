@@ -24,6 +24,8 @@ import org.patternfly.component.help.HelperText;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.dmr.ModelDescriptionConstants.TYPE;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.ValidationStatus.warning;
 import static org.patternfly.component.form.TextArea.textArea;
 import static org.patternfly.component.form.TextInput.textInput;
@@ -49,7 +51,7 @@ public final class UnsupportedControl implements NativeControl<HTMLElement> {
                         if (attribute.value().isDefined()) {
                             ta.value(value);
                         } else {
-                            ta.placeholder("undefined");
+                            ta.placeholder(uiMsg().valueUndefined());
                         }
                     })
                     .element();
@@ -90,7 +92,7 @@ public final class UnsupportedControl implements NativeControl<HTMLElement> {
 
     @Override
     public HelperText nativeHelperText() {
-        return HelperText.helperText("The type of this attribute is not yet supported: " + formatType, warning);
+        return HelperText.helperText(formMsg().unsupportedType(formatType), warning);
     }
 
     @Override

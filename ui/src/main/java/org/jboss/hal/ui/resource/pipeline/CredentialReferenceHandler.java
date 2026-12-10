@@ -33,6 +33,7 @@ import static java.util.Collections.singletonList;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ALIAS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.CLEAR_TEXT;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.STORE;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.resource.pipeline.AttributeHandler.hasObjectValueType;
 import static org.jboss.hal.ui.resource.pipeline.AttributeHandler.partition;
 import static org.patternfly.icon.IconSets.fas.ban;
@@ -55,6 +56,15 @@ public class CredentialReferenceHandler implements AttributeHandler {
 
         Mode(PredefinedIcon icon) {
             this.icon = icon;
+        }
+
+        /** Returns the display label of this mode. Resolved on each call, so that the current locale is used. */
+        public String label() {
+            return switch (this) {
+                case UNDEFINED -> uiMsg().credentialReferenceUndefined();
+                case CLEAR_TEXT -> uiMsg().credentialReferenceClearText();
+                case STORE_REFERENCE -> uiMsg().credentialReferenceStore();
+            };
         }
     }
 

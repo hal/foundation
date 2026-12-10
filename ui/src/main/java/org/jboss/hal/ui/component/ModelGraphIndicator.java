@@ -31,7 +31,9 @@ import static org.jboss.elemento.Elements.closest;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.span;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.icon.Icon.icon;
 import static org.patternfly.component.menu.MenuContent.menuContent;
@@ -99,7 +101,7 @@ public class ModelGraphIndicator implements IsElement<HTMLElement>, OuiaSupport<
                 .noDefaultSelectHandler()
                 .addMenu(singleSelectMenu()
                         .addContent(menuContent()
-                                .addGroup(menuGroup("Model graph")
+                                .addGroup(menuGroup(uiMsg().modelGraph())
                                         .add(div().css(component(menu, search))
                                                 .add(flex().gap(sm)
                                                         .addItem(statusIconContainer = flexItem())
@@ -109,12 +111,12 @@ public class ModelGraphIndicator implements IsElement<HTMLElement>, OuiaSupport<
                                         .add(div().css(component(menu, search))
                                                 .add(flex().gap(sm)
                                                         .addItem(flexItem().flex(_1)
-                                                                .add(button("Refresh")
+                                                                .add(button(resourceMsg().refresh())
                                                                         .id(refreshId)
                                                                         .link().inline()
                                                                         .onClick((c, e) -> refresh())))
                                                         .addItem(flexItem()
-                                                                .add(button("More info", Urls.MODEL_GRAPH_PAGE,
+                                                                .add(button(uiMsg().moreInfo(), Urls.MODEL_GRAPH_PAGE,
                                                                         "_blank").link().inline())))))));
         active(false);
     }
@@ -142,11 +144,11 @@ public class ModelGraphIndicator implements IsElement<HTMLElement>, OuiaSupport<
         if (available) {
             iconElement.style.color = "unset";
             statusIconContainer.add(icon(checkCircle()).status(success));
-            statusTextContainer.add(span().text("Model graph tools are available."));
+            statusTextContainer.add(span().text(uiMsg().modelGraphAvailable()));
         } else {
             iconElement.style.color = globalIconColorDisabled.var;
             statusIconContainer.add(icon(ban()).status(danger));
-            statusTextContainer.add(span().text("Model graph tools are not available."));
+            statusTextContainer.add(span().text(uiMsg().modelGraphNotAvailable()));
         }
     }
 

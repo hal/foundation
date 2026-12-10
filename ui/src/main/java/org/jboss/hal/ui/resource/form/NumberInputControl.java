@@ -38,6 +38,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.MAX;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.MIN;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.TYPE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.form.FormSelect.formSelect;
 import static org.patternfly.component.form.FormSelectOption.formSelectOption;
@@ -145,8 +146,7 @@ public final class NumberInputControl implements NativeControl<HTMLElement> {
                 ModelType type = attribute.description().get(TYPE).asType();
                 if (!isNumeric(value, type)) {
                     markInvalid(control);
-                    formGroupControl.addHelperText(HelperText.helperText(
-                            "The value is not a number. Only values of type " + type.name() + " are allowed.", error));
+                    formGroupControl.addHelperText(HelperText.helperText(formMsg().notANumber(type.name()), error));
                     return false;
                 }
                 String rangeError = checkRange(value, type, attribute.description());
@@ -268,27 +268,32 @@ public final class NumberInputControl implements NativeControl<HTMLElement> {
         }
     }
 
+    // Min and max stay in model format (not locale-formatted), since the user has to enter values in that format.
+    private static String outOfRange(String min, String max) {
+        return formMsg().outOfRange(min, max);
+    }
+
     private String checkRange(String value, ModelType type, AttributeDescription desc) {
         if (type == ModelType.INT) {
             int mn = desc.hasDefined(MIN) ? desc.get(MIN).asInt() : Integer.MIN_VALUE;
             int mx = desc.hasDefined(MAX) ? desc.get(MAX).asInt() : Integer.MAX_VALUE;
             int v = Integer.parseInt(value);
             if (v < mn || v > mx) {
-                return "The value is out of range. The value must be >= " + mn + " and <= " + mx + ".";
+                return outOfRange(String.valueOf(mn), String.valueOf(mx));
             }
         } else if (type == ModelType.LONG) {
             long mn = desc.hasDefined(MIN) ? desc.get(MIN).asLong() : MIN_SAFE_LONG;
             long mx = desc.hasDefined(MAX) ? desc.get(MAX).asLong() : MAX_SAFE_LONG;
             long v = Long.parseLong(value);
             if (v < mn || v > mx) {
-                return "The value is out of range. The value must be >= " + mn + " and <= " + mx + ".";
+                return outOfRange(String.valueOf(mn), String.valueOf(mx));
             }
         } else if (type == ModelType.DOUBLE) {
             double mn = desc.hasDefined(MIN) ? desc.get(MIN).asDouble() : 5e-324;
             double mx = desc.hasDefined(MAX) ? desc.get(MAX).asDouble() : 1.7976931348623157e+308;
             double v = Double.parseDouble(value);
             if (v < mn || v > mx) {
-                return "The value is out of range. The value must be >= " + mn + " and <= " + mx + ".";
+                return outOfRange(String.valueOf(mn), String.valueOf(mx));
             }
         }
         return null;

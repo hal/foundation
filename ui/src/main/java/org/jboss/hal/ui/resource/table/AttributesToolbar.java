@@ -32,6 +32,7 @@ import org.patternfly.filter.Filter;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
 import static org.jboss.hal.ui.filter.ReDeExMultiSelect.reDeExMultiSelect;
@@ -92,19 +93,19 @@ class AttributesToolbar implements IsElement<HTMLElement> {
                                 AccessTypeAttribute.NAME,
                                 ExpressionAttribute.NAME)
                         .addGroup(toolbarGroup()
-                                .add(toolbarFilterLabelGroup(filter, "Type")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().type())
                                         .filterAttributes(TypesAttribute.NAME)
                                         .filterToLabels(FilterLabels::typeLabels))
-                                .add(toolbarFilterLabelGroup(filter, "Status")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().status())
                                         .filterAttributes(RequiredAttribute.NAME, DeprecatedAttribute.NAME,
                                                 ExpressionAttribute.NAME)
                                         .filterToLabels(FilterLabels::reDeExLabels))
-                                .add(toolbarFilterLabelGroup(filter, "Mode")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().mode())
                                         .filterAttributes(StorageAttribute.NAME, AccessTypeAttribute.NAME)
                                         .filterToLabels(FilterLabels::storageAccessTypeLabels)))
                         .addItem(toolbarItem()
-                                .add(button("Save filter").link().inline())
-                                .add(button("Clear all filters").link().inline().onClick((e, c) -> filter.resetAll()))));
+                                .add(button(filterMsg().saveFilter()).link().inline())
+                                .add(button(filterMsg().clearAllFilters()).link().inline().onClick((e, c) -> filter.resetAll()))));
     }
 
     @Override

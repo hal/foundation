@@ -59,6 +59,7 @@ class PathSupport {
                 String name = modelNode.get(NAME).asString();
                 return resolve(menuItem(name, name));
             } else {
+                // Technical rejection reason, never shown to the user
                 return reject("Add operation canceled");
             }
         };

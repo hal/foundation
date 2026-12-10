@@ -45,6 +45,7 @@ import static org.jboss.elemento.Elements.ul;
 import static org.jboss.hal.core.Humanize.capitalCase;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.resource;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.alert.Alert.alert;
 import static org.patternfly.component.alert.AlertDescription.alertDescription;
@@ -202,7 +203,7 @@ public class ResourceForm implements IsElement<HTMLElement> {
     public void validationAlert(String title) {
         if (formValidationResults.isEmpty()) {
             addAlert(alert(danger, title).inline()
-                    .addDescription("Please fix the validation errors before saving."));
+                    .addDescription(formMsg().fixValidationErrors()));
         } else if (formValidationResults.size() == 1) {
             addAlert(alert(danger, title).inline()
                     .addDescription(formValidationResults.get(0).message()));

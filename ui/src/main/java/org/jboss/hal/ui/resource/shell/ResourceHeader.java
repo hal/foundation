@@ -30,6 +30,7 @@ import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.component.StabilityLabel.stabilityLabel;
 import static org.patternfly.componentgroup.pageheader.PageHeader.pageHeader;
 
@@ -110,7 +111,7 @@ public class ResourceHeader implements
     // ------------------------------------------------------ builder
 
     public ResourceHeader defaultHeader() {
-        return addHeader(template.isRoot() ? "Management Model" : template.last().value);
+        return addHeader(template.isRoot() ? uiMsg().managementModel() : template.last().value);
     }
 
     public ResourceHeader defaultDescription() {

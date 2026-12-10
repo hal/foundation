@@ -28,6 +28,7 @@ import org.patternfly.filter.Filter;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.MultiSelects.setBooleanFilter;
 import static org.patternfly.component.menu.MenuContent.menuContent;
 import static org.patternfly.component.menu.MenuGroup.menuGroup;
@@ -60,7 +61,7 @@ public class DeReDeExMultiSelect<T> implements IsElement<HTMLElement> {
 
     DeReDeExMultiSelect(Filter<T> filter) {
         filter.onChange(this::onFilterChanged);
-        this.multiSelect = multiSelect(menuToggle().text("Status"))
+        this.multiSelect = multiSelect(menuToggle().text(filterMsg().status()))
                 .addMenu(multiSelectGroupMenu()
                         .onMultiSelect((e, c, menuItems) -> {
                             setBooleanFilter(filter, DefinedAttribute.NAME, menuItems, ORIGIN);
@@ -71,24 +72,24 @@ public class DeReDeExMultiSelect<T> implements IsElement<HTMLElement> {
                         .addContent(menuContent()
                                 .addGroup(menuGroup()
                                         .addList(menuList()
-                                                .addItem(menuItem(DefinedAttribute.NAME + "-true", "Defined"))
-                                                .addItem(menuItem(DefinedAttribute.NAME + "-false", "Undefined"))))
+                                                .addItem(menuItem(DefinedAttribute.NAME + "-true", filterMsg().defined()))
+                                                .addItem(menuItem(DefinedAttribute.NAME + "-false", filterMsg().undefined()))))
                                 .addDivider()
                                 .addGroup(menuGroup()
                                         .addList(menuList()
-                                                .addItem(menuItem(RequiredAttribute.NAME + "-true", "Required"))
-                                                .addItem(menuItem(RequiredAttribute.NAME + "-false", "Optional"))))
+                                                .addItem(menuItem(RequiredAttribute.NAME + "-true", filterMsg().required()))
+                                                .addItem(menuItem(RequiredAttribute.NAME + "-false", filterMsg().optional()))))
                                 .addDivider()
                                 .addGroup(menuGroup()
                                         .addList(menuList()
-                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-true", "Deprecated"))
-                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-false", "Not deprecated"))))
+                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-true", filterMsg().deprecated()))
+                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-false", filterMsg().notDeprecated()))))
                                 .addDivider()
                                 .addGroup(menuGroup()
                                         .addList(menuList()
-                                                .addItem(menuItem(ExpressionAttribute.NAME + "-true", "Expressions allowed"))
+                                                .addItem(menuItem(ExpressionAttribute.NAME + "-true", filterMsg().expressionsAllowed()))
                                                 .addItem(menuItem(ExpressionAttribute.NAME + "-false",
-                                                        "No expressions allowed"))))
+                                                        filterMsg().noExpressionsAllowed()))))
                         ));
     }
 

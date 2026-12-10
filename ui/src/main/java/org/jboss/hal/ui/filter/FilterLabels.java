@@ -33,6 +33,7 @@ import org.jboss.hal.model.filter.TypesAttribute;
 import org.patternfly.component.label.Label;
 import org.patternfly.filter.Filter;
 
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.patternfly.component.label.Label.label;
 import static org.patternfly.filter.FilterAttributeModifier.collectionRemove;
 
@@ -48,7 +49,7 @@ public class FilterLabels {
     /** Creates labels for defined, required, deprecated, and expression filter attributes. */
     public static <T> List<Label> deReDeExLabels(Filter<T> filter) {
         List<Label> labels = new ArrayList<>();
-        labels.addAll(booleanLabels(filter, DefinedAttribute.NAME, "Defined", "Undefined"));
+        labels.addAll(booleanLabels(filter, DefinedAttribute.NAME, filterMsg().defined(), filterMsg().undefined()));
         labels.addAll(requiredLabels(filter));
         labels.addAll(deprecatedLabels(filter));
         labels.addAll(expressionLabels(filter));
@@ -66,17 +67,18 @@ public class FilterLabels {
 
     /** Creates labels for the required/optional filter attribute. */
     public static <T> List<Label> requiredLabels(Filter<T> filter) {
-        return booleanLabels(filter, RequiredAttribute.NAME, "Required", "Optional");
+        return booleanLabels(filter, RequiredAttribute.NAME, filterMsg().required(), filterMsg().optional());
     }
 
     /** Creates labels for the deprecated/not deprecated filter attribute. */
     public static <T> List<Label> deprecatedLabels(Filter<T> filter) {
-        return booleanLabels(filter, DeprecatedAttribute.NAME, "Deprecated", "Not deprecated");
+        return booleanLabels(filter, DeprecatedAttribute.NAME, filterMsg().deprecated(), filterMsg().notDeprecated());
     }
 
     /** Creates labels for the expression allowed/not allowed filter attribute. */
     public static <T> List<Label> expressionLabels(Filter<T> filter) {
-        return booleanLabels(filter, ExpressionAttribute.NAME, "Expressions allowed", "No expressions allowed");
+        return booleanLabels(filter, ExpressionAttribute.NAME, filterMsg().expressionsAllowed(),
+                filterMsg().noExpressionsAllowed());
     }
 
     /** Creates labels for the storage and access type filter attributes. */
@@ -125,8 +127,10 @@ public class FilterLabels {
     /** Creates labels for the parameters and return value filter attributes. */
     public static <T> List<Label> parametersReturnValueLabels(Filter<T> filter) {
         List<Label> labels = new ArrayList<>();
-        labels.addAll(booleanLabels(filter, ParametersAttribute.NAME, "Parameters", "No parameters"));
-        labels.addAll(booleanLabels(filter, ReturnValueAttribute.NAME, "Return value", "No return value"));
+        labels.addAll(booleanLabels(filter, ParametersAttribute.NAME, filterMsg().parameters(),
+                filterMsg().noParameters()));
+        labels.addAll(booleanLabels(filter, ReturnValueAttribute.NAME, filterMsg().returnValue(),
+                filterMsg().noReturnValue()));
         return labels;
     }
 

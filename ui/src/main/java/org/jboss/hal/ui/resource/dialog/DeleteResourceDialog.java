@@ -24,12 +24,13 @@ import elemental2.promise.Promise;
 
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.core.Humanize.capitalCase;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.resource.dialog.ResourceDialogMessages.resourceDialogMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.modal.Modal.modal;
 import static org.patternfly.component.modal.ModalBody.modalBody;
 import static org.patternfly.component.modal.ModalFooter.modalFooter;
-import static org.patternfly.style.Classes.util;
 import static org.patternfly.style.Size.sm;
 
 /**
@@ -45,13 +46,11 @@ public class DeleteResourceDialog {
         String name = capitalCase(resolvedTemplate.last().value);
         return new Promise<>((resolve, reject) -> modal().size(sm)
                 .ouiaId(OuiaIds.DELETE_MODAL)
-                .addHeader("Delete resource")
+                .addHeader(resourceDialogMsg().deleteResourceTitle())
                 .addBody(modalBody()
-                        .add("Do you really want to delete ")
-                        .add(span().css(util("font-weight-bold")).text(name))
-                        .add("?"))
+                        .add(span().html(resourceDialogMsg().deleteResourceQuestion(name))))
                 .addFooter(modalFooter()
-                        .addButton(button("Delete").primary()
+                        .addButton(button(resourceMsg().delete()).primary()
                                 .ouiaId(OuiaIds.DELETE_BTN), (__, m) -> uic().crud().delete(resolvedTemplate)
                                 .then(result -> {
                                     m.close();
@@ -65,7 +64,7 @@ public class DeleteResourceDialog {
                                     reject.onInvoke(error);
                                     return null;
                                 }))
-                        .addButton(button("Cancel").link().ouiaId(OuiaIds.CANCEL_BTN), (__, m) -> {
+                        .addButton(button(resourceMsg().cancel()).link().ouiaId(OuiaIds.CANCEL_BTN), (__, m) -> {
                             m.close();
                             resolve.onInvoke(new ModelNode());
                         }))

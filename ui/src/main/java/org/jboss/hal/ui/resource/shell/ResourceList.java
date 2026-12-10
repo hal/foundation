@@ -70,6 +70,7 @@ import static org.jboss.hal.ui.brick.EmptyStateBricks.noMatch;
 import static org.jboss.hal.ui.component.StabilityLabel.stabilityLabel;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.emptystate.EmptyStateActions.emptyStateActions;
 import static org.patternfly.component.emptystate.EmptyStateFooter.emptyStateFooter;
@@ -197,13 +198,13 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
 
         String addId = Id.unique("add");
         addItem = toolbarItem().id(addId)
-                .add(Tooltip.tooltip(By.id(addId), "Add"));
+                .add(Tooltip.tooltip(By.id(addId), resourceMsg().add()));
         String refreshId = Id.unique("refresh");
         ToolbarItem refreshItem = toolbarItem()
                 .add(button().id(refreshId).plain().icon(rotateRight())
                         .ouiaId(OuiaIds.RESOURCE_LIST_REFRESH_BTN)
                         .onClick((e, b) -> refresh()))
-                .add(Tooltip.tooltip(By.id(refreshId), "Refresh"));
+                .add(Tooltip.tooltip(By.id(refreshId), resourceMsg().refresh()));
 
         Variable spacer = componentVar(component(Classes.toolbar), "spacer");
         Variable filterGroupSpacer = componentVar(component(Classes.toolbar, Classes.group), "m-filter-group", "spacer");
@@ -394,24 +395,25 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
         if (!missing.isEmpty()) {
             if (missing.size() == 1) {
                 ChildResource m = missing.get(0);
-                actions.add(button("Add").link()
+                actions.add(button(resourceMsg().add()).link()
                         .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
                         .onClick((e, b) -> fireAdd(m)));
             } else {
-                actions.add(dropdown(menuToggle(plainText).text("Add")
+                actions.add(dropdown(menuToggle(plainText).text(resourceMsg().add())
                         .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN))
                         .addMenu(missingMenu(missing)));
             }
         } else if (metadata.resourceDescription().operations().supports(ADD)) {
-            actions.add(button("Add").link()
+            actions.add(button(resourceMsg().add()).link()
                     .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
                     .onClick((e, b) -> fireAdd(null)));
         }
-        actions.add(button("Refresh").link()
+        actions.add(button(resourceMsg().refresh()).link()
                 .ouiaId(OuiaIds.RESOURCE_LIST_REFRESH_BTN)
                 .onClick((e, b) -> refresh()));
 
-        listContainer.appendChild(noItems("No child resources", "This resource has no child resources.")
+        listContainer.appendChild(noItems(resourceShellMsg().noChildResourcesTitle(),
+                resourceShellMsg().noChildResources())
                 .ouiaId(OuiaIds.RESOURCE_LIST_EMPTY)
                 .addFooter(emptyStateFooter()
                         .addActions(actions))
@@ -435,7 +437,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                                     dataListAction.style("align-items", "center");
                                 }
                             })
-                            .add(button("View").tertiary()
+                            .add(button(resourceShellMsg().view()).tertiary()
                                     .ouiaId(OuiaIds.ouia("child-resource", child.name, "view", "btn"))
                                     .onClick((e, b) -> {
                                         if (onSelect != null) {
@@ -447,7 +449,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                                         ? uic().metadataRepository().get(child.template)
                                         : metadata;
                                 if (childMeta.resourceDescription().operations().supports(REMOVE)) {
-                                    action.add(button("Remove").tertiary()
+                                    action.add(button(resourceMsg().remove()).tertiary()
                                             .ouiaId(OuiaIds.ouia("child-resource", child.name, "remove", "btn"))
                                             .onClick((e, b) -> {
                                                 if (onDelete != null) {
@@ -494,7 +496,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                         .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN)
                         .onClick((e, b) -> fireAdd(missing.get(0))));
             } else {
-                addItem.add(dropdown(menuToggle(plus(), "Add")
+                addItem.add(dropdown(menuToggle(plus(), resourceMsg().add())
                         .ouiaId(OuiaIds.RESOURCE_LIST_ADD_BTN))
                         .addMenu(missingMenu(missing)));
             }

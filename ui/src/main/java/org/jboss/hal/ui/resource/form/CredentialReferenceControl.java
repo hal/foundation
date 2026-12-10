@@ -92,13 +92,13 @@ public final class CredentialReferenceControl implements NativeControl<HTMLEleme
                 .onSingleSelect((e, item, selected) -> selectMode(item.get(MODE_KEY)))
                 .addItem(toggleGroupItem(Mode.UNDEFINED.name())
                         .store(MODE_KEY, Mode.UNDEFINED)
-                        .iconAndText(Mode.UNDEFINED.icon, "Undefined"))
+                        .iconAndText(Mode.UNDEFINED.icon, Mode.UNDEFINED.label()))
                 .addItem(toggleGroupItem(Mode.CLEAR_TEXT.name())
                         .store(MODE_KEY, Mode.CLEAR_TEXT)
-                        .iconAndText(Mode.CLEAR_TEXT.icon, "Clear text"))
+                        .iconAndText(Mode.CLEAR_TEXT.icon, Mode.CLEAR_TEXT.label()))
                 .addItem(toggleGroupItem(Mode.STORE_REFERENCE.name())
                         .store(MODE_KEY, Mode.STORE_REFERENCE)
-                        .iconAndText(Mode.STORE_REFERENCE.icon, "Credential store"));
+                        .iconAndText(Mode.STORE_REFERENCE.icon, Mode.STORE_REFERENCE.label()));
 
         // Wire up alias lookup only when the store attribute declares a capability-reference
         if (attribute.child(STORE).description().hasDefined(CAPABILITY_REFERENCE) &&

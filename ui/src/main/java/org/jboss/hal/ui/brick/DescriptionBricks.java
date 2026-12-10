@@ -15,20 +15,20 @@
  */
 package org.jboss.hal.ui.brick;
 
-import java.util.Iterator;
-
 import org.jboss.elemento.HTMLContainerBuilder;
 import org.jboss.hal.dmr.ModelNode;
 import org.jboss.hal.meta.description.Deprecation;
 import org.jboss.hal.meta.description.Description;
 import org.jboss.hal.meta.description.OperationDescription;
-import org.patternfly.component.list.ListItem;
+import org.jboss.hal.ui.Format;
 
 import elemental2.dom.HTMLDivElement;
 
+import static java.util.stream.Collectors.toList;
 import static org.jboss.elemento.Elements.br;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
+import static org.jboss.elemento.intl.Grouping.unit;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.patternfly.style.Classes.util;
 
 /**
@@ -70,22 +70,16 @@ public final class DescriptionBricks {
         Deprecation deprecation = description.deprecation();
         if (deprecation.isDefined()) {
             div.add(div().css(util("mt-sm"))
-                    .add("Deprecated since " + deprecation.since().toString())
+                    .add(uiMsg().deprecatedSince(deprecation.since().toString()))
                     .add(br())
-                    .add("Reason: " + deprecation.reason()));
+                    .add(uiMsg().deprecationReason(deprecation.reason())));
         }
         return div;
     }
 
-    /** Appends a comma-separated list of {@code code}-formatted values to the given list item. */
-    static void enumerate(ListItem listItem, java.util.List<ModelNode> values) {
-        for (Iterator<ModelNode> iterator = values.iterator(); iterator.hasNext(); ) {
-            ModelNode value = iterator.next();
-            listItem.add(code().text(value.asString()));
-            if (iterator.hasNext()) {
-                listItem.add(", ");
-            }
-        }
+    /** Joins the given values to a locale-aware list of units, e.g. "a, b, c" in English. */
+    static String enumerate(java.util.List<ModelNode> values) {
+        return Format.list(values.stream().map(ModelNode::asString).collect(toList()), unit);
     }
 
     private DescriptionBricks() {

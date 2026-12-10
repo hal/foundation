@@ -27,6 +27,7 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.Collections.singletonList;
 import static org.jboss.hal.resources.OuiaIds.PAGE_MODEL_BROWSER;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowser.modelBrowser;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.emptystate.EmptyState.emptyState;
@@ -81,7 +82,7 @@ public abstract class RouteBindingPage implements Page {
                 })
                 .orElse(emptyState()
                         .status(danger)
-                        .text("Resource not found")
+                        .text(uiMsg().resourceNotFound())
                         .element());
 
         return singletonList(pageSection().ouiaId(PAGE_MODEL_BROWSER)
