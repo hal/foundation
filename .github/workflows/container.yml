@@ -22,9 +22,9 @@ jobs:
           java-version: 25
           distribution: temurin
           cache: maven
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-user-binfmt
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
       - name: Build native binary for ${{ matrix.arch }}
         run: $MVN install -P op,standalone,native -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime-options=--platform=linux/${{ matrix.arch }}
       - uses: actions/upload-artifact@v7
@@ -39,9 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-user-binfmt
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
       - run: podman --version
       - uses: actions/download-artifact@v8
         with:

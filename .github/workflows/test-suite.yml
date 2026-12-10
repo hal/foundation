@@ -30,9 +30,9 @@ jobs:
       - run: $MVN install
         working-directory: bom
       - run: $MVN package -P op,test-suite -DskipTests
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-user-binfmt
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
       - run: podman --version
       - uses: redhat-actions/podman-login@v2
         with:
