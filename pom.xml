@@ -123,6 +123,8 @@
         <j2cl.phase>prepare-package</j2cl.phase>
         <java.version>21</java.version>
         <javadoc.options/>
+        <!-- Run the annotation processors found on the classpath (opt-in since JDK 23) -->
+        <maven.compiler.proc>full</maven.compiler.proc>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <maven.min.version>3.9.9</maven.min.version>
         <project.build.sourceEncoding>${encoding}</project.build.sourceEncoding>
