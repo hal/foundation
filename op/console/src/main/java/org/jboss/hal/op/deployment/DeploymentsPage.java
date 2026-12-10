@@ -30,7 +30,8 @@ import elemental2.dom.HTMLElement;
 import static java.util.Collections.singletonList;
 import static org.jboss.elemento.Elements.p;
 import static org.jboss.elemento.router.Link.link;
-import static org.jboss.hal.op.deployment.DeploymentMessages.deploymentMsg;
+import static org.jboss.hal.core.CoreMessages.coreMsg;
+import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_DEPLOYMENTS;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.page.PageSection.pageSection;
@@ -53,9 +54,9 @@ public class DeploymentsPage implements Page {
     public Iterable<HTMLElement> elements(Place place, Parameter parameter, LoadedData data) {
         return singletonList(pageSection().ouiaId(PAGE_DEPLOYMENTS)
                 .add(content()
-                        .add(title(1, _3xl, deploymentMsg().deploymentsTitle()))
-                        .add(p().text(deploymentMsg().notYetImplemented()))
-                        .add(p().add(link(placeManager, "/").text(deploymentMsg().home()))))
+                        .add(title(1, _3xl, consoleMsg().navDeployments()))
+                        .add(p().text(coreMsg().notYetImplemented()))
+                        .add(p().add(link(placeManager, "/").text(consoleMsg().home()))))
                 .element());
     }
 }

@@ -38,10 +38,10 @@ import elemental2.dom.HTMLElement;
 
 import static elemental2.dom.DomGlobal.document;
 import static org.jboss.elemento.Elements.failSafeRemoveFromParent;
+import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.jboss.hal.op.endpoint.EndpointSelector.endpointSelector;
 import static org.jboss.hal.op.notification.NotificationElements.notificationElements;
 import static org.jboss.hal.op.search.UniversalSearchBox.universalSearchBox;
-import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
 import static org.jboss.hal.op.skeleton.StabilityBanner.stabilityBanner;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.component.ModelGraphIndicator.modelGraphIndicator;
@@ -182,7 +182,7 @@ public class Skeleton implements IsElement<HTMLElement>, OuiaSupport<HTMLElement
         if (available) {
             if (!navigation.contains(Identifiers.NAV_MODEL_CATALOG)) {
                 navigation.addItem(
-                        navigationItem(Identifiers.NAV_MODEL_CATALOG, skeletonMsg().navModelCatalog(),
+                        navigationItem(Identifiers.NAV_MODEL_CATALOG, consoleMsg().navModelCatalog(),
                                 placeManager.href(Identifiers.NAV_MODEL_CATALOG))
                                 .ouiaId(OuiaIds.NAV_MODEL_CATALOG));
             }

@@ -13,22 +13,22 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
-package org.jboss.hal.op.skeleton;
+package org.jboss.hal.op;
 
 import org.gwtproject.safehtml.shared.SafeHtml;
 import org.jboss.elemento.i18n.Message;
 import org.jboss.elemento.i18n.MessageBundle;
 
 /**
- * Messages of the halOP skeleton: masthead, primary navigation, stability banner, notification drawer and the pages shown
- * for unknown routes or missing data.
+ * App-wide messages of the halOP console: masthead, primary navigation, stability banner, notification drawer, the pages
+ * shown for unknown routes or missing data and the placeholder pages of features that are not implemented yet.
  */
 @MessageBundle(namespace = "hal")
-public interface SkeletonMessages {
+public interface ConsoleMessages {
 
     /** @return the singleton instance of this bundle. */
-    static SkeletonMessages skeletonMsg() {
-        return SkeletonMessagesImpl.INSTANCE;
+    static ConsoleMessages consoleMsg() {
+        return ConsoleMessagesImpl.INSTANCE;
     }
 
     // ------------------------------------------------------ navigation
@@ -80,6 +80,10 @@ public interface SkeletonMessages {
     /** Text of the page shown when the data for a page could not be loaded. {path} is the path of the page. */
     @Message("The data for the page {path} could not be loaded.")
     String noData(String path);
+
+    /** Label of the link on a placeholder page that leads back to the dashboard. */
+    @Message("Home")
+    String home();
 
     // ------------------------------------------------------ stability banner
 

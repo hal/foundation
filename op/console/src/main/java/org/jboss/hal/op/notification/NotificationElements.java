@@ -25,7 +25,7 @@ import org.patternfly.component.notification.NotificationDrawerBody;
 import org.patternfly.component.notification.NotificationDrawerItem;
 import org.patternfly.component.notification.NotificationDrawerList;
 
-import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
+import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.emptystate.EmptyState.emptyState;
 import static org.patternfly.component.emptystate.EmptyStateBody.emptyStateBody;
@@ -67,22 +67,22 @@ public class NotificationElements {
                 .addList(notificationDrawerList)
                 .addEmptyState(emptyState()
                         .icon(magnifyingGlass())
-                        .text(skeletonMsg().noNotificationsTitle())
+                        .text(consoleMsg().noNotificationsTitle())
                         .addBody(emptyStateBody()
-                                .text(skeletonMsg().noNotifications())));
+                                .text(consoleMsg().noNotifications())));
 
         drawer.addHeader(notificationDrawerHeader().registerSubComponent()
-                        .addAction(dropdown(ellipsisVertical(), skeletonMsg().notificationDrawerActions())
+                        .addAction(dropdown(ellipsisVertical(), consoleMsg().notificationDrawerActions())
                                 .addMenu(dropdownMenu()
                                         .addContent(menuContent()
                                                 .addList(menuList()
-                                                        .addItem(menuItem(Identifiers.MARK_ALL_READ, skeletonMsg().markAllRead())
+                                                        .addItem(menuItem(Identifiers.MARK_ALL_READ, consoleMsg().markAllRead())
                                                                 .ouiaId(OuiaIds.NOTIFICATION_MARK_ALL_READ)
                                                                 .onClick((e, c) -> notifications.markAllAsRead()))
-                                                        .addItem(menuItem(Identifiers.CLEAR_ALL, skeletonMsg().clearAll())
+                                                        .addItem(menuItem(Identifiers.CLEAR_ALL, consoleMsg().clearAll())
                                                                 .ouiaId(OuiaIds.NOTIFICATION_CLEAR_ALL)
                                                                 .onClick((e, c) -> notifications.clearAll()))
-                                                        .addItem(menuItem(Identifiers.UNCLEAR_LAST, skeletonMsg().unclearLast())
+                                                        .addItem(menuItem(Identifiers.UNCLEAR_LAST, consoleMsg().unclearLast())
                                                                 .ouiaId(OuiaIds.NOTIFICATION_UNCLEAR_LAST)
                                                                 .onClick((e, c) -> notifications.unclearLast())))))))
                 .addBody(notificationDrawerBody);

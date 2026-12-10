@@ -25,7 +25,7 @@ import org.jboss.hal.resources.OuiaIds;
 import org.patternfly.component.navigation.Navigation;
 import org.patternfly.component.navigation.NavigationType.Horizontal;
 
-import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
+import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.patternfly.component.navigation.NavigationItem.navigationItem;
 
 /** CDI producer for the primary horizontal {@link Navigation} component used in the masthead. */
@@ -39,17 +39,17 @@ public class NavigationProducer {
     public Navigation navigation() {
         return Navigation.navigation(Horizontal.primary).ouiaId(OuiaIds.NAV)
                 // IDs must be route paths — PlaceManagerProducer.afterPlace() matches them against place.path()
-                .addItem(navigationItem(Identifiers.NAV_DASHBOARD, skeletonMsg().navDashboard(), placeManager.href(Identifiers.NAV_DASHBOARD))
+                .addItem(navigationItem(Identifiers.NAV_DASHBOARD, consoleMsg().navDashboard(), placeManager.href(Identifiers.NAV_DASHBOARD))
                         .ouiaId(OuiaIds.NAV_DASHBOARD))
-                .addItem(navigationItem(Identifiers.NAV_DEPLOYMENTS, skeletonMsg().navDeployments(), placeManager.href(Identifiers.NAV_DEPLOYMENTS))
+                .addItem(navigationItem(Identifiers.NAV_DEPLOYMENTS, consoleMsg().navDeployments(), placeManager.href(Identifiers.NAV_DEPLOYMENTS))
                         .ouiaId(OuiaIds.NAV_DEPLOYMENTS))
-                .addItem(navigationItem(Identifiers.NAV_CONFIGURATION, skeletonMsg().navConfiguration(), placeManager.href(Identifiers.NAV_CONFIGURATION))
+                .addItem(navigationItem(Identifiers.NAV_CONFIGURATION, consoleMsg().navConfiguration(), placeManager.href(Identifiers.NAV_CONFIGURATION))
                         .ouiaId(OuiaIds.NAV_CONFIGURATION))
-                .addItem(navigationItem(Identifiers.NAV_RUNTIME, skeletonMsg().navRuntime(), placeManager.href(Identifiers.NAV_RUNTIME))
+                .addItem(navigationItem(Identifiers.NAV_RUNTIME, consoleMsg().navRuntime(), placeManager.href(Identifiers.NAV_RUNTIME))
                         .ouiaId(OuiaIds.NAV_RUNTIME))
-                .addItem(navigationItem(Identifiers.NAV_TASKS, skeletonMsg().navTasks(), placeManager.href(Identifiers.NAV_TASKS))
+                .addItem(navigationItem(Identifiers.NAV_TASKS, consoleMsg().navTasks(), placeManager.href(Identifiers.NAV_TASKS))
                         .ouiaId(OuiaIds.NAV_TASKS))
-                .addItem(navigationItem(Identifiers.NAV_MODEL_BROWSER, skeletonMsg().navModelBrowser(), placeManager.href(Identifiers.NAV_MODEL_BROWSER))
+                .addItem(navigationItem(Identifiers.NAV_MODEL_BROWSER, consoleMsg().navModelBrowser(), placeManager.href(Identifiers.NAV_MODEL_BROWSER))
                         .ouiaId(OuiaIds.NAV_MODEL_BROWSER));
     }
 }

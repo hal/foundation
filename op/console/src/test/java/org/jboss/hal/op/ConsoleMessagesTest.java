@@ -13,51 +13,56 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
-package org.jboss.hal.op.skeleton;
+package org.jboss.hal.op;
 
 import org.junit.jupiter.api.Test;
 
-import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
+import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class SkeletonMessagesTest {
+class ConsoleMessagesTest {
 
     @Test
     void pageTitle() {
-        assertEquals("HAL • Dashboard", skeletonMsg().pageTitle("Dashboard"));
+        assertEquals("HAL • Dashboard", consoleMsg().pageTitle("Dashboard"));
+    }
+
+    @Test
+    void placeholderPage() {
+        assertEquals("Home", consoleMsg().home());
     }
 
     @Test
     void notFound() {
-        assertEquals("Page /foo not found", skeletonMsg().notFound("/foo"));
+        assertEquals("Page /foo not found", consoleMsg().notFound("/foo"));
     }
 
     @Test
     void noData() {
-        assertEquals("The data for the page /foo could not be loaded.", skeletonMsg().noData("/foo"));
+        assertEquals("The data for the page /foo could not be loaded.", consoleMsg().noData("/foo"));
     }
 
     @Test
     void stabilityLevelEscapesLevel() {
         assertEquals("The server has been started with stability level <strong>Preview</strong>",
-                skeletonMsg().stabilityLevel("Preview").asString());
-        assertFalse(skeletonMsg().stabilityLevel("<i>x</i>").asString().contains("<i>"));
+                consoleMsg().stabilityLevel("Preview").asString());
+        assertFalse(consoleMsg().stabilityLevel("<i>x</i>").asString().contains("<i>"));
     }
 
     @Test
     void stabilityLevelScreenReader() {
         assertEquals("The server has been started with stability level Preview",
-                skeletonMsg().stabilityLevelScreenReader("Preview"));
+                consoleMsg().stabilityLevelScreenReader("Preview"));
     }
 
     @Test
     void unread() {
-        assertEquals("3 unread", skeletonMsg().unread(3));
+        assertEquals("3 unread", consoleMsg().unread(3));
     }
 
     @Test
     void notificationItemActions() {
-        assertEquals("notification item action for Resource added", skeletonMsg().notificationItemActions("Resource added"));
+        assertEquals("notification item action for Resource added", consoleMsg().notificationItemActions("Resource added"));
     }
 }

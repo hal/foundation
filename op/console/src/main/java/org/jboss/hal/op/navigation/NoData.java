@@ -24,7 +24,7 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.Collections.singletonList;
 import static org.jboss.elemento.Elements.p;
-import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
+import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_NO_DATA;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.page.PageSection.pageSection;
@@ -38,8 +38,8 @@ public class NoData implements Page {
     public Iterable<HTMLElement> elements(Place place, Parameter parameter, LoadedData data) {
         return singletonList(pageSection().ouiaId(PAGE_NO_DATA)
                 .add(content()
-                        .add(title(1, _3xl, skeletonMsg().noDataTitle()))
-                        .add(p().text(skeletonMsg().noData(place.path()))))
+                        .add(title(1, _3xl, consoleMsg().noDataTitle()))
+                        .add(p().text(consoleMsg().noData(place.path()))))
                 .element());
     }
 }
