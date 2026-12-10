@@ -111,7 +111,7 @@ public class ResourceDataToolbar implements IsElement<HTMLElement>, OuiaSupport<
         this.groupToggleId = Id.unique("group-toggle");
         this.toolbar = toolbar().css(modifier("inset-none"))
                 .addContent(toolbarContent = toolbarContent()
-                        .addItem(toolbarItem(searchFilter).add(nameSearchInput(filter)))
+                        .addItem(toolbarItem(searchFilter).add(nameSearchInput(filter).focusShortcut()))
                         .addGroup(toolbarGroup(filterGroup)
                                 .addItem(toolbarItem().add(typesFilterMultiSelect(filter)))
                                 .addItem(toolbarItem().add(deReDeExMultiSelect(filter)))

@@ -72,6 +72,16 @@ public class NameSearchInput<T> implements IsElement<HTMLElement> {
         return this;
     }
 
+    /**
+     * Lets the user focus this search input with the "/" keyboard shortcut and adds the shortcut to the placeholder.
+     *
+     * @see FilterShortcut
+     */
+    public NameSearchInput<T> focusShortcut() {
+        FilterShortcut.register(searchInput);
+        return this;
+    }
+
     @Override
     public HTMLElement element() {
         return searchInput.element();

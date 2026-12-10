@@ -147,7 +147,7 @@ class AliasManager implements IsElement<HTMLElement> {
                 .addContent(toolbarContent()
                         .addItem(toolbarItem(searchFilter)
                                 .style(spacer.name, filterGroupSpacer.asVar())
-                                .add(nameSearchInput(filter)))
+                                .add(nameSearchInput(filter).focusShortcut()))
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
                                 .add(itemCount(visible, total, configurationMsg()::aliases, configurationMsg()::aliasesFiltered)))

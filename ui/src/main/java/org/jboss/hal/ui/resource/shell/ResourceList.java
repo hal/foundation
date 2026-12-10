@@ -212,7 +212,7 @@ public class ResourceList implements IsElement<HTMLElement>, Attachable,
                 .addContent(toolbarContent()
                         .addItem(toolbarItem(searchFilter)
                                 .style(spacer.name, filterGroupSpacer.asVar())
-                                .add(nameSearchInput(filter)))
+                                .add(nameSearchInput(filter).focusShortcut()))
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
                                 .add(itemCount(visible, total, resourceMsg()::resources, resourceMsg()::resourcesFiltered)))

@@ -127,7 +127,7 @@ public interface CatalogMessages {
     // ------------------------------------------------------ toolbar
 
     /** Placeholder of the search input in the toolbar. */
-    @Message("Search model...")
+    @Message("Search model")
     String searchPlaceholder();
 
     /** Label of the button that clears all facet filters. */

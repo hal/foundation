@@ -18,6 +18,7 @@ package org.jboss.hal.op.catalog;
 import org.jboss.elemento.Id;
 import org.jboss.elemento.IsElement;
 import org.jboss.hal.resources.OuiaIds;
+import org.jboss.hal.ui.filter.FilterShortcut;
 import org.patternfly.component.button.Button;
 import org.patternfly.component.pagination.PageInfo;
 import org.patternfly.component.pagination.Pagination;
@@ -69,6 +70,7 @@ class CatalogToolbar implements IsElement<HTMLElement> {
                 })
                 .onClear((event, textInputGroup) -> controller.clearSearch());
         searchInput.input().apply(input -> input.autocomplete = "off");
+        FilterShortcut.register(searchInput);
         pagination = pagination(controller.state().pageInfo())
                 .onChange((e, p, __, pi) -> controller.navigate(pi));
         toolbar = toolbar().ouiaId(OuiaIds.PAGE_CATALOG_TOOLBAR)

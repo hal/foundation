@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fall back to the model graph (MGT) container of the previous major version for WildFly snapshots without a matching container (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
 - Add the `model-graph-port` setting to override the MGT container port (stored in the `hal-cookie-model-graph-port` cookie)
 - Add OUIA IDs to resource lists, dashboard runtime cards and tasks for test automation
+- Press `/` to focus the filter input of the current view (model browser attributes, operations, resource data and resource lists, credential store aliases, statistics resources and the Model Catalog search) ([#525](https://github.com/hal/foundation/issues/525))
 
 ### Changed
 

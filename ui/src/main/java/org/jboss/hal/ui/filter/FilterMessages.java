@@ -142,6 +142,13 @@ public interface FilterMessages {
     @Message("Filter by name")
     String filterByName();
 
+    /**
+     * Placeholder of a search input that can be focused with the "/" keyboard shortcut. {placeholder} is the original
+     * placeholder (e.g. "Filter by name").
+     */
+    @Message("{placeholder} (press /)")
+    String shortcutPlaceholder(String placeholder);
+
     /** Link button in toolbars and empty states that removes all active filters. */
     @Message("Clear all filters")
     String clearAllFilters();

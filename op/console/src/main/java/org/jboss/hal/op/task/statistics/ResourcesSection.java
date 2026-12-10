@@ -217,7 +217,7 @@ class ResourcesSection implements IsElement<HTMLElement> {
                                                                                 .addItem(selectAllMenuItem))))))
                                         .addGroup(toolbarGroup(filterGroup)
                                                 .addItem(toolbarItem(searchFilter)
-                                                        .add(nameSearchInput(filter, statisticsMsg().filterByResource())))
+                                                        .add(nameSearchInput(filter, statisticsMsg().filterByResource()).focusShortcut()))
                                                 .addItem(toolbarItem().add(statisticsEnabledMultiSelect(filter))))
                                         .addItem(toolbarItem()
                                                 .style("align-self", "center")

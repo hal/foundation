@@ -38,6 +38,11 @@ class FilterMessagesTest {
     }
 
     @Test
+    void shortcutPlaceholder() {
+        assertEquals("Filter by name (press /)", filterMsg().shortcutPlaceholder(filterMsg().filterByName()));
+    }
+
+    @Test
     void noFilterResults() {
         assertEquals("No results match the filter criteria. Clear all filters and try again.", filterMsg().noFilterResults());
     }

@@ -79,7 +79,9 @@ class OperationsToolbar implements IsElement<HTMLElement> {
         boolean showGlobalOperations = uic().settings().get(Settings.Key.SHOW_GLOBAL_OPERATIONS).asBoolean();
         toolbar = toolbar().css(modifier("inset-none"))
                 .addContent(toolbarContent()
-                        .addItem(toolbarItem(searchFilter).add(NameSearchInput.nameSearchInput(filter).ouiaId(OuiaIds.MODEL_BROWSER_OPERATIONS_FILTER)))
+                        .addItem(toolbarItem(searchFilter).add(NameSearchInput.nameSearchInput(filter)
+                                .ouiaId(OuiaIds.MODEL_BROWSER_OPERATIONS_FILTER)
+                                .focusShortcut()))
                         .addGroup(toolbarGroup(filterGroup)
                                 .addItem(toolbarItem().add(parametersReturnValueMultiSelect(filter)))
                                 .addItem(toolbarItem().add(deprecatedMultiSelect(filter, filterMsg().status()))))

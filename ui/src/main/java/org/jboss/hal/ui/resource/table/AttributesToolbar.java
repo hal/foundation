@@ -75,7 +75,7 @@ class AttributesToolbar implements IsElement<HTMLElement> {
         toolbar = toolbar().css(modifier("inset-none"))
                 .addContent(toolbarContent()
                         .addItem(toolbarItem(searchFilter).add(
-                                nameSearchInput(filter).ouiaId(OuiaIds.MODEL_BROWSER_ATTRIBUTES_FILTER)))
+                                nameSearchInput(filter).ouiaId(OuiaIds.MODEL_BROWSER_ATTRIBUTES_FILTER).focusShortcut()))
                         .addGroup(toolbarGroup(filterGroup)
                                 .addItem(toolbarItem().add(typesFilterMultiSelect(filter)))
                                 .addItem(toolbarItem().add(reDeExMultiSelect(filter)))
