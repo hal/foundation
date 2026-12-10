@@ -49,6 +49,8 @@ import "./vertical-tabs.css";
 
 // Message catalogs (src/i18n/<locale>.json), bundled by Vite as lazy chunks. Elemento's I18n.load(requested, available,
 // loader) leaves finding and fetching catalogs to the application: LoadMessages passes these locales and this loader.
+// The glob is deliberately broad: elemento-i18n-maven-plugin (validate-catalogs) fails the build if a file name in
+// src/i18n isn't a well-formed language tag, so every match here is a real locale.
 const catalogs = import.meta.glob("../i18n/*.json", { import: "default" });
 window.halI18n = {
     locales: Object.keys(catalogs).map((path) => path.slice("../i18n/".length, -".json".length)),
