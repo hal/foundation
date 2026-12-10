@@ -48,4 +48,20 @@ public interface MgtMessages {
     /** Label of the model catalog tab that shows capabilities. */
     @Message("Capabilities")
     String typeCapabilities();
+
+    /** Type label of a single search or catalog result that is a resource. */
+    @Message("Resource")
+    String typeResource();
+
+    /** Type label of a single search or catalog result that is an attribute. */
+    @Message("Attribute")
+    String typeAttribute();
+
+    /** Type label of a single search or catalog result that is an operation. */
+    @Message("Operation")
+    String typeOperation();
+
+    /** Type label of a single search or catalog result that is a capability. */
+    @Message("Capability")
+    String typeCapability();
 }
