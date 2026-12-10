@@ -29,7 +29,9 @@ import elemental2.promise.Promise.PromiseExecutorCallbackFn.ResolveCallbackFn;
 import static java.util.Collections.emptyList;
 import static org.jboss.elemento.Elements.isVisible;
 import static org.jboss.elemento.Elements.setVisible;
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
 import static org.jboss.hal.op.endpoint.EndpointSelector.endpointSelector;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.list.ActionList.actionList;
 import static org.patternfly.component.list.ActionListGroup.actionListGroup;
@@ -71,16 +73,16 @@ public class EndpointModal {
         this.closable = closable;
         this.endpoint = null;
 
-        add = button("Add")
+        add = button(resourceMsg().add())
                 .secondary()
                 .ouiaId(OuiaIds.ENDPOINT_ADD_BTN)
                 .onClick((event, component) -> newEndpoint());
-        ok = button("Connect")
+        ok = button(bootstrapMsg().connect())
                 .primary()
                 .ouiaId(OuiaIds.ENDPOINT_CONNECT_BTN)
                 .disabled()
                 .onClick((event, component) -> saveOrConnect());
-        cancel = button("Cancel")
+        cancel = button(resourceMsg().cancel())
                 .link()
                 .ouiaId(OuiaIds.ENDPOINT_CANCEL_BTN)
                 .onClick((event, component) -> cancel());
@@ -101,7 +103,7 @@ public class EndpointModal {
                 .autoClose(false)
                 .closeOnEsc(closable)
                 .addHeader(modalHeader()
-                        .addTitle("Connect to WildFly")
+                        .addTitle(bootstrapMsg().connectToWildFly())
                         .addDescription(modalHeaderDescription()
                                 .add(new EndpointDescription())))
                 .addBody(modalBody()
@@ -141,7 +143,7 @@ public class EndpointModal {
 
     private void noEndpoints() {
         table.show(emptyList());
-        ok.text("Connect").disabled(true);
+        ok.text(bootstrapMsg().connect()).disabled(true);
 
         setVisible(form, false);
         setVisible(table, true);
@@ -151,7 +153,7 @@ public class EndpointModal {
 
     private void existingEndpoints(List<Endpoint> endpoints) {
         table.show(endpoints);
-        ok.text("Connect").disabled(true); // will be enabled on endpoint selection
+        ok.text(bootstrapMsg().connect()).disabled(true); // will be enabled on endpoint selection
 
         setVisible(form, false);
         setVisible(table, true);
@@ -162,7 +164,7 @@ public class EndpointModal {
     void newEndpoint() {
         form.reset();
         form.show(null);
-        ok.text("Add").disabled(false);
+        ok.text(resourceMsg().add()).disabled(false);
 
         setVisible(form, true);
         setVisible(table, false);
@@ -173,7 +175,7 @@ public class EndpointModal {
     private void edit(Endpoint endpoint) {
         form.reset();
         form.show(endpoint);
-        ok.text("Save").disabled(false);
+        ok.text(resourceMsg().save()).disabled(false);
 
         setVisible(form, true);
         setVisible(table, false);

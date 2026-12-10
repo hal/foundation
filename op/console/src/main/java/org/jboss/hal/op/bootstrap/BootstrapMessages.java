@@ -93,4 +93,105 @@ public interface BootstrapMessages {
     /** Browser tab title used if the instance name or a placeholder of a custom title is unknown. */
     @Message("HAL Management Console")
     String browserFallbackTitle();
+
+    // ------------------------------------------------------ endpoint selector
+
+    /** Title of the modal dialog that lets the user select or add a WildFly management interface. */
+    @Message("Connect to WildFly")
+    String connectToWildFly();
+
+    /** Label of the primary button in the management interface modal that connects to the selected interface. */
+    @Message("Connect")
+    String connect();
+
+    /**
+     * First paragraph in the management interface modal. {origin} is the origin of the console (e.g.
+     * http://localhost:9090). The text inside {@code <em>} is replaced by an element that opens a popover with an
+     * explanation of the term "allowed origin" and is not rendered in italics.
+     */
+    @Message("HAL runs in standalone mode. To continue, you must connect to the management interface of a WildFly "
+            + "server. This management interface must have an <em>allowed origin</em> for {origin}.")
+    SafeHtml standaloneModeDescription(String origin);
+
+    /**
+     * Introduction to the CLI commands in the expandable section of the management interface modal. {origin} is the
+     * origin of the console. The code fragments are CLI syntax and must not be translated.
+     */
+    @Message("Use the following CLI commands to add an allowed origin for {origin}.<br>"
+            + "For domain mode prepend the first command with <code>/host=primary</code> and use "
+            + "<code>reload --host=primary</code> to reload the domain.")
+    SafeHtml allowedOriginCliDescription(String origin);
+
+    /** Header of the popover that explains the term "allowed origin". */
+    @Message("Allowed origin")
+    String allowedOriginHeader();
+
+    /** Body of the popover that explains the term "allowed origin". */
+    @Message("An allowed origin is a trusted origin for sending Cross-Origin Resource Sharing (CORS) requests on the "
+            + "management API once the user is authenticated.")
+    String allowedOriginDescription();
+
+    /** Label of the form field for the name of a management interface. */
+    @Message("Name")
+    String endpointName();
+
+    /** Label of the switch that selects the protocol (HTTP or HTTPS) of a management interface. */
+    @Message("Protocol")
+    String endpointProtocol();
+
+    /** Label of the form field for the host name of a management interface. */
+    @Message("Host")
+    String endpointHost();
+
+    /** Label of the form field for the port of a management interface. */
+    @Message("Port")
+    String endpointPort();
+
+    /** Label of the form field and the table column for the URL of a management interface. */
+    @Message("URL")
+    String endpointUrl();
+
+    /** Label of the button that checks whether the URL points to a valid management interface. */
+    @Message("Ping")
+    String ping();
+
+    /** Validation message shown when a management interface with the entered name already exists. */
+    @Message("Management interface with that name already exists")
+    String endpointNameExists();
+
+    /** Validation message shown when the name of a management interface is empty. */
+    @Message("Must not be empty")
+    String mustNotBeEmpty();
+
+    /** Message shown after a successful ping of a management interface. */
+    @Message("Valid management interface")
+    String validEndpoint();
+
+    /** Message shown after a ping when the URL does not point to a valid management interface. */
+    @Message("Not a valid management interface")
+    String invalidEndpoint();
+
+    /** Message shown after a ping when the management interface could not be reached. */
+    @Message("Management endpoint not accessible")
+    String endpointNotAccessible();
+
+    /** Text of the empty state in the table of management interfaces. */
+    @Message("No management interfaces found")
+    String noEndpoints();
+
+    /** Label of the link in the empty state of the table of management interfaces. */
+    @Message("Add management interface")
+    String addEndpoint();
+
+    /** Header of the table column with the names of the management interfaces. */
+    @Message("Name")
+    String endpointNameColumn();
+
+    /** Header of the menu group that lists the saved management interfaces in the masthead. */
+    @Message("Management interfaces")
+    String endpoints();
+
+    /** Label of the link in the masthead menu that opens the dialog to select another management interface. */
+    @Message("Choose another management interface")
+    String chooseAnotherEndpoint();
 }

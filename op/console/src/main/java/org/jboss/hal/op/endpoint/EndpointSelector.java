@@ -26,6 +26,7 @@ import elemental2.dom.HTMLElement;
 import elemental2.dom.URL;
 
 import static elemental2.dom.DomGlobal.location;
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
 import static org.jboss.hal.op.endpoint.EndpointModal.endpointModal;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.menu.MenuContent.menuContent;
@@ -71,14 +72,14 @@ public class EndpointSelector implements IsElement<HTMLElement>, OuiaSupport<HTM
                             }
                         })
                         .addContent(menuContent()
-                                .addGroup(menuGroup("Management interfaces")
+                                .addGroup(menuGroup(bootstrapMsg().endpoints())
                                         .addList(menuList = menuList()
                                                 .addItems(storage.endpoints(), endpoint ->
                                                         menuItem(endpoint.id, endpoint.name)
                                                                 .store(Keys.ENDPOINT, endpoint)
                                                                 .description(endpoint.url)))))
                         .addFooter(menuFooter()
-                                .add(button("Choose another management interface")
+                                .add(button(bootstrapMsg().chooseAnotherEndpoint())
                                         .link()
                                         .inline()
                                         .ouiaId(OuiaIds.ENDPOINT_SELECT_BTN)

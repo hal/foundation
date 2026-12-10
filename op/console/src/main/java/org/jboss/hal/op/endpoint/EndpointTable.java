@@ -30,6 +30,8 @@ import org.patternfly.icon.IconSets;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.patternfly.component.SelectionMode.single;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.emptystate.EmptyState.emptyState;
@@ -63,10 +65,10 @@ class EndpointTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, 
                         .add(bullseye()
                                 .add(emptyState()
                                         .icon(IconSets.fas.ban())
-                                        .text("No management interfaces found")
+                                        .text(bootstrapMsg().noEndpoints())
                                         .headingLevel(2)
                                         .addFooter(emptyStateFooter()
-                                                .add(button().link().text("Add management interface")
+                                                .add(button().link().text(bootstrapMsg().addEndpoint())
                                                         .ouiaId(OuiaIds.ENDPOINT_TABLE_ADD_BTN)
                                                         .onClick((event, component) -> create.call()))))));
         this.update = update;
@@ -76,10 +78,10 @@ class EndpointTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, 
                 .selectionMode(single)
                 .addHead(thead()
                         .addRow(tr(Identifiers.ENDPOINT_THEAD)
-                                .addItem(th().text("Name"))
-                                .addItem(th().text("URL"))
-                                .addItem(th().screenReader("Edit"))
-                                .addItem(th().screenReader("Remove"))))
+                                .addItem(th().text(bootstrapMsg().endpointNameColumn()))
+                                .addItem(th().text(bootstrapMsg().endpointUrl()))
+                                .addItem(th().screenReader(resourceMsg().edit()))
+                                .addItem(th().screenReader(resourceMsg().remove()))))
                 .addBody(tbody());
         initOuia();
     }
@@ -116,13 +118,13 @@ class EndpointTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, 
             table.tbody().clear();
             table.tbody().addRows(endpoints, endpoint -> tr(endpoint.id)
                     .clickable()
-                    .addItem(td("Name").text(endpoint.name))
-                    .addItem(td("URL").text(endpoint.url))
-                    .addItem(td("Edit").action().wrap(fitContent)
+                    .addItem(td(bootstrapMsg().endpointNameColumn()).text(endpoint.name))
+                    .addItem(td(bootstrapMsg().endpointUrl()).text(endpoint.url))
+                    .addItem(td(resourceMsg().edit()).action().wrap(fitContent)
                             .add(tableText()
                                     .add(button().plain().icon(penToSquare())
                                             .onClick((event, component) -> update.accept(endpoint)))))
-                    .addItem(td("Remove").action().wrap(fitContent)
+                    .addItem(td(resourceMsg().remove()).action().wrap(fitContent)
                             .add(tableText()
                                     .add(button().plain().icon(trash())
                                             .onClick((event, component) -> delete.accept(endpoint))))));
