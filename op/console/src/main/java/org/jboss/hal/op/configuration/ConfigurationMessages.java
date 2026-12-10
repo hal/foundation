@@ -194,13 +194,9 @@ public interface ConfigurationMessages {
     @Message("set secret")
     String setSecretTitle();
 
-    /** Title of the notification and alerts shown when an operation failed. */
-    @Message("Operation failed")
-    String operationFailed();
 
-    /** Description of the notification shown if an operation is not defined. {operation} is the operation name. */
-    @Message("No operation definition found for {operation}")
-    String noOperationDefinition(String operation);
+
+
 
     /** Title of the notification shown after an alias has been added. */
     @Message("Alias added")
@@ -238,7 +234,5 @@ public interface ConfigurationMessages {
     @Message("Alias {alias} could not be removed.")
     String aliasNotRemoved(String alias);
 
-    /** Label of the button that closes the modal dialog of an operation. */
-    @Message("Close")
-    String close();
+
 }

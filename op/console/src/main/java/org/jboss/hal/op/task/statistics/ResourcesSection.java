@@ -53,6 +53,7 @@ import elemental2.dom.HTMLElement;
 import static java.util.stream.Collectors.toList;
 import static org.jboss.elemento.Elements.isAttached;
 import static org.jboss.elemento.Elements.span;
+import static org.jboss.hal.core.CoreMessages.coreMsg;
 import static org.jboss.hal.core.Notification.error;
 import static org.jboss.hal.core.Notification.success;
 import static org.jboss.hal.core.Notification.warning;
@@ -420,13 +421,13 @@ class ResourcesSection implements IsElement<HTMLElement> {
         dispatcher.execute(writeAttributeOperation(rd.template, value, expression))
                 .then(__ -> {
                     notifications.send(success(statisticsMsg().resourceUpdatedTitle(),
-                            statisticsMsg().resourceUpdated(rd.template.toString())));
+                            coreMsg().resourceUpdated(rd.template.toString())));
                     readAndUpdateRow(rd);
                     return null;
                 })
                 .catch_(error -> {
                     notifications.send(error(statisticsMsg().updateFailedTitle(),
-                            statisticsMsg().resourceUpdateFailed(rd.template.toString()))
+                            coreMsg().updateFailed(rd.template.toString()))
                             .details(String.valueOf(error), true));
                     return null;
                 });

@@ -227,11 +227,7 @@ public interface StatisticsMessages {
     @Message("Resources updated")
     String resourceUpdatedTitle();
 
-    /** Description of the notification shown after a single resource has been updated. {resource} is the address. */
-    @Message("{resource} has been successfully updated.")
-    String resourceUpdated(String resource);
 
-    /** Description of the notification shown when updating a single resource failed. {resource} is the address. */
-    @Message("An error occurred while updating {resource}.")
-    String resourceUpdateFailed(String resource);
+
+
 }

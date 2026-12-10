@@ -70,6 +70,7 @@ import static org.jboss.hal.ui.brick.EmptyStateBricks.noMatch;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
 import static org.jboss.hal.ui.resource.dialog.ExecuteOperationDialogs.operationForm;
+import static org.jboss.hal.ui.resource.dialog.ResourceDialogMessages.resourceDialogMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.alert.Alert.alert;
 import static org.patternfly.component.button.Button.button;
@@ -263,8 +264,8 @@ class AliasManager implements IsElement<HTMLElement> {
             prepareOperation(configurationMsg().addAlias(), operationDescription.description(), resourceMsg().add(), form, resultContainer,
                     (__, m) -> executeAdd(m, form, resultContainer));
         } else {
-            uic().notifications().send(error(configurationMsg().operationFailed(),
-                    configurationMsg().noOperationDefinition(ADD_ALIAS)));
+            uic().notifications().send(error(resourceDialogMsg().operationFailed(),
+                    resourceDialogMsg().noOperationDefinition(ADD_ALIAS)));
         }
     }
 
@@ -293,8 +294,8 @@ class AliasManager implements IsElement<HTMLElement> {
                     configurationMsg().setSecret(), form, resultContainer,
                     (__, m) -> executeSetSecret(m, form, resultContainer));
         } else {
-            uic().notifications().send(error(configurationMsg().operationFailed(),
-                    configurationMsg().noOperationDefinition(SET_SECRET)));
+            uic().notifications().send(error(resourceDialogMsg().operationFailed(),
+                    resourceDialogMsg().noOperationDefinition(SET_SECRET)));
         }
     }
 
@@ -335,7 +336,7 @@ class AliasManager implements IsElement<HTMLElement> {
                     return null;
                 })
                 .catch_(err -> {
-                    uic().notifications().send(error(configurationMsg().operationFailed(),
+                    uic().notifications().send(error(resourceDialogMsg().operationFailed(),
                             configurationMsg().aliasNotRemoved(alias)));
                     modal.close();
                     return null;
@@ -360,7 +361,7 @@ class AliasManager implements IsElement<HTMLElement> {
                 .addFooter(modalFooter()
                         .addButton(button(primaryText).primary()
                                 .ouiaId(OuiaIds.EXECUTE_BTN), primaryHandler)
-                        .addButton(button(configurationMsg().close()).link()
+                        .addButton(button(resourceDialogMsg().close()).link()
                                 .ouiaId(OuiaIds.CLOSE_BTN), (__, m) -> m.close()))
                 .appendToBody()
                 .open();
@@ -373,7 +374,7 @@ class AliasManager implements IsElement<HTMLElement> {
         removeChildrenFrom(resultContainer);
         if (!form.validate()) {
             execute = false;
-            form.validationAlert(configurationMsg().operationFailed());
+            form.validationAlert(resourceDialogMsg().operationFailed());
         }
 
         if (execute) {
@@ -385,7 +386,7 @@ class AliasManager implements IsElement<HTMLElement> {
                         return null;
                     })
                     .catch_(err -> {
-                        form.addAlert(alert(danger, configurationMsg().operationFailed()).inline());
+                        form.addAlert(alert(danger, resourceDialogMsg().operationFailed()).inline());
                         resultContainer.add(errorCode(String.valueOf(err), 7));
                         return null;
                     });

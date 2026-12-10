@@ -61,6 +61,5 @@ class ConfigurationMessagesTest {
         assertEquals("Secret for db has been successfully set.", configurationMsg().secretSet("db"));
         assertEquals("Alias db has been successfully removed.", configurationMsg().aliasRemoved("db"));
         assertEquals("Alias db could not be removed.", configurationMsg().aliasNotRemoved("db"));
-        assertEquals("No operation definition found for add-alias", configurationMsg().noOperationDefinition("add-alias"));
     }
 }
