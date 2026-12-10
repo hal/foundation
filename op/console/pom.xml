@@ -171,8 +171,19 @@
                 </configuration>
                 <executions>
                     <execution>
+                        <!--
+                            Bound to compile instead of process-classes, so that the development build
+                            (mvn compile j2cl:watch -P op) writes en.json and en-XA.json as well.
+                        -->
+                        <id>merge-english</id>
+                        <phase>compile</phase>
                         <goals>
                             <goal>merge-english</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>validate-catalogs</id>
+                        <goals>
                             <goal>validate-catalogs</goal>
                         </goals>
                     </execution>
