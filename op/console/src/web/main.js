@@ -52,9 +52,23 @@ import "./vertical-tabs.css";
 // The glob is deliberately broad: elemento-i18n-maven-plugin (validate-catalogs) fails the build if a file name in
 // src/i18n isn't a well-formed language tag, so every match here is a real locale.
 const catalogs = import.meta.glob("../i18n/*.json", { import: "default" });
+
+// Pseudo-locale en-XA (target/i18n/en-XA.json, written by merge-english), for development builds only. Vite replaces
+// import.meta.env.MODE at build time, so production builds drop this glob and never contain the pseudo-locale. If the
+// file doesn't exist (e.g. a build with -Di18n.pseudoLocale=false), the glob is empty and en-XA isn't available.
+// Keep the comparisons literal (no array lookup), so that Rollup can evaluate them and drop the unused branch.
+const isProductionBuild = import.meta.env.MODE === "standalone" || import.meta.env.MODE === "feature-pack";
+const pseudoCatalogs = isProductionBuild
+    ? {}
+    : import.meta.glob("../../target/i18n/en-XA.json", { import: "default" });
+
+const localeOf = (path) => path.slice(path.lastIndexOf("/") + 1, -".json".length);
+const loaders = Object.fromEntries(
+    Object.entries({ ...catalogs, ...pseudoCatalogs }).map(([path, load]) => [localeOf(path), load]),
+);
 window.halI18n = {
-    locales: Object.keys(catalogs).map((path) => path.slice("../i18n/".length, -".json".length)),
-    load: (locale) => catalogs[`../i18n/${locale}.json`](),
+    locales: Object.keys(loaders),
+    load: (locale) => loaders[locale](),
 };
 
 // Load J2CL-compiled console app

@@ -208,6 +208,23 @@ English is compiled into the generated code and needs no network request. Transl
 
 The `validate-catalogs` goal of `elemento-i18n-maven-plugin` validates every file under `op/console/src/i18n` during the `op/console` build: every key must exist (no orphans) and every translation must be a valid ICU pattern for its message's parameters. `merge-english` writes all English texts (including `pfj.*`) to `op/console/target/i18n/en.json` and `en.arb` for translators. The console picks a locale from the `locale` setting (cookie), falling back to the browser language and then English; a missing or invalid catalog keeps the console in English and shows a "Translations not available" notification.
 
+## Pseudo-locale
+
+To find text that doesn't come from a message bundle, run the console in the pseudo-locale `en-XA`. It shows every message accented, padded by about 30% and in brackets, e.g. `[Šéŕṽéŕ ŕéšţåŕţ ~~~~~]`:
+
+- Text that still shows up as plain English is hard-coded (or comes from the server, see below).
+- Cut-off brackets show where a text is truncated.
+
+Development builds (`mvn compile j2cl:watch -P op`, `mvn package -P op,test-suite`, or any build without the `standalone` and `feature-pack` profiles) write `op/console/target/i18n/en-XA.json`, and the Vite dev server and the test-suite build make it available as locale `en-XA`. Production builds (`standalone`, `feature-pack`) never contain it.
+
+To switch to the pseudo-locale, set the `locale` setting in the browser console and reload:
+
+```js
+document.cookie = "hal-cookie-locale=en-XA; path=/";
+```
+
+Delete the cookie (or set it to `en`) to switch back. Some text is expected to stay plain English: values and descriptions from the management model (resource and attribute names, attribute descriptions, labels generated from attribute names), server messages such as `failure-description`, and product names.
+
 # Issues
 
 HAL uses JIRA to manage issues. All issues can be found [here](https://issues.redhat.com/projects/HAL/issues).

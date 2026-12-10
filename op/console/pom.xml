@@ -158,12 +158,16 @@
                 </executions>
             </plugin>
             <plugin>
-                <!-- Writes target/i18n/en.json (all English texts, incl. PatternFly Java) and validates src/i18n -->
+                <!--
+                    Writes target/i18n/en.json (all English texts, incl. PatternFly Java) and validates src/i18n.
+                    In development builds, also writes the pseudo-locale catalog target/i18n/en-XA.json.
+                -->
                 <groupId>org.jboss.elemento</groupId>
                 <artifactId>elemento-i18n-maven-plugin</artifactId>
                 <version>${version.elemento}</version>
                 <configuration>
                     <catalogDirectory>${project.basedir}/src/i18n</catalogDirectory>
+                    <pseudoLocale>${i18n.pseudoLocale}</pseudoLocale>
                 </configuration>
                 <executions>
                     <execution>
