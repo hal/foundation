@@ -49,3 +49,5 @@ This opens a browser at http://localhost:1234.
 - **HTML/CSS changes:** detected by Vite and applied automatically via HMR
 
 To build the console for other targets, see [Building](./building.md).
+
+To check for text that isn't translated, switch the console to the pseudo-locale `en-XA`; see [Internationalization](./i18n.md#pseudo-locale).
