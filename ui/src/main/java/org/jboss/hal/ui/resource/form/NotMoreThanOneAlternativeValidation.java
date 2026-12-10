@@ -22,7 +22,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-import static org.jboss.hal.core.Humanize.sentenceCase;
+import static org.jboss.elemento.intl.Grouping.conjunction;
+import static org.jboss.elemento.intl.Grouping.disjunction;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 
 /**
  * Form-level validation that enforces at most one attribute from a set of alternatives may have a non-empty, non-default value.
@@ -46,14 +48,12 @@ final class NotMoreThanOneAlternativeValidation implements FormValidation {
             }
         }
         if (nonEmpty.size() > 1) {
-            String message = "Only one of " + sentenceCase(new ArrayList<>(alternatives), "or") +
-                    " may be set at the same time.";
+            String message = formMsg().notMoreThanOneAlternative(FormValidation.labels(alternatives, disjunction));
             Map<String, String> itemErrors = new HashMap<>();
             for (String name : nonEmpty) {
                 List<String> others = new ArrayList<>(nonEmpty);
                 others.remove(name);
-                itemErrors.put(name, "Mutually exclusive with " +
-                        sentenceCase(others, "and") + ".");
+                itemErrors.put(name, formMsg().mutuallyExclusive(FormValidation.labels(others, conjunction)));
             }
             return new Result(message, itemErrors);
         }

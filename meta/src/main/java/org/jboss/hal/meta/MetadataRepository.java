@@ -33,7 +33,6 @@ import org.jboss.elemento.flow.Task;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.db.LRUCache;
 import org.jboss.hal.dmr.dispatch.Dispatcher;
-import org.jboss.hal.env.Settings;
 
 import elemental2.promise.Promise;
 import jsinterop.annotations.JsMethod;
@@ -65,7 +64,6 @@ public class MetadataRepository {
     private static final int FIRST_LEVEL_CACHE_SIZE = 500;
     private static final Logger logger = Logger.getLogger(MetadataRepository.class.getName());
 
-    private final Settings settings;
     private final Dispatcher dispatcher;
 
     /**
@@ -94,10 +92,8 @@ public class MetadataRepository {
     private final Map<String, Set<String>> processedAddresses;
 
     @Inject
-    public MetadataRepository(Settings settings,
-            Dispatcher dispatcher,
+    public MetadataRepository(Dispatcher dispatcher,
             StatementContext statementContext) {
-        this.settings = settings;
         this.dispatcher = dispatcher;
         this.resolver = new MetadataResolver(statementContext);
         this.cache = new LRUCache<>(FIRST_LEVEL_CACHE_SIZE);
@@ -298,7 +294,7 @@ public class MetadataRepository {
     private Promise<Metadata> process(AddressTemplate template, Set<String> addresses) {
         String timer = logger.timeInfo("Metadata processing for " + template.template + " → " + addresses);
         List<Task<ProcessingContext>> tasks = new ArrayList<>();
-        tasks.add(new RrdTask(settings, dispatcher));
+        tasks.add(new RrdTask(dispatcher));
         tasks.add(new UpdateTask(this));
         return sequential(new ProcessingContext(template, addresses), tasks)
                 .then(context -> Promise.resolve(get(template)))

@@ -26,7 +26,6 @@ import jakarta.inject.Inject;
 import org.jboss.elemento.intl.RelativeTime;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.db.LRUCache;
-import org.jboss.hal.env.Settings;
 
 import elemental2.core.JsDate;
 
@@ -54,7 +53,6 @@ public class Notifications {
     private static final int FIRST_LEVEL_CACHE_SIZE = 500;
     private static final Logger logger = Logger.getLogger(Notifications.class.getName());
 
-    @Inject Settings settings;
     @Inject Event<NotificationAddEvent> addEvent;
     @Inject Event<NotificationModificationEvent> modificationEvent;
     private final LRUCache<String, Notification> cache;
@@ -156,10 +154,10 @@ public class Notifications {
         Notification notification = cache.get(id);
         if (notification != null) {
             if (notification.age() < RELATIVE_TIME_THRESHOLD) {
-                RelativeTime relativeTime = relativeTime(settings.locale());
+                RelativeTime relativeTime = relativeTime();
                 return relativeTime.from(notification.timestamp);
             } else {
-                return dateTimeFormat(settings.locale(), dateTimeFormatOptions()
+                return dateTimeFormat(dateTimeFormatOptions()
                         .dateStyle(short_)
                         .timeStyle(short_))
                         .format(new JsDate(notification.timestamp));
