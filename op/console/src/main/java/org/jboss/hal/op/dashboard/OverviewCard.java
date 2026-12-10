@@ -176,7 +176,7 @@ class OverviewCard implements Attachable, AutoRefresh, DashboardCard {
                 AttributeDescriptions runtimeAttributes = runtimeMeta.resourceDescription().attributes();
 
                 // Test of the native popover
-                var consoleTerm = descriptionListTerm(sentenceCase("console-version"));
+                var consoleTerm = descriptionListTerm(dashboardMsg().consoleVersion());
                 var consoleText = (HTMLElement) consoleTerm.textDelegate();
                 var consoleGroup = descriptionListGroup(Identifiers.CONSOLE_VERSION)
                         .addTerm(consoleTerm)
@@ -185,7 +185,7 @@ class OverviewCard implements Attachable, AutoRefresh, DashboardCard {
                 consoleGroup.add(popover(() -> consoleText)
                         .css(util("min-width"))
                         .style(utilVar("min-width", "MinWidth").name, "40ch")
-                        .addHeader(sentenceCase("console-version"))
+                        .addHeader(dashboardMsg().consoleVersion())
                         .addBody(popoverBody().add(dashboardMsg().consoleVersionDescription())));
 
                 cardBody.add(descriptionList()
@@ -197,7 +197,7 @@ class OverviewCard implements Attachable, AutoRefresh, DashboardCard {
                         .addItem(dlg(envAttributes, "stability", dld ->
                                 dld.add(stabilityLabel(environment.serverStability()))))
                         .addItem(descriptionListGroup(Identifiers.OPERATION_MODE)
-                                .addTerm(descriptionListTerm(sentenceCase("operation-mode")))
+                                .addTerm(descriptionListTerm(dashboardMsg().operationMode()))
                                 .addDescription(descriptionListDescription(environment.operationMode().name())))
                         .addItem(configFileDlg(envAttributes, envNode))
                         .addItem(dlg(runtimeAttributes, "uptime", arrowUp(), dld -> {

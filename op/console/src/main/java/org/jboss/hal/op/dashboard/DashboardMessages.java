@@ -160,6 +160,14 @@ public interface DashboardMessages {
     @Message("Overview")
     String overviewTitle();
 
+    /** Label of the operation mode (standalone or domain) in the overview card. */
+    @Message("Operation mode")
+    String operationMode();
+
+    /** Label of the console version in the overview card. */
+    @Message("Console version")
+    String consoleVersion();
+
     /** Description of the console version in the overview card. */
     @Message("The version of the console you''re currently using. If not available, the version defaults to ''0.0.0''.")
     String consoleVersionDescription();
