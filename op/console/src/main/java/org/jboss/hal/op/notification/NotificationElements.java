@@ -25,6 +25,7 @@ import org.patternfly.component.notification.NotificationDrawerBody;
 import org.patternfly.component.notification.NotificationDrawerItem;
 import org.patternfly.component.notification.NotificationDrawerList;
 
+import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.emptystate.EmptyState.emptyState;
 import static org.patternfly.component.emptystate.EmptyStateBody.emptyStateBody;
@@ -66,22 +67,22 @@ public class NotificationElements {
                 .addList(notificationDrawerList)
                 .addEmptyState(emptyState()
                         .icon(magnifyingGlass())
-                        .text("No notifications found")
+                        .text(skeletonMsg().noNotificationsTitle())
                         .addBody(emptyStateBody()
-                                .text("There are currently no notifications.")));
+                                .text(skeletonMsg().noNotifications())));
 
         drawer.addHeader(notificationDrawerHeader().registerSubComponent()
-                        .addAction(dropdown(ellipsisVertical(), "notification drawer actions")
+                        .addAction(dropdown(ellipsisVertical(), skeletonMsg().notificationDrawerActions())
                                 .addMenu(dropdownMenu()
                                         .addContent(menuContent()
                                                 .addList(menuList()
-                                                        .addItem(menuItem(Identifiers.MARK_ALL_READ, "Mark all read")
+                                                        .addItem(menuItem(Identifiers.MARK_ALL_READ, skeletonMsg().markAllRead())
                                                                 .ouiaId(OuiaIds.NOTIFICATION_MARK_ALL_READ)
                                                                 .onClick((e, c) -> notifications.markAllAsRead()))
-                                                        .addItem(menuItem(Identifiers.CLEAR_ALL, "Clear all")
+                                                        .addItem(menuItem(Identifiers.CLEAR_ALL, skeletonMsg().clearAll())
                                                                 .ouiaId(OuiaIds.NOTIFICATION_CLEAR_ALL)
                                                                 .onClick((e, c) -> notifications.clearAll()))
-                                                        .addItem(menuItem(Identifiers.UNCLEAR_LAST, "Unclear last")
+                                                        .addItem(menuItem(Identifiers.UNCLEAR_LAST, skeletonMsg().unclearLast())
                                                                 .ouiaId(OuiaIds.NOTIFICATION_UNCLEAR_LAST)
                                                                 .onClick((e, c) -> notifications.unclearLast())))))))
                 .addBody(notificationDrawerBody);

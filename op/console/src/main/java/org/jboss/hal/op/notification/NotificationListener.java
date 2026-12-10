@@ -40,6 +40,7 @@ import org.patternfly.style.NotificationStatus;
 import elemental2.dom.Element;
 
 import static java.lang.Double.parseDouble;
+import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
 import static org.patternfly.component.ComponentRegistry.componentRegistry;
 import static org.patternfly.component.alert.Alert.alert;
 import static org.patternfly.component.alert.AlertGroup.toastAlertGroup;
@@ -135,7 +136,7 @@ public class NotificationListener {
         NotificationDrawerHeader drawerHeader = lookupNotificationDrawerHeader();
         if (drawerHeader != null) {
             if (unread > 0) {
-                drawerHeader.status(unread + " unread");
+                drawerHeader.status(skeletonMsg().unread(unread));
             } else {
                 drawerHeader.status("");
             }
@@ -192,13 +193,13 @@ public class NotificationListener {
     // ------------------------------------------------------ internal factory methods
 
     private NotificationDrawerItem ndi(Notification notification) {
-        Dropdown actions = dropdown(ellipsisVertical(), "notification item action for " + notification.title)
+        Dropdown actions = dropdown(ellipsisVertical(), skeletonMsg().notificationItemActions(notification.title))
                 .addMenu(dropdownMenu()
                         .addContent(menuContent()
                                 .addList(menuList()
-                                        .addItem(menuItem(Identifiers.MARK_ALL_READ, "Mark as read")
+                                        .addItem(menuItem(Identifiers.MARK_ALL_READ, skeletonMsg().markAsRead())
                                                 .onClick((e, c) -> notifications.markAsRead(notification.id)))
-                                        .addItem(menuItem(Identifiers.CLEAR_ALL, "Clear")
+                                        .addItem(menuItem(Identifiers.CLEAR_ALL, skeletonMsg().clear())
                                                 .onClick((e, c) -> notifications.clear(notification.id))))));
         return notificationDrawerItem(notification.severity(), notification.id, notification.title)
                 .hoverable()

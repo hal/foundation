@@ -27,7 +27,8 @@ import org.patternfly.icon.PredefinedIcon;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.elemento.Elements.a;
-import static org.jboss.elemento.Elements.strong;
+import static org.jboss.elemento.Elements.span;
+import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
 import static org.jboss.hal.resources.Urls.STABILITY_LEVELS;
 import static org.jboss.hal.resources.Urls.replaceVersion;
 import static org.jboss.hal.ui.UIContext.uic;
@@ -69,23 +70,22 @@ public class StabilityBanner implements IsElement<HTMLElement>, OuiaSupport<HTML
 
         root = banner()
                 .status(stabilityStatus(serverStability))
-                .screenReader("The server has been started with stability level " + serverStability.label)
+                .screenReader(skeletonMsg().stabilityLevelScreenReader(serverStability.label))
                 .add(flex().spaceItems(none)
                         .justifyContent(center)
                         .flexWrap(noWrap)
                         .add(flex().spaceItems(sm)
                                 .addItem(flexItem().add(icon.get()))
                                 .addItem(flexItem()
-                                        .add("The server has been started with stability level ")
-                                        .add(strong().text(serverStability.label)))
+                                        .add(span().html(skeletonMsg().stabilityLevel(serverStability.label))))
                                 .addItem(flexItem().add(icon.get())))
                         .add(flex().spaceItems(sm).style("position:fixed;right:var(--pf-t--global--spacer--lg)")
-                                .add(button("Got it").link().inline()
+                                .add(button(skeletonMsg().gotIt()).link().inline()
                                         .ouiaId(OuiaIds.STABILITY_DISMISS_BTN)
                                         .onClick((event, component) -> gotIt.call()))
                                 .add(divider(hr).orientation(vertical))
                                 .add(a(replaceVersion(STABILITY_LEVELS, uic().environment().productVersionLink()), "_blank")
-                                        .text("More info"))))
+                                        .text(skeletonMsg().moreInfo()))))
                 .element();
         initOuia();
     }

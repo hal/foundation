@@ -29,6 +29,8 @@ import org.patternfly.component.navigation.NavigationItem;
 
 import io.crysknife.client.BeanManager;
 
+import static org.jboss.hal.op.skeleton.SkeletonMessages.skeletonMsg;
+
 /**
  * CDI producer for the application-scoped {@link PlaceManager}. Configures the router with the base path, root element, title
  * formatting, fallback pages, and navigation synchronization.
@@ -46,7 +48,7 @@ public class PlaceManagerProducer {
         return new PlaceManager()
                 .base(environment.base())
                 .root(By.id(Ids.MAIN_ID))
-                .title(title -> "HAL • " + title)
+                .title(title -> skeletonMsg().pageTitle(title))
                 .notFound(NotFound::new)
                 .noData(NoData::new)
                 .register(new AnnotatedPlaces(beanManager))

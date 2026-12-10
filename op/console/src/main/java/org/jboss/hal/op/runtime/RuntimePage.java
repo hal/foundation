@@ -30,6 +30,7 @@ import elemental2.dom.HTMLElement;
 import static java.util.Collections.singletonList;
 import static org.jboss.elemento.Elements.p;
 import static org.jboss.elemento.router.Link.link;
+import static org.jboss.hal.op.runtime.RuntimeMessages.runtimeMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_RUNTIME;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.page.PageSection.pageSection;
@@ -52,9 +53,9 @@ public class RuntimePage implements Page {
     public Iterable<HTMLElement> elements(Place place, Parameter parameter, LoadedData data) {
         return singletonList(pageSection().ouiaId(PAGE_RUNTIME)
                 .add(content()
-                        .add(title(1, _3xl, "Runtime"))
-                        .add(p().text("Not yet implemented!"))
-                        .add(p().add(link(placeManager, "/").text("Home"))))
+                        .add(title(1, _3xl, runtimeMsg().runtimeTitle()))
+                        .add(p().text(runtimeMsg().notYetImplemented()))
+                        .add(p().add(link(placeManager, "/").text(runtimeMsg().home()))))
                 .element());
     }
 }
