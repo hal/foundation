@@ -94,6 +94,7 @@ export default defineConfig({
                 items: [
                     { text: "Building", link: "/development/building" },
                     { text: "Development Mode", link: "/development/dev-mode" },
+                    { text: "Internationalization", link: "/development/i18n" },
                     { text: "Test Automation", link: "/development/test-automation" },
                 ],
             },
