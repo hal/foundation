@@ -30,6 +30,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fix integer settings such as `model-graph-port` not falling back to their default value when undefined
 - Fix the browser title showing "undefined" when no custom title is set
 - Add accessible names to the edit and remove buttons of the endpoint selector
+- Fix capability references in finder previews not navigating to the providing resource
 
 ### Upgrades
 

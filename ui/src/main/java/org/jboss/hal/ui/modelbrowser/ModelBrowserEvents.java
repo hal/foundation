@@ -23,11 +23,14 @@ import org.jboss.hal.meta.AddressTemplate;
 import elemental2.dom.CustomEvent;
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.ui.UIContext.uic;
+
 /**
  * Umbrella interface for custom model browser UI events.
  * <p>
  * <strong>Please note</strong>
- * <br/> The events must only be triggered by elements which are part of the model browser DOM.
+ * <br/> The events must only be triggered by elements which are part of the model browser DOM. The only exception is
+ * {@link SelectInTree}: if no model browser handles it, it falls back to navigating to the best matching route.
  */
 public interface ModelBrowserEvents {
 
@@ -153,14 +156,22 @@ public interface ModelBrowserEvents {
             dispatch(source, details);
         }
 
+        /**
+         * Dispatches the event and falls back to route-based navigation if no model browser handled it (e.g., when the source
+         * is part of a finder preview). Identifier-based selections have no route equivalent and are ignored in that case.
+         */
         private static void dispatch(HTMLElement source, Details details) {
-            source.dispatchEvent(UIEvent.create(TYPE, details));
+            boolean handled = !source.dispatchEvent(UIEvent.create(TYPE, details));
+            if (!handled && details.template != null) {
+                uic().routeRegistry().goTo(details.template, details.highlight);
+            }
         }
 
         /** Registers a listener for select-in-tree events on the given element. */
         @SuppressWarnings("unchecked")
         static void listen(HTMLElement element, Consumer<Details> listener) {
             element.addEventListener(TYPE, event -> {
+                event.preventDefault(); // marks the event as handled, see dispatch(HTMLElement, Details)
                 CustomEvent<Details> customEvent = (CustomEvent<Details>) event;
                 listener.accept(customEvent.detail);
             });
