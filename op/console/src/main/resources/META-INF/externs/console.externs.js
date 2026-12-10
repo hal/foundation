@@ -18,4 +18,4 @@ halI18n.locales;
  * @param {string} locale
  * @return {!Promise<!Object<string, string>>}
  */
-halI18n.load = function(locale) {};
+halI18n.load = function (locale) {};

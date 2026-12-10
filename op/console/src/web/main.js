@@ -58,9 +58,7 @@ const catalogs = import.meta.glob("../i18n/*.json", { import: "default" });
 // file doesn't exist (e.g. a build with -Di18n.pseudoLocale=false), the glob is empty and en-XA isn't available.
 // Keep the comparisons literal (no array lookup), so that Rollup can evaluate them and drop the unused branch.
 const isProductionBuild = import.meta.env.MODE === "standalone" || import.meta.env.MODE === "feature-pack";
-const pseudoCatalogs = isProductionBuild
-    ? {}
-    : import.meta.glob("../../target/i18n/en-XA.json", { import: "default" });
+const pseudoCatalogs = isProductionBuild ? {} : import.meta.glob("../../target/i18n/en-XA.json", { import: "default" });
 
 const localeOf = (path) => path.slice(path.lastIndexOf("/") + 1, -".json".length);
 const loaders = Object.fromEntries(
