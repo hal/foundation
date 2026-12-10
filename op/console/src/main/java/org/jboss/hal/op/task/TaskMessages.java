@@ -64,12 +64,12 @@ public interface TaskMessages {
     String loggingTitle();
 
     /**
-     * Summary of the task that configures logging. The code fragments are the names of a log category and a log handler
-     * and must not be translated.
+     * Summary of the task that configures logging. {category} is the name of a log category, {handler} the name of a log
+     * handler.
      */
-    @Message("Configure the logging subsystem, change the log level of the <code>ROOT</code> and other categories and "
-            + "apply the changes to the <code>CONSOLE</code> and other handlers.")
-    SafeHtml loggingSummary();
+    @Message("Configure the logging subsystem, change the log level of the <code>{category}</code> and other categories and "
+            + "apply the changes to the <code>{handler}</code> and other handlers.")
+    SafeHtml loggingSummary(String category, String handler);
 
     // ------------------------------------------------------ management SSL
 
@@ -77,10 +77,10 @@ public interface TaskMessages {
     @Message("Management SSL")
     String managementSslTitle();
 
-    /** Summary of the task that enables SSL for a management interface. The code fragment is a resource name. */
-    @Message("Enable / disable SSL for a given management interface. By default the <code>http-interface</code> is "
+    /** Summary of the task that enables SSL for a management interface. {name} is the name of a management interface. */
+    @Message("Enable / disable SSL for a given management interface. By default the <code>{name}</code> is "
             + "used, but other management interface can be targeted as well.")
-    SafeHtml managementSslSummary();
+    SafeHtml managementSslSummary(String name);
 
     // ------------------------------------------------------ reverse proxy
 
@@ -98,10 +98,10 @@ public interface TaskMessages {
     @Message("SSL")
     String sslTitle();
 
-    /** Summary of the task that enables HTTPS for an Undertow HTTP server. The code fragment is a resource name. */
-    @Message("Enable / disable HTTPS for an Undertow HTTP server. By default the <code>default-server</code> is used, "
+    /** Summary of the task that enables HTTPS for an Undertow HTTP server. {name} is the name of an Undertow server. */
+    @Message("Enable / disable HTTPS for an Undertow HTTP server. By default the <code>{name}</code> is used, "
             + "but other server names can be specified as well.")
-    SafeHtml sslSummary();
+    SafeHtml sslSummary(String name);
 
     // ------------------------------------------------------ statistics
 

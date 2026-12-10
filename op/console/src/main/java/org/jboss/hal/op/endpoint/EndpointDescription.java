@@ -42,6 +42,10 @@ import static org.patternfly.style.Classes.helpText;
  */
 class EndpointDescription implements IsElement<HTMLElement> {
 
+    // CLI syntax, passed as message arguments so that it's never translated
+    private static final String HOST_PRIMARY = "/host=primary";
+    private static final String RELOAD_HOST_PRIMARY = "reload --host=primary";
+
     private final HTMLElement root;
 
     EndpointDescription() {
@@ -61,7 +65,8 @@ class EndpointDescription implements IsElement<HTMLElement> {
                         .addToggle(expandableSectionToggle(componentMessages().showMore(),
                                 componentMessages().showLess()))
                         .addContent(expandableSectionContent()
-                                .add(p().html(bootstrapMsg().allowedOriginCliDescription(location.origin)))
+                                .add(p().html(bootstrapMsg().allowedOriginCliDescription(location.origin, HOST_PRIMARY,
+                                        RELOAD_HOST_PRIMARY)))
                                 .add(codeBlock()
                                         .code("/core-service=management/management-interface=http-interface:list-add(name=allowed-origins,value=" + location.origin + ")\nreload"))))
                 .add(popover()

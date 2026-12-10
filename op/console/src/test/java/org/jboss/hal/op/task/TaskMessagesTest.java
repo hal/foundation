@@ -26,11 +26,11 @@ class TaskMessagesTest {
     @Test
     void loggingSummary() {
         assertEquals("Configure the logging subsystem, change the log level of the <code>ROOT</code> and other categories "
-                + "and apply the changes to the <code>CONSOLE</code> and other handlers.", taskMsg().loggingSummary().asString());
+                + "and apply the changes to the <code>CONSOLE</code> and other handlers.", taskMsg().loggingSummary("ROOT", "CONSOLE").asString());
     }
 
     @Test
     void sslSummary() {
-        assertTrue(taskMsg().sslSummary().asString().contains("By default the <code>default-server</code> is used"));
+        assertTrue(taskMsg().sslSummary("default-server").asString().contains("By default the <code>default-server</code> is used"));
     }
 }

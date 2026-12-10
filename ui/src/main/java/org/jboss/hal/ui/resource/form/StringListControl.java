@@ -28,7 +28,7 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.stream.Collectors.toList;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.DEFAULT;
-import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.resource.form.StringListSupport.defaultValues;
 import static org.jboss.hal.ui.resource.form.StringListSupport.isExistingModified;
 import static org.jboss.hal.ui.resource.form.StringListSupport.isNewModified;
@@ -52,7 +52,7 @@ public final class StringListControl implements NativeControl<FilterInputGroup> 
         } else if (attribute.description().hasDefault()) {
             fi.placeholder(attribute.description().get(DEFAULT).asString());
         } else if (attribute.description().nillable()) {
-            fi.placeholder(UNDEFINED);
+            fi.placeholder(uiMsg().valueUndefined());
         }
         return fi;
     }
@@ -107,7 +107,7 @@ public final class StringListControl implements NativeControl<FilterInputGroup> 
                 control.placeholder(String.join(" ", dv));
                 setValues(control, dv);
             } else if (attribute.description().nillable()) {
-                control.placeholder(UNDEFINED);
+                control.placeholder(uiMsg().valueUndefined());
             }
         }
     }

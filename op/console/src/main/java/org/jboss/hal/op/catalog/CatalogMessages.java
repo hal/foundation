@@ -56,17 +56,21 @@ public interface CatalogMessages {
     @Message("Types")
     String typesTitle();
 
-    /** Explanation of the type "resources". The address is an example and must not be translated. */
+    /** Explanation of the type "resources". {address} is an example of a resource address. */
     @Message("<strong>Resources</strong> — addressable nodes in the management tree. Each resource has a unique address "
-            + "(e.g. /subsystem=datasources/data-source=ExampleDS) and can be a singleton or a regular resource. Resources "
+            + "(e.g. {address}) and can be a singleton or a regular resource. Resources "
             + "may declare capabilities that other parts of the model can reference.")
-    SafeHtml typeResources();
+    SafeHtml typeResources(String address);
 
-    /** Explanation of the type "attributes". The values in parentheses are values of the management model. */
+    /**
+     * Explanation of the type "attributes". {stringType}, {intType} and {booleanType} are data types, {readWrite}, {readOnly} and
+     * {metric} access types, and {configuration} and {runtime} storage modes of the management model.
+     */
     @Message("<strong>Attributes</strong> — configuration and runtime properties of resources. Attributes have a data type "
-            + "(string, int, boolean, etc.), an access type (read-write, read-only, or metric), and a storage mode "
-            + "(configuration or runtime). Some attributes require a server restart when changed.")
-    SafeHtml typeAttributes();
+            + "({stringType}, {intType}, {booleanType}, etc.), an access type ({readWrite}, {readOnly}, or {metric}), and a storage mode "
+            + "({configuration} or {runtime}). Some attributes require a server restart when changed.")
+    SafeHtml typeAttributes(String stringType, String intType, String booleanType, String readWrite, String readOnly,
+            String metric, String configuration, String runtime);
 
     /** Explanation of the type "operations". */
     @Message("<strong>Operations</strong> — management actions that can be invoked on resources. Operations may accept "

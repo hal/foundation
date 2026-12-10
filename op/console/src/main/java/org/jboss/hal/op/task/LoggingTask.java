@@ -39,6 +39,10 @@ public class LoggingTask implements Task {
     /** Unique identifier for this task. */
     public static final String TASK_ID = "logging";
 
+    // Names of a log category and a log handler, passed as message arguments so that they're never translated
+    private static final String ROOT_CATEGORY = "ROOT";
+    private static final String CONSOLE_HANDLER = "CONSOLE";
+
     @Override
     public String id() {
         return TASK_ID;
@@ -57,7 +61,7 @@ public class LoggingTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .html(taskMsg().loggingSummary())
+                .html(taskMsg().loggingSummary(ROOT_CATEGORY, CONSOLE_HANDLER))
                 .element();
     }
 

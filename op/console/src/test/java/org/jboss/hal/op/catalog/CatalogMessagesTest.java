@@ -36,7 +36,15 @@ class CatalogMessagesTest {
 
     @Test
     void typeResources() {
-        assertTrue(catalogMsg().typeResources().asString().startsWith("<strong>Resources</strong> — addressable nodes"));
+        assertTrue(catalogMsg().typeResources("/subsystem=datasources/data-source=ExampleDS").asString()
+                .startsWith("<strong>Resources</strong> — addressable nodes"));
+    }
+
+    @Test
+    void typeAttributes() {
+        assertTrue(catalogMsg().typeAttributes("string", "int", "boolean", "read-write", "read-only", "metric",
+                "configuration", "runtime").asString()
+                .contains("(string, int, boolean, etc.), an access type (read-write, read-only, or metric)"));
     }
 
     @Test

@@ -29,4 +29,10 @@ class ModelGraphTypeTest {
         assertEquals(List.of("All", "Resources", "Attributes", "Operations", "Capabilities"),
                 List.of(ModelGraphType.values()).stream().map(ModelGraphType::label).collect(toList()));
     }
+
+    @Test
+    void singularLabels() {
+        assertEquals(List.of("All", "Resource", "Attribute", "Operation", "Capability"),
+                List.of(ModelGraphType.values()).stream().map(ModelGraphType::singularLabel).collect(toList()));
+    }
 }

@@ -30,7 +30,7 @@ import elemental2.dom.HTMLElement;
 import static java.util.stream.Collectors.toList;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.CAPABILITY_REFERENCE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.DEFAULT;
-import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.resource.form.CapabilityReferenceSupport.capabilityItems;
 import static org.jboss.hal.ui.resource.form.CapabilityReferenceSupport.newItem;
 import static org.jboss.hal.ui.resource.form.FilterReloadInput.filterReloadInput;
@@ -73,7 +73,7 @@ public final class CapabilitiesReferenceControl implements NativeControl<MultiSe
         } else if (attribute.description().hasDefault()) {
             typeahead.menuToggle().filterInput().placeholder(attribute.description().get(DEFAULT).asString());
         } else if (attribute.description().nillable()) {
-            typeahead.menuToggle().filterInput().placeholder(UNDEFINED);
+            typeahead.menuToggle().filterInput().placeholder(uiMsg().valueUndefined());
         }
         return typeahead;
     }
@@ -133,7 +133,7 @@ public final class CapabilitiesReferenceControl implements NativeControl<MultiSe
                 control.menuToggle().filterInput().placeholder(String.join(" ", dv));
                 setValues(control, dv);
             } else if (attribute.description().nillable()) {
-                control.menuToggle().filterInput().placeholder(UNDEFINED);
+                control.menuToggle().filterInput().placeholder(uiMsg().valueUndefined());
             }
         }
     }

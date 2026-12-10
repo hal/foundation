@@ -53,8 +53,11 @@ class SetTitle implements Task<FlowContext> {
 
     @Override
     public Promise<FlowContext> apply(FlowContext context) {
-        String title = settings.get(Settings.Key.TITLE).value();
-        document.title = title != null && !title.isEmpty() ? customTitle(title) : defaultTitle();
+        Settings.Value title = settings.get(Settings.Key.TITLE);
+        // Settings.get() returns a sentinel value ("undefined") if the title isn't set
+        document.title = title.defined() && title.value() != null && !title.value().isEmpty()
+                ? customTitle(title.value())
+                : defaultTitle();
         return Promise.resolve(context);
     }
 

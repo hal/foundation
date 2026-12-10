@@ -31,7 +31,7 @@ import org.patternfly.component.textinputgroup.FilterInputGroup;
 import elemental2.dom.HTMLElement;
 
 import static java.util.stream.Collectors.toList;
-import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.textinputgroup.FilterInputGroup.filterInputGroup;
@@ -67,7 +67,7 @@ public final class MapControl implements NativeControl<FilterInputGroup> {
         if (attribute.value().isDefined()) {
             setLabels(fi, originalEntries);
         } else if (attribute.description().nillable()) {
-            fi.placeholder(UNDEFINED);
+            fi.placeholder(uiMsg().valueUndefined());
         }
         return fi;
     }
@@ -134,7 +134,7 @@ public final class MapControl implements NativeControl<FilterInputGroup> {
         if (attribute.value().isDefined() && !attribute.expression()) {
             setLabels(control, originalEntries);
         } else if (attribute.description().nillable()) {
-            control.placeholder(UNDEFINED);
+            control.placeholder(uiMsg().valueUndefined());
         }
     }
 

@@ -122,11 +122,11 @@ class EndpointTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, 
                     .addItem(td(bootstrapMsg().endpointUrl()).text(endpoint.url))
                     .addItem(td(resourceMsg().edit()).action().wrap(fitContent)
                             .add(tableText()
-                                    .add(button().plain().icon(penToSquare())
+                                    .add(button().plain().icon(penToSquare()).ariaLabel(resourceMsg().edit())
                                             .onClick((event, component) -> update.accept(endpoint)))))
                     .addItem(td(resourceMsg().remove()).action().wrap(fitContent)
                             .add(tableText()
-                                    .add(button().plain().icon(trash())
+                                    .add(button().plain().icon(trash()).ariaLabel(resourceMsg().remove())
                                             .onClick((event, component) -> delete.accept(endpoint))))));
         }
     }

@@ -23,6 +23,7 @@ import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.core.Notification.nyi;
+import static org.jboss.hal.dmr.ModelDescriptionConstants.HTTP_INTERFACE;
 import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.content.Content.content;
@@ -57,7 +58,7 @@ public class ManagementSSLTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .html(taskMsg().managementSslSummary())
+                .html(taskMsg().managementSslSummary(HTTP_INTERFACE))
                 .element();
     }
 

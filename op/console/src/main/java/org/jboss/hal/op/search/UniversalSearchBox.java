@@ -196,7 +196,10 @@ public class UniversalSearchBox {
     }
 
     private static String placeholder(boolean mgtAvailable) {
-        return mgtAvailable ? searchMsg().placeholder() : searchMsg().placeholderAddressOnly();
+        // The prefixes are syntax of the model graph search and are passed as arguments so that they're never translated
+        return mgtAvailable
+                ? searchMsg().placeholder("a:", "r:", "o:", "c:", "/")
+                : searchMsg().placeholderAddressOnly();
     }
 
     // ------------------------------------------------------ event handlers

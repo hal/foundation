@@ -58,4 +58,22 @@ public enum ModelGraphType {
                 return mgtMsg().typeAll();
         }
     }
+
+
+    /** Returns the localized label of a single result of this type, e.g. "Resource". */
+    public String singularLabel() {
+        switch (this) {
+            case RESOURCE:
+                return mgtMsg().typeResource();
+            case ATTRIBUTE:
+                return mgtMsg().typeAttribute();
+            case OPERATION:
+                return mgtMsg().typeOperation();
+            case CAPABILITY:
+                return mgtMsg().typeCapability();
+            case ALL:
+            default:
+                return mgtMsg().typeAll();
+        }
+    }
 }

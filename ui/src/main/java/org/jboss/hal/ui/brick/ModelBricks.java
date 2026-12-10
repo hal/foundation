@@ -16,6 +16,7 @@
 package org.jboss.hal.ui.brick;
 
 import org.jboss.hal.core.Humanize;
+import org.jboss.hal.mgt.ModelGraphType;
 import org.patternfly.component.label.Label;
 import org.patternfly.style.Color;
 
@@ -28,7 +29,13 @@ public final class ModelBricks {
     }
 
     public static Label typeLabel(String type, boolean compact) {
-        return label(type, Humanize.capitalCase(type), typeColor(type)).compact(compact);
+        return label(type, typeText(type), typeColor(type)).compact(compact);
+    }
+
+    /** The localized label of a result type, or the humanized type if it isn't a known model graph type. */
+    private static String typeText(String type) {
+        ModelGraphType modelGraphType = ModelGraphType.of(type);
+        return modelGraphType != null ? modelGraphType.singularLabel() : Humanize.capitalCase(type);
     }
 
     private static Color typeColor(String type) {

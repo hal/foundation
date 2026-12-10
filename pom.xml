@@ -115,6 +115,8 @@
         <environment.base>/</environment.base>
         <environment.build>development</environment.build>
         <environment.stability>community</environment.stability>
+        <!-- Writes the pseudo-locale catalog en-XA.json (development builds only, see op/console) -->
+        <i18n.pseudoLocale>true</i18n.pseudoLocale>
         <github.org>hal</github.org>
         <github.name>foundation</github.name>
         <j2cl.compilationLevel>BUNDLE_JAR</j2cl.compilationLevel>
@@ -504,6 +506,7 @@
             <properties>
                 <j2cl.compilationLevel>ADVANCED</j2cl.compilationLevel>
                 <environment.build>production</environment.build>
+                <i18n.pseudoLocale>false</i18n.pseudoLocale>
             </properties>
         </profile>
         <profile>
@@ -511,6 +514,7 @@
             <properties>
                 <j2cl.compilationLevel>ADVANCED</j2cl.compilationLevel>
                 <environment.build>production</environment.build>
+                <i18n.pseudoLocale>false</i18n.pseudoLocale>
             </properties>
         </profile>
         <profile>

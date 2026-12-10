@@ -22,6 +22,11 @@ import elemental2.dom.HTMLElement;
 import static org.jboss.elemento.Elements.li;
 import static org.jboss.elemento.Elements.p;
 import static org.jboss.elemento.Elements.ul;
+import static org.jboss.hal.dmr.ModelDescriptionConstants.CONFIGURATION;
+import static org.jboss.hal.dmr.ModelDescriptionConstants.METRIC;
+import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_ONLY;
+import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_WRITE;
+import static org.jboss.hal.dmr.ModelDescriptionConstants.RUNTIME;
 import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.h3;
@@ -31,6 +36,12 @@ import static org.patternfly.icon.IconSets.rhUi.warning;
 import static org.patternfly.style.Status.warning;
 
 class CatalogWelcome implements IsElement<HTMLElement> {
+
+    // Values of the management model in the descriptions, passed as message arguments so that they're never translated
+    private static final String EXAMPLE_ADDRESS = "/subsystem=datasources/data-source=ExampleDS";
+    private static final String STRING_TYPE = "string";
+    private static final String INT_TYPE = "int";
+    private static final String BOOLEAN_TYPE = "boolean";
 
     private final HTMLElement root;
 
@@ -44,8 +55,9 @@ class CatalogWelcome implements IsElement<HTMLElement> {
 
                 .add(content(h4).text(catalogMsg().typesTitle()))
                 .add(ul()
-                        .add(li().html(catalogMsg().typeResources()))
-                        .add(li().html(catalogMsg().typeAttributes()))
+                        .add(li().html(catalogMsg().typeResources(EXAMPLE_ADDRESS)))
+                        .add(li().html(catalogMsg().typeAttributes(STRING_TYPE, INT_TYPE, BOOLEAN_TYPE,
+                                READ_WRITE, READ_ONLY, METRIC, CONFIGURATION, RUNTIME)))
                         .add(li().html(catalogMsg().typeOperations()))
                         .add(li().html(catalogMsg().typeCapabilities())))
 

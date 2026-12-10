@@ -32,11 +32,12 @@ public interface UniversalSearchMessages {
     String placeholderAddressOnly();
 
     /**
-     * Placeholder of the search input if the model graph is available. "a:", "r:", "o:" and "c:" are prefixes that
-     * filter by attribute, resource, operation and capability and must not be translated.
+     * Placeholder of the search input if the model graph is available. {attribute}, {resource}, {operation} and
+     * {capability} are the prefixes that filter by attribute, resource, operation and capability ("a:", "r:", "o:",
+     * "c:"). {address} is the character that starts a resource address ("/").
      */
-    @Message("Search or filter by a: r: o: c: — start with / for addresses…")
-    String placeholder();
+    @Message("Search or filter by {attribute} {resource} {operation} {capability} — start with {address} for addresses…")
+    String placeholder(String attribute, String resource, String operation, String capability, String address);
 
     /** Error shown if the entered value is not a valid resource address. {value} is the entered value. */
     @Message("\"{value}\" is not a valid resource address")
