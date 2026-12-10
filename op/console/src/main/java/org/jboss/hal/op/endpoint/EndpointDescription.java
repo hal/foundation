@@ -19,15 +19,16 @@ import org.jboss.elemento.By;
 import org.jboss.elemento.Id;
 import org.jboss.elemento.IsElement;
 
+import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
 import static elemental2.dom.DomGlobal.location;
-import static org.jboss.elemento.Elements.br;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.p;
 import static org.jboss.elemento.Elements.span;
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
 import static org.jboss.hal.resources.HalClasses.halModifier;
+import static org.patternfly.component.ComponentMessages.componentMessages;
 import static org.patternfly.component.codeblock.CodeBlock.codeBlock;
 import static org.patternfly.component.expandable.ExpandableSection.expandableSection;
 import static org.patternfly.component.expandable.ExpandableSectionContent.expandableSectionContent;
@@ -45,35 +46,28 @@ class EndpointDescription implements IsElement<HTMLElement> {
 
     EndpointDescription() {
         String allowedOriginId = Id.unique();
+        HTMLElement description = p().html(bootstrapMsg().standaloneModeDescription(location.origin)).element();
+        // The message marks the term "allowed origin" with <em>. Replace it with a span that triggers the popover.
+        Element em = description.querySelector("em");
+        if (em != null) {
+            em.replaceWith(span().css(halModifier(helpText))
+                    .id(allowedOriginId)
+                    .text(em.textContent)
+                    .element());
+        }
         this.root = div()
-                .add(p()
-                        .add("HAL runs in standalone mode. To continue, you must connect to the management interface of a WildFly server. This management interface must have an ")
-                        .add(span().css(halModifier(helpText))
-                                .id(allowedOriginId)
-                                .text("allowed origin"))
-                        .add(" for ")
-                        .add(span().text(location.origin))
-                        .add("."))
+                .add(description)
                 .add(expandableSection()
-                        .addToggle(expandableSectionToggle("Show more", "Show less"))
+                        .addToggle(expandableSectionToggle(componentMessages().showMore(),
+                                componentMessages().showLess()))
                         .addContent(expandableSectionContent()
-                                .add(p()
-                                        .add("Use the following CLI commands to add an allowed origin for ")
-                                        .add(span().text(location.origin))
-                                        .add(".")
-                                        .add(br())
-                                        .add("For domain mode prepend the first command with ")
-                                        .add(code().text("/host=primary"))
-                                        .add(" and use ")
-                                        .add(code().text("reload --host=primary"))
-                                        .add(" to reload the domain."))
+                                .add(p().html(bootstrapMsg().allowedOriginCliDescription(location.origin)))
                                 .add(codeBlock()
                                         .code("/core-service=management/management-interface=http-interface:list-add(name=allowed-origins,value=" + location.origin + ")\nreload"))))
                 .add(popover()
                         .trigger(By.id(allowedOriginId))
-                        .addHeader("Allowed origin")
-                        .addBody(
-                                "An allowed origin is a trusted origin for sending Cross-Origin Resource Sharing (CORS) requests on the management API once the user is authenticated."))
+                        .addHeader(bootstrapMsg().allowedOriginHeader())
+                        .addBody(bootstrapMsg().allowedOriginDescription()))
                 .element();
     }
 

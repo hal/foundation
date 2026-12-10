@@ -51,6 +51,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_RESOURCE_OPERATIO
 import static org.jboss.hal.dmr.ModelDescriptionConstants.RESULT;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.VALUE_TYPE;
 import static org.jboss.hal.op.dashboard.Dashboard.dashboardEmptyState;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.jboss.hal.ui.Format.humanReadableBytes;
 import static org.jboss.hal.ui.Format.percent;
 import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescriptionPopover;
@@ -88,6 +89,8 @@ import static org.patternfly.style.Size.xl;
  */
 class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
 
+    private static final double WARNING_THRESHOLD = 0.75;
+    private static final double DANGER_THRESHOLD = 0.9;
     private static final String METADATA_KEY = "metadata";
     private static final String PAYLOAD_KEY = "payload";
 
@@ -108,9 +111,10 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
 
         this.memoryThreshold = donutThreshold()
                 .style("width", "300px")
-                .ariaTitle("Heap memory utilization")
-                .ariaDesc("Utilization chart showing the heap memory usage in megabytes (MB).")
-                .data(data("Warning at 75%", 75), data("Danger at 90%", 90))
+                .ariaTitle(dashboardMsg().heapMemoryAriaTitle())
+                .ariaDesc(dashboardMsg().heapMemoryAriaDescription())
+                .data(data(dashboardMsg().warningThreshold(WARNING_THRESHOLD), 75),
+                        data(dashboardMsg().dangerThreshold(DANGER_THRESHOLD), 90))
                 .labels(data -> data.x != null ? data.x : null)
                 .padding(padding(0, 160, 0, 0))
                 .height(150)
@@ -118,17 +122,20 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         this.memoryUtilization = donutUtilization()
                 .title("")
                 .subTitle("")
-                .labels(data -> data.x != null ? data.x + ": " + percent(data.y) : null)
-                .legendData("Heap memory: 0", "Warning at 75%", "Danger at 90%")
+                .labels(data -> data.x != null ? dashboardMsg().chartLabel(data.x, percent(data.y)) : null)
+                .legendData(dashboardMsg().heapMemory("0"), dashboardMsg().warningThreshold(WARNING_THRESHOLD),
+                        dashboardMsg().dangerThreshold(DANGER_THRESHOLD))
                 .legendOrientation(vertical)
                 .thresholds(75, 90);
         this.threadsBullet = bullet()
-                .ariaTitle("Threads")
-                .ariaDesc("Bullet chart showing the number of daemon and non-daemon threads and the peak number of threads.")
-                .comparativeErrorMeasureData(bulletData("Thread Peak", 0))
-                .primarySegmentedMeasureData(bulletData("Daemon threads", 0), bulletData("Threads", 0))
-                .qualitativeRangeData(bulletData("Low", 0), bulletData("Medium", 0), bulletData("High", 0))
-                .labels(data -> data.name + ": " + data.y)
+                .ariaTitle(dashboardMsg().threadsAriaTitle())
+                .ariaDesc(dashboardMsg().threadsAriaDescription())
+                .comparativeErrorMeasureData(bulletData(dashboardMsg().threadPeak(), 0))
+                .primarySegmentedMeasureData(bulletData(dashboardMsg().daemonThreads(), 0),
+                        bulletData(dashboardMsg().threads(), 0))
+                .qualitativeRangeData(bulletData(dashboardMsg().low(), 0), bulletData(dashboardMsg().medium(), 0),
+                        bulletData(dashboardMsg().high(), 0))
+                .labels(data -> dashboardMsg().chartNumber(data.name, data.y))
                 .padding(padding(-150, 20, -75, 5))
                 .height(75)
                 .width(300)
@@ -209,22 +216,22 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         AttributeDescriptions cpuAd = ad.get("host-cpu").valueTypeAttributeDescriptions();
         return card().ouiaId(OuiaIds.DASHBOARD_HOST_CARD).fullHeight()
                 .addTitle(cardTitle()
-                        .run(ct -> ct.textDelegate().appendChild(title(2, xl, "Host").element())))
+                        .run(ct -> ct.textDelegate().appendChild(title(2, xl, dashboardMsg().hostTitle()).element())))
                 .addBody(cardBody().add(descriptionList()
                         .addItem(descriptionListGroup(Identifiers.HOST_NAME)
-                                .addTerm(descriptionListTerm("Name")
-                                        .help(attributeDescriptionPopover("Name", ad.get("host-operating-system"),
+                                .addTerm(descriptionListTerm(dashboardMsg().name())
+                                        .help(attributeDescriptionPopover(dashboardMsg().name(), ad.get("host-operating-system"),
                                                 descriptionOnly)))
                                 .addDescription(descriptionListDescription(modelNode.get("host-operating-system").asString())))
                         .addItem(descriptionListGroup(Identifiers.HOST_ARCH)
-                                .addTerm(descriptionListTerm("Architecture")
-                                        .help(attributeDescriptionPopover("Architecture", cpuAd.get("host-cpu-arch"),
+                                .addTerm(descriptionListTerm(dashboardMsg().architecture())
+                                        .help(attributeDescriptionPopover(dashboardMsg().architecture(), cpuAd.get("host-cpu-arch"),
                                                 descriptionOnly)))
                                 .addDescription(descriptionListDescription(
                                         ModelNodeHelper.nested(modelNode, "host-cpu.host-cpu-arch").asString())))
                         .addItem(descriptionListGroup(Identifiers.HOST_CORES)
-                                .addTerm(descriptionListTerm("Cores")
-                                        .help(attributeDescriptionPopover("Cores", cpuAd.get("host-core-count"),
+                                .addTerm(descriptionListTerm(dashboardMsg().cores())
+                                        .help(attributeDescriptionPopover(dashboardMsg().cores(), cpuAd.get("host-core-count"),
                                                 descriptionOnly)))
                                 .addDescription(descriptionListDescription(
                                         ModelNodeHelper.nested(modelNode, "host-cpu.host-core-count").asString())))));
@@ -234,21 +241,21 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         AttributeDescriptions jvmAd = ad.get("jvm").valueTypeAttributeDescriptions();
         return card().ouiaId(OuiaIds.DASHBOARD_JVM_CARD).fullHeight()
                 .addTitle(cardTitle()
-                        .run(ct -> ct.textDelegate().appendChild(title(2, xl, "JVM").element())))
+                        .run(ct -> ct.textDelegate().appendChild(title(2, xl, dashboardMsg().jvmTitle()).element())))
                 .addBody(cardBody().add(descriptionList()
                         .addItem(descriptionListGroup(Identifiers.JVM_NAME)
-                                .addTerm(descriptionListTerm("Name"))
+                                .addTerm(descriptionListTerm(dashboardMsg().name()))
                                 .addDescription(descriptionListDescription(
                                         ModelNodeHelper.nested(modelNode, "jvm.name").asString())))
                         .addItem(descriptionListGroup(Identifiers.JVM_VERSION)
-                                .addTerm(descriptionListTerm("Version")
-                                        .help(attributeDescriptionPopover("Version", jvmAd.get("jvm-version"),
+                                .addTerm(descriptionListTerm(dashboardMsg().version())
+                                        .help(attributeDescriptionPopover(dashboardMsg().version(), jvmAd.get("jvm-version"),
                                                 descriptionOnly)))
                                 .addDescription(descriptionListDescription(
                                         ModelNodeHelper.nested(modelNode, "jvm.jvm-version").asString())))
                         .addItem(descriptionListGroup(Identifiers.JVM_VENDOR)
-                                .addTerm(descriptionListTerm("Vendor")
-                                        .help(attributeDescriptionPopover("Vendor", jvmAd.get("jvm-vendor"),
+                                .addTerm(descriptionListTerm(dashboardMsg().vendor())
+                                        .help(attributeDescriptionPopover(dashboardMsg().vendor(), jvmAd.get("jvm-vendor"),
                                                 descriptionOnly)))
                                 .addDescription(descriptionListDescription(
                                         ModelNodeHelper.nested(modelNode, "jvm.jvm-vendor").asString())))));
@@ -257,7 +264,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
     private Card memoryCard() {
         return card().ouiaId(OuiaIds.DASHBOARD_MEMORY_CARD).fullHeight()
                 .addTitle(cardTitle()
-                        .run(ct -> ct.textDelegate().appendChild(title(2, xl, "Memory & Threads").element())))
+                        .run(ct -> ct.textDelegate().appendChild(title(2, xl, dashboardMsg().memoryAndThreadsTitle()).element())))
                 .addBody(cardBody()
                         .add(flex().rowGap(sm).justifyContent(center)
                                 .addItem(flexItem()
@@ -314,9 +321,10 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         String maxFormat = humanReadableBytes(max);
         memoryUtilization
                 .title(usedFormat)
-                .subTitle("of " + maxFormat)
-                .data(data("Memory usage", usedPercent))
-                .legendData("Memory: " + usedFormat, "Warning at 75%", "Danger at 90%");
+                .subTitle(dashboardMsg().ofMax(maxFormat))
+                .data(data(dashboardMsg().memoryUsage(), usedPercent))
+                .legendData(dashboardMsg().memory(usedFormat), dashboardMsg().warningThreshold(WARNING_THRESHOLD),
+                        dashboardMsg().dangerThreshold(DANGER_THRESHOLD));
 
         double daemonThreadCount = threadsNode.get("daemon-thread-count").asInt();
         double threadCount = threadsNode.get("thread-count").asInt();
@@ -326,14 +334,14 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         double mediumSegment = round(peakPlus20Percent * 0.75);
         threadsBullet
                 .comparativeErrorMeasureData(
-                        bulletData("Thread peak count", peakThreadCount))
+                        bulletData(dashboardMsg().threadPeakCount(), peakThreadCount))
                 .primarySegmentedMeasureData(
-                        bulletData("Daemon threads", daemonThreadCount),
-                        bulletData("Threads", threadCount))
+                        bulletData(dashboardMsg().daemonThreads(), daemonThreadCount),
+                        bulletData(dashboardMsg().threads(), threadCount))
                 .qualitativeRangeData(
-                        bulletData("Low", lowSegment),
-                        bulletData("Medium", mediumSegment),
-                        bulletData("High", peakPlus20Percent))
+                        bulletData(dashboardMsg().low(), lowSegment),
+                        bulletData(dashboardMsg().medium(), mediumSegment),
+                        bulletData(dashboardMsg().high(), peakPlus20Percent))
                 .maxDomain(peakPlus20Percent);
     }
 
@@ -343,7 +351,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         removeChildrenFrom(gallery);
         gallery.addItem(flexItem().flex(_1).add(dashboardEmptyState()
                 .status(danger)
-                .text("Runtime error")
+                .text(dashboardMsg().runtimeError())
                 .addBody(emptyStateBody().add(errorCode(error)))));
     }
 }

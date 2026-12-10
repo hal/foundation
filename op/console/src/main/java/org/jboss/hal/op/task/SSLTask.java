@@ -22,8 +22,8 @@ import org.jboss.hal.task.Task;
 import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.hal.core.Notification.nyi;
+import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.p;
@@ -46,7 +46,7 @@ public class SSLTask implements Task {
 
     @Override
     public String title() {
-        return "SSL";
+        return taskMsg().sslTitle();
     }
 
     @Override
@@ -57,9 +57,7 @@ public class SSLTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .add("Enable / disable HTTPS for an Undertow HTTP server. By default the ")
-                .add(code("default-server"))
-                .add(" is used, but other server names can be specified as well.")
+                .html(taskMsg().sslSummary())
                 .element();
     }
 

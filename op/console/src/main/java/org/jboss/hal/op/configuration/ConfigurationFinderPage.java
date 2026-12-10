@@ -25,6 +25,7 @@ import org.jboss.hal.ui.finder.FinderPage;
 import org.patternfly.component.navigation.Navigation;
 import org.patternfly.extension.finder.Finder;
 
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.OuiaIds.PAGE_CONFIGURATION;
 import static org.patternfly.component.content.Content.content;
@@ -55,9 +56,9 @@ public class ConfigurationFinderPage extends FinderPage {
         finder.addItem(columnRegistry.column(ConfigurationColumn.ID).get())
                 .addPreview(finderPreview().css(halComponent("finder", "preview"))
                         .add(stack().gutter()
-                                .addItem(stackItem().add(content(h1).text("Configuration")))
+                                .addItem(stackItem().add(content(h1).text(configurationMsg().configuration())))
                                 .addItem(stackItem()
-                                        .add(content(p).editorial().html(ConfigurationDescriptions.CONFIGURATION_DESCRIPTION_1))
-                                        .add(content(p).editorial().html(ConfigurationDescriptions.CONFIGURATION_DESCRIPTION_2)))));
+                                        .add(content(p).editorial().html(configurationMsg().configurationDescription1()))
+                                        .add(content(p).editorial().html(configurationMsg().configurationDescription2())))));
     }
 }

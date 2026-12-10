@@ -51,7 +51,6 @@ import org.patternfly.style.Classes;
 import elemental2.dom.HTMLElement;
 
 import static java.util.stream.Collectors.toList;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.isAttached;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.core.Notification.error;
@@ -66,6 +65,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.WILDFLY_STATISTICS_ENA
 import static org.jboss.hal.dmr.ModelDescriptionConstants.WRITE_ATTRIBUTE_OPERATION;
 import static org.jboss.hal.op.task.statistics.NewExpressionModal.newExpressionModal;
 import static org.jboss.hal.op.task.statistics.StatisticsEnabledMultiSelect.statisticsEnabledMultiSelect;
+import static org.jboss.hal.op.task.statistics.StatisticsMessages.statisticsMsg;
 import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noMatch;
 import static org.jboss.hal.ui.brick.ExpressionBricks.renderExpression;
@@ -131,11 +131,6 @@ class ResourcesSection implements IsElement<HTMLElement> {
 
     // ------------------------------------------------------ instance
 
-    private static final String RESOURCE_COLUMN = "Resource";
-    private static final String STATISTICS_ENABLED_COLUMN = "Statistics enabled";
-    private static final String TRUE_ACTION_COLUMN = "True action";
-    private static final String FALSE_ACTION_COLUMN = "False action";
-    private static final String EXPRESSION_DROPDOWN_COLUMN = "Expression dropdown";
     private static final String EXPRESSION_DROPDOWN_DATA = "expressionDropdown";
     private static final String RESOURCE_DATA = "resource-data";
 
@@ -170,9 +165,9 @@ class ResourcesSection implements IsElement<HTMLElement> {
         this.filter.add(new StatisticsEnabledAttribute());
 
         this.expressionMenuLists = new HashMap<>();
-        this.selectFilteredMenuItem = menuItem(Identifiers.SELECT_FILTERED, "Select filtered").disabled()
+        this.selectFilteredMenuItem = menuItem(Identifiers.SELECT_FILTERED, statisticsMsg().selectFilteredInitial()).disabled()
                 .onClick((e, c) -> selectFiltered());
-        this.selectAllMenuItem = menuItem(Identifiers.SELECT_ALL, "Select all")
+        this.selectAllMenuItem = menuItem(Identifiers.SELECT_ALL, statisticsMsg().selectAllInitial())
                 .onClick((e, c) -> selectAll());
         String bulkSelectId = Id.build(StatisticsTask.TASK_ID, "bulk-select");
         this.bulkSelectCheckbox = checkboxWrapped(bulkSelectId, bulkSelectId).standalone()
@@ -184,9 +179,9 @@ class ResourcesSection implements IsElement<HTMLElement> {
                     }
                 });
         this.bulkSelectToggle = menuToggle(split).addCheckbox(bulkSelectCheckbox);
-        this.bulkTrueButton = button("True").secondary().disabled()
+        this.bulkTrueButton = button(statisticsMsg().trueValue()).secondary().disabled()
                 .onClick((e, c) -> bulkUpdate(true, null));
-        this.bulkFalseButton = button("False").secondary().disabled()
+        this.bulkFalseButton = button(statisticsMsg().falseValue()).secondary().disabled()
                 .onClick((e, c) -> bulkUpdate(false, null));
         this.bulkExpressionMenuList = menuList().ordered();
         this.bulkNestedExpressionMenuList = menuList().ordered();
@@ -196,22 +191,15 @@ class ResourcesSection implements IsElement<HTMLElement> {
         this.resourcesTBody = tbody().ordered();
 
         this.visible = ov(0).subscribe((current, __) ->
-                selectFilteredMenuItem.text("Select filtered (" + current + ")"));
+                selectFilteredMenuItem.text(statisticsMsg().selectFiltered(current)));
         this.total = ov(0).subscribe((current, __) ->
-                selectAllMenuItem.text("Select all (" + current + ")"));
+                selectAllMenuItem.text(statisticsMsg().selectAll(current)));
 
         this.pageGroup = pageGroup()
                 .addSection(pageSection().limitWidth()
-                        .add(content().add(Title.title(2, _2xl, "Resources")))
+                        .add(content().add(Title.title(2, _2xl, statisticsMsg().resourcesTitle())))
                         .add(content(p).editorial()
-                                .add("Resources with a ")
-                                .add(code(STATISTICS_ENABLED))
-                                .add(" attribute and its current value. Use the toolbar to select and filter the resources. " +
-                                        "You can change the values of all selected resources using the buttons in the toolbar. " +
-                                        "Alternatively, you can also modify the attribute for each resource individually. " +
-                                        "If the ")
-                                .add(code(STATISTICS_ENABLED))
-                                .add(" attribute does not support expressions, the expression dropdown is omitted.")))
+                                .html(statisticsMsg().resourcesDescription(STATISTICS_ENABLED))))
                 .addSection(pageSection().limitWidth()
                         .add(toolbar()
                                 .addContent(toolbarContent()
@@ -221,14 +209,14 @@ class ResourcesSection implements IsElement<HTMLElement> {
                                                                 .addContent(menuContent()
                                                                         .addList(menuList()
                                                                                 .addItem(menuItem(Identifiers.SELECT_NONE,
-                                                                                        "Select none")
+                                                                                        statisticsMsg().selectNone())
                                                                                         .onClick(
                                                                                                 (e, c) -> selectNone()))
                                                                                 .addItem(selectFilteredMenuItem)
                                                                                 .addItem(selectAllMenuItem))))))
                                         .addGroup(toolbarGroup(filterGroup)
                                                 .addItem(toolbarItem(searchFilter)
-                                                        .add(nameSearchInput(filter, "Filter by resource")))
+                                                        .add(nameSearchInput(filter, statisticsMsg().filterByResource())))
                                                 .addItem(toolbarItem().add(statisticsEnabledMultiSelect(filter))))
                                         .addItem(toolbarItem()
                                                 .style("align-self", "center")
@@ -242,17 +230,17 @@ class ResourcesSection implements IsElement<HTMLElement> {
                                 .onMultiSelect((e, c, rows) -> onSelection(rows))
                                 .addHead(thead()
                                         .addRow(tr(Identifiers.RESOURCES_HEAD)
-                                                .addItem(th().screenReader("Row select"))
-                                                .addItem(th("resource").width(width60).text(RESOURCE_COLUMN))
+                                                .addItem(th().screenReader(statisticsMsg().rowSelectColumn()))
+                                                .addItem(th("resource").width(width60).text(statisticsMsg().resourceColumn()))
                                                 .addItem(th(STATISTICS_ENABLED).width(width40)
-                                                        .text(STATISTICS_ENABLED_COLUMN))
+                                                        .text(statisticsMsg().statisticsEnabledColumn()))
                                                 .addItem(th("true-action")
-                                                        .add(span().css(screenReader).text(TRUE_ACTION_COLUMN)))
+                                                        .add(span().css(screenReader).text(statisticsMsg().trueActionColumn())))
                                                 .addItem(th("false-action")
-                                                        .add(span().css(screenReader).text(FALSE_ACTION_COLUMN)))
+                                                        .add(span().css(screenReader).text(statisticsMsg().falseActionColumn())))
                                                 .addItem(th("expression-dropdown")
                                                         .add(span().css(screenReader)
-                                                                .text(EXPRESSION_DROPDOWN_COLUMN)))))
+                                                                .text(statisticsMsg().expressionDropdownColumn())))))
                                 .addBody(resourcesTBody)));
     }
 
@@ -377,7 +365,7 @@ class ResourcesSection implements IsElement<HTMLElement> {
             bulkSelectCheckbox.inputElement().indeterminate(false);
             bulkSelectToggle.text("");
         } else {
-            bulkSelectToggle.text(rows.size() + " selected");
+            bulkSelectToggle.text(statisticsMsg().selected(rows.size()));
             if (rows.size() == task.resources.size()) {
                 bulkSelectCheckbox.inputElement().checked(true);
                 bulkSelectCheckbox.inputElement().indeterminate(false);
@@ -406,13 +394,13 @@ class ResourcesSection implements IsElement<HTMLElement> {
                 .then(__ -> {
                     resourcesTable.selectNone();
                     if (selected.size() == allowed.size()) {
-                        String title = allowed.size() + " resources updated";
-                        String description = allowed.size() + " resources have been successfully updated.";
+                        String title = statisticsMsg().resourcesUpdatedTitle(allowed.size());
+                        String description = statisticsMsg().resourcesUpdated(allowed.size());
                         notifications.send(success(title, description));
                     } else {
-                        String title = allowed.size() + " / " + selected.size() + " resources updated";
-                        String description = allowed.size() + " resources have been updated. " +
-                                (selected.size() - allowed.size()) + " resources have not been updated because they do not support expressions.";
+                        String title = statisticsMsg().resourcesPartiallyUpdatedTitle(allowed.size(), selected.size());
+                        String description = statisticsMsg().resourcesPartiallyUpdated(allowed.size(),
+                                selected.size() - allowed.size());
                         notifications.send(warning(title, description));
                     }
                     for (StatisticsEnabledState rd : allowed) {
@@ -421,8 +409,8 @@ class ResourcesSection implements IsElement<HTMLElement> {
                     return null;
                 })
                 .catch_(error -> {
-                    notifications.send(error("Failed to update resources",
-                            "An error occurred while updating " + operations.size() + " resources.")
+                    notifications.send(error(statisticsMsg().updateFailedTitle(),
+                            statisticsMsg().updateFailed(operations.size()))
                             .details(String.valueOf(error), true));
                     return null;
                 });
@@ -431,14 +419,14 @@ class ResourcesSection implements IsElement<HTMLElement> {
     private void singleUpdate(StatisticsEnabledState rd, Boolean value, String expression) {
         dispatcher.execute(writeAttributeOperation(rd.template, value, expression))
                 .then(__ -> {
-                    notifications.send(success("Resources updated",
-                            rd.template + " has been successfully updated."));
+                    notifications.send(success(statisticsMsg().resourceUpdatedTitle(),
+                            statisticsMsg().resourceUpdated(rd.template.toString())));
                     readAndUpdateRow(rd);
                     return null;
                 })
                 .catch_(error -> {
-                    notifications.send(error("Failed to update resources",
-                            "An error occurred while updating " + rd.template + ".")
+                    notifications.send(error(statisticsMsg().updateFailedTitle(),
+                            statisticsMsg().resourceUpdateFailed(rd.template.toString()))
                             .details(String.valueOf(error), true));
                     return null;
                 });
@@ -485,15 +473,15 @@ class ResourcesSection implements IsElement<HTMLElement> {
 
     private Tr resourceRow(StatisticsEnabledState rd) {
         String templateId = Id.build(rd.template.toString());
-        Td seTd = td(STATISTICS_ENABLED_COLUMN);
-        Td taTd = td(TRUE_ACTION_COLUMN).action().wrap(fitContent);
-        Td faTd = td(FALSE_ACTION_COLUMN).action().wrap(fitContent);
-        Td edTd = td(EXPRESSION_DROPDOWN_COLUMN).actions().data(EXPRESSION_DROPDOWN_DATA, rd.template.toString());
+        Td seTd = td(statisticsMsg().statisticsEnabledColumn());
+        Td taTd = td(statisticsMsg().trueActionColumn()).action().wrap(fitContent);
+        Td faTd = td(statisticsMsg().falseActionColumn()).action().wrap(fitContent);
+        Td edTd = td(statisticsMsg().expressionDropdownColumn()).actions().data(EXPRESSION_DROPDOWN_DATA, rd.template.toString());
         Tr tr = tr(templateId)
                 .store(RESOURCE_DATA, rd)
                 .data(DATA_ORDER, rd.template.toString())
                 .addItem(checkboxTd())
-                .addItem(td(RESOURCE_COLUMN).text(rd.template.toString()))
+                .addItem(td(statisticsMsg().resourceColumn()).text(rd.template.toString()))
                 .addItem(seTd)
                 .addItem(taTd)
                 .addItem(faTd)
@@ -501,17 +489,17 @@ class ResourcesSection implements IsElement<HTMLElement> {
 
         if (rd.value.getType() == ModelType.EXPRESSION) {
             seTd.add(renderExpression(rd.value.asString()));
-            taTd.addText(tableText().add(button("True").secondary().onClick((e, c) ->
+            taTd.addText(tableText().add(button(statisticsMsg().trueValue()).secondary().onClick((e, c) ->
                     singleUpdate(rd, true, null))));
-            faTd.addText(tableText().add(button("False").secondary().onClick((e, c) ->
+            faTd.addText(tableText().add(button(statisticsMsg().falseValue()).secondary().onClick((e, c) ->
                     singleUpdate(rd, false, null))));
         } else {
             seTd.text(rd.value.asString());
             if (rd.value.asBoolean()) {
-                faTd.addText(tableText().add(button("False").secondary().onClick((e, c) ->
+                faTd.addText(tableText().add(button(statisticsMsg().falseValue()).secondary().onClick((e, c) ->
                         singleUpdate(rd, false, null))));
             } else {
-                taTd.addText(tableText().add(button("True").secondary().onClick((e, c) ->
+                taTd.addText(tableText().add(button(statisticsMsg().trueValue()).secondary().onClick((e, c) ->
                         singleUpdate(rd, true, null))));
             }
         }
@@ -520,8 +508,8 @@ class ResourcesSection implements IsElement<HTMLElement> {
 
     private Dropdown expressionDropdown(StatisticsEnabledState rd, MenuList expressionList, MenuList nestedExpressionList) {
         Dropdown dropdown = rd == null
-                ? dropdown(menuToggle("Expression").secondary())
-                : dropdown(ellipsisVertical(), "Expressions for " + rd.template).placement(bottomEnd);
+                ? dropdown(menuToggle(statisticsMsg().expression()).secondary())
+                : dropdown(ellipsisVertical(), statisticsMsg().expressionsFor(rd.template.toString())).placement(bottomEnd);
         dropdown.addMenu(dropdownMenu()
                 .addContent(menuContent()
                         .addGroup(menuGroup().addList(menuList().addItem(statisticsEnabledItem(rd))))
@@ -590,7 +578,7 @@ class ResourcesSection implements IsElement<HTMLElement> {
         String identifier = rd == null
                 ? Id.build("new-expression")
                 : Id.build(rd.template.toString(), "new-expression");
-        return menuItem(identifier, "New expression").onClick((e, c) ->
+        return menuItem(identifier, statisticsMsg().newExpression()).onClick((e, c) ->
                 newExpressionModal(newExpression -> {
                     String[] expressions = extractExpressions(newExpression);
                     if (expressions != null) {

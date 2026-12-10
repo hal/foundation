@@ -25,9 +25,15 @@ import org.patternfly.component.form.TextInput;
 import org.patternfly.component.help.HelperText;
 import org.patternfly.component.modal.Modal;
 
+import elemental2.dom.Element;
+import elemental2.dom.HTMLElement;
+
 import static org.jboss.elemento.Elements.setVisible;
+import static org.jboss.elemento.Elements.span;
 import static org.jboss.elemento.EventType.keydown;
 import static org.jboss.elemento.Key.Enter;
+import static org.jboss.hal.op.task.statistics.StatisticsMessages.statisticsMsg;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.brick.ExpressionBricks.renderExpression;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.form.Form.form;
@@ -58,6 +64,7 @@ class NewExpressionModal {
 
     // ------------------------------------------------------ instance
 
+    private static final String EXAMPLE_EXPRESSION = "${expression:default}";
     private final Consumer<String> callback;
     private final Modal modal;
     private final TextInput textInput;
@@ -73,28 +80,26 @@ class NewExpressionModal {
                         validate(input.element().value);
                     }
                 }));
-        this.helperText = helperText("Not a valid expression", ValidationStatus.error);
+        this.helperText = helperText(statisticsMsg().invalidExpression(), ValidationStatus.error);
         setVisible(helperText, false);
     }
 
     /** Opens the modal dialog and focuses the expression text input. */
     void open() {
         modal.addHeader(modalHeader()
-                        .addTitle("New expression")
+                        .addTitle(statisticsMsg().newExpression())
                         .addDescription(modalHeaderDescription()
-                                .add("Please enter a valid expression as ")
-                                .add(renderExpression("${expression:default}"))
-                                .add(".")))
+                                .add(exampleDescription())))
                 .addBody(modalBody()
                         .add(form().addGroup(formGroup(Identifiers.NEW_EXPRESSION).required()
-                                .addLabel(formGroupLabel("Expression"))
+                                .addLabel(formGroupLabel(statisticsMsg().expression()))
                                 .addControl(formGroupControl()
                                         .addControl(textInput)
                                         .addHelperText(helperText)))))
                 .addFooter(modalFooter()
-                        .addButton(button("Ok").primary().ouiaId(OuiaIds.EXPRESSION_OK_BTN),
+                        .addButton(button(statisticsMsg().ok()).primary().ouiaId(OuiaIds.EXPRESSION_OK_BTN),
                                 (e, m) -> validate(textInput.value()))
-                        .addButton(button("Cancel").link().ouiaId(OuiaIds.EXPRESSION_CANCEL_BTN),
+                        .addButton(button(resourceMsg().cancel()).link().ouiaId(OuiaIds.EXPRESSION_CANCEL_BTN),
                                 (e, m) -> m.close()))
                 .appendToBody()
                 .open();
@@ -111,5 +116,15 @@ class NewExpressionModal {
         } else {
             textInput.validated(ValidationStatus.error);
         }
+    }
+
+    private HTMLElement exampleDescription() {
+        HTMLElement description = span().html(statisticsMsg().enterValidExpression(EXAMPLE_EXPRESSION)).element();
+        // The message wraps the example in <code>. Replace it with the rendered expression.
+        Element code = description.querySelector("code");
+        if (code != null) {
+            code.replaceWith(renderExpression(EXAMPLE_EXPRESSION));
+        }
+        return description;
     }
 }

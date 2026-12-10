@@ -31,6 +31,7 @@ import org.jboss.hal.ui.resource.spi.ResourceTabsProvider;
 
 import elemental2.promise.Promise;
 
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.op.configuration.security.AliasManager.aliasManager;
 
 @ApplicationScoped
@@ -58,7 +59,7 @@ public class CredentialStoreTabs implements ResourceTabsProvider {
 
     @Override
     public Promise<ResourceTabs> customizeTabs(AddressTemplate template, Metadata metadata, ResourceTabs defaultTabs) {
-        return Promise.resolve(defaultTabs.addTab(1, Identifiers.CREDENTIAL_STORE_ALIASES_TAB, "Aliases",
+        return Promise.resolve(defaultTabs.addTab(1, Identifiers.CREDENTIAL_STORE_ALIASES_TAB, configurationMsg().aliasesTab(),
                 aliasManager(dispatcher, template, metadata).element()));
     }
 }

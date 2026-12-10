@@ -23,6 +23,7 @@ import org.jboss.hal.ui.finder.ColumnProvider;
 import org.patternfly.extension.finder.FinderColumn;
 
 import static java.util.Arrays.asList;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.ui.finder.FinderBricks.crudColumn;
 
 /** Finder column listing the filesystem paths defined in the WildFly configuration. */
@@ -40,7 +41,7 @@ public class PathColumn implements ColumnProvider {
 
     @Override
     public FinderColumn get() {
-        return crudColumn(ID, "Path", asList("path", "read-only", "relative-to"),
+        return crudColumn(ID, configurationMsg().pathColumn(), asList("path", "read-only", "relative-to"),
                 __ -> TEMPLATE, null);
     }
 }

@@ -20,7 +20,6 @@ import org.jboss.elemento.IsElement;
 import org.jboss.hal.mgt.BooleanCounts;
 import org.jboss.hal.mgt.CatalogFacet;
 import org.jboss.hal.mgt.FacetValue;
-import org.jboss.hal.ui.Format;
 import org.patternfly.component.form.TextInput;
 
 import elemental2.dom.Event;
@@ -34,6 +33,7 @@ import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.elemento.EventType.submit;
 import static org.jboss.elemento.Key.Enter;
+import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.patternfly.component.form.Checkbox.checkbox;
 import static org.patternfly.component.form.TextInput.textInput;
 import static org.patternfly.style.Classes.component;
@@ -50,7 +50,7 @@ class TextFilterFacetGroup implements IsElement<HTMLElement> {
     @SuppressWarnings("DeconstructionCanBeUsed")
     TextFilterFacetGroup(CatalogController controller, String text, CatalogFacet facet, BooleanCounts counts) {
         TextInput textInput = textInput(Id.build("sidebar", "capability", facet.key, "text"))
-                .placeholder("Filter by name...")
+                .placeholder(catalogMsg().filterByName())
                 .applyTo(input -> input.element().autocomplete = "off")
                 .onKeyup((event, ti, value) -> {
                     if (Enter.match(event)) {
@@ -102,7 +102,7 @@ class TextFilterFacetGroup implements IsElement<HTMLElement> {
                                                     }
                                                     cb.textDelegate()
                                                             .appendChild(span().css("item-count")
-                                                                    .text("(" + Format.number(counts.true_()) + ")")
+                                                                    .text(catalogMsg().facetCount(counts.true_()))
                                                                     .element());
                                                 })));
                             }
@@ -129,7 +129,7 @@ class TextFilterFacetGroup implements IsElement<HTMLElement> {
                                                         cb.value(true);
                                                     }
                                                     cb.textDelegate().appendChild(span().css("item-count")
-                                                            .text("(" + Format.number(counts.false_()) + ")")
+                                                            .text(catalogMsg().facetCount(counts.false_()))
                                                             .element());
                                                 })));
                             }

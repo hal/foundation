@@ -26,6 +26,7 @@ import org.jboss.hal.ui.finder.ColumnRegistry;
 import org.patternfly.extension.finder.FinderColumn;
 
 import static java.util.Arrays.asList;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.ui.finder.FinderBricks.crudColumn;
 
 /** Finder column that lists socket binding groups. Selecting a group navigates to the {@link SocketBindingTypeColumn}. */
@@ -49,7 +50,7 @@ public class SocketBindingGroupColumn implements ColumnProvider {
 
     @Override
     public FinderColumn get() {
-        return crudColumn(ID, "Socket Binding Group",
+        return crudColumn(ID, configurationMsg().socketBindingGroupColumn(),
                 asList("default-interface", "port-offset", "local-destination-outbound-socket-binding",
                         "remote-destination-outbound-socket-binding"),
                 __ -> TEMPLATE,

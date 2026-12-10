@@ -22,8 +22,8 @@ import org.jboss.hal.task.Task;
 import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.hal.core.Notification.nyi;
+import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.p;
@@ -46,7 +46,7 @@ public class ManagementSSLTask implements Task {
 
     @Override
     public String title() {
-        return "Management SSL";
+        return taskMsg().managementSslTitle();
     }
 
     @Override
@@ -57,9 +57,7 @@ public class ManagementSSLTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .add("Enable / disable SSL for a given management interface. By default the ")
-                .add(code("http-interface"))
-                .add(" is used, but other management interface can be targeted as well.")
+                .html(taskMsg().managementSslSummary())
                 .element();
     }
 

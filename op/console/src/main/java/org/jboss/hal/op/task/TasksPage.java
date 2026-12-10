@@ -36,6 +36,8 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.Arrays.asList;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
+import static org.jboss.elemento.intl.Collator.collator;
+import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_TASKS;
 import static org.jboss.hal.resources.OuiaIds.PAGE_TASKS_HEADER;
 import static org.patternfly.component.breadcrumb.Breadcrumb.breadcrumb;
@@ -88,18 +90,18 @@ public class TasksPage implements Page {
         return asList(
                 pageSection().ouiaId(PAGE_TASKS_HEADER).limitWidth()
                         .add(content()
-                                .add(title(1, _3xl, "Tasks")))
+                                .add(title(1, _3xl, taskMsg().tasksTitle())))
                         .add(content(p)
                                 .editorial()
-                                .text("Tasks enable you to complete complex tasks quickly and easily. " +
-                                        "They combine multiple steps that involve configuring different subsystems and resources."))
+                                .text(taskMsg().tasksDescription()))
                         .element(),
                 pageSection().ouiaId(PAGE_TASKS).fill()
                         .add(gallery().gutter().addItems(tasksSortedByTitle(), this::taskItem)).element());
     }
 
     private Iterable<Task> tasksSortedByTitle() {
-        SortedMap<String, Task> sortedTasks = new TreeMap<>();
+        // task titles are translated: sort them locale-aware
+        SortedMap<String, Task> sortedTasks = new TreeMap<>(collator().comparator());
         for (Task task : this.tasks) {
             sortedTasks.put(task.title(), task);
         }
@@ -116,7 +118,7 @@ public class TasksPage implements Page {
                         .addBody(cardBody()
                                 .add(task.summary()))
                         .addFooter(cardFooter()
-                                .add(button().css(util("mr-md")).secondary().text("Launch")
+                                .add(button().css(util("mr-md")).secondary().text(taskMsg().launch())
                                         .ouiaId(OuiaIds.ouia("task", task.id(), "launch", "btn"))
                                         .disabled(!task.enabled())
                                         .onClick((e, c) -> startTask(task)))));
@@ -130,7 +132,7 @@ public class TasksPage implements Page {
                 page().main()
                         .add(pageBreadcrumb()
                                 .add(breadcrumb()
-                                        .addItem(breadcrumbItem(Identifiers.ALL_TASKS, "All tasks")
+                                        .addItem(breadcrumbItem(Identifiers.ALL_TASKS, taskMsg().allTasks())
                                                 .onClick((e, c) -> {
                                                     e.preventDefault();
                                                     e.stopPropagation();

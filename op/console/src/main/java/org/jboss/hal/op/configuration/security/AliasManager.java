@@ -59,7 +59,9 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.ADD_ALIAS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ALIAS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.REMOVE_ALIAS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.SET_SECRET;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.resources.HalClasses.halComponent;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.brick.CodeBricks.errorCode;
 import static org.jboss.hal.ui.brick.DomBricks.toggle;
@@ -147,14 +149,14 @@ class AliasManager implements IsElement<HTMLElement> {
                                 .add(nameSearchInput(filter)))
                         .addItem(toolbarItem()
                                 .style("align-self", "center")
-                                .add(itemCount(visible, total, "alias", "aliases")))
+                                .add(itemCount(visible, total, configurationMsg()::aliases, configurationMsg()::aliasesFiltered)))
                         .addGroup(toolbarGroup(actionGroupPlain).css(modifier("align-right"))
                                 .addItem(toolbarItem().id(addId)
                                         .add(button().plain().icon(plus()).onClick((e, b) -> add()))
-                                        .add(tooltip(By.id(addId), "Add")))
+                                        .add(tooltip(By.id(addId), resourceMsg().add())))
                                 .addItem(toolbarItem().id(refreshId)
                                         .add(button().plain().icon(rotateRight()).onClick((e, b) -> load()))
-                                        .add(tooltip(By.id(refreshId), "Refresh")))));
+                                        .add(tooltip(By.id(refreshId), resourceMsg().refresh())))));
         setVisible(toolbar, false);
 
         root = div()
@@ -200,10 +202,10 @@ class AliasManager implements IsElement<HTMLElement> {
                     .addAction(dataListAction()
                             .run(action -> {
                                 if (supportsSetSecret) {
-                                    action.add(button("Set secret").tertiary().onClick((e, b) -> setSecret(alias)));
+                                    action.add(button(configurationMsg().setSecret()).tertiary().onClick((e, b) -> setSecret(alias)));
                                 }
                             })
-                            .add(button("Remove").tertiary().onClick((e, b) -> remove(alias)))));
+                            .add(button(resourceMsg().remove()).tertiary().onClick((e, b) -> remove(alias)))));
         }
         if (!isAttached(dataList)) {
             dataListContainer.appendChild(dataList.element());
@@ -214,11 +216,11 @@ class AliasManager implements IsElement<HTMLElement> {
         setVisible(toolbar, false);
         removeChildrenFrom(dataListContainer);
 
-        dataListContainer.appendChild(noItems("No aliases", "This credential store doesn't contain aliases.")
+        dataListContainer.appendChild(noItems(configurationMsg().noAliasesTitle(), configurationMsg().noAliases())
                 .addFooter(emptyStateFooter()
                         .addActions(emptyStateActions()
-                                .add(button("Add").link().onClick((e, b) -> add()))
-                                .add(button("Refresh").link().onClick((e, b) -> load()))))
+                                .add(button(resourceMsg().add()).link().onClick((e, b) -> add()))
+                                .add(button(resourceMsg().refresh()).link().onClick((e, b) -> load()))))
                 .element());
     }
 
@@ -258,10 +260,11 @@ class AliasManager implements IsElement<HTMLElement> {
         if (operationDescription.isDefined()) {
             StackItem resultContainer = stackItem();
             ResourceForm form = operationForm(template, metadata, operationDescription);
-            prepareOperation("Add alias", operationDescription.description(), "Add", form, resultContainer,
+            prepareOperation(configurationMsg().addAlias(), operationDescription.description(), resourceMsg().add(), form, resultContainer,
                     (__, m) -> executeAdd(m, form, resultContainer));
         } else {
-            uic().notifications().send(error("Operation failed", "No operation definition found for " + ADD_ALIAS));
+            uic().notifications().send(error(configurationMsg().operationFailed(),
+                    configurationMsg().noOperationDefinition(ADD_ALIAS)));
         }
     }
 
@@ -271,7 +274,7 @@ class AliasManager implements IsElement<HTMLElement> {
         Operation operation = new Operation.Builder(template.resolve(), ADD_ALIAS)
                 .payload(payload)
                 .build();
-        executeOperation("Alias added", "Alias " + alias + " has been successfully added.",
+        executeOperation(configurationMsg().aliasAddedTitle(), configurationMsg().aliasAdded(alias),
                 modal, form, resultContainer, operation);
     }
 
@@ -286,10 +289,12 @@ class AliasManager implements IsElement<HTMLElement> {
                 StringControl control = (StringControl) aliasItem.editableControl().nativeControl();
                 control.textInput().value(alias);
             }
-            prepareOperation("set secret", operationDescription.description(), "Set secret", form, resultContainer,
+            prepareOperation(configurationMsg().setSecretTitle(), operationDescription.description(),
+                    configurationMsg().setSecret(), form, resultContainer,
                     (__, m) -> executeSetSecret(m, form, resultContainer));
         } else {
-            uic().notifications().send(error("Operation failed", "No operation definition found for " + SET_SECRET));
+            uic().notifications().send(error(configurationMsg().operationFailed(),
+                    configurationMsg().noOperationDefinition(SET_SECRET)));
         }
     }
 
@@ -299,22 +304,20 @@ class AliasManager implements IsElement<HTMLElement> {
         Operation operation = new Operation.Builder(template.resolve(), SET_SECRET)
                 .payload(payload)
                 .build();
-        executeOperation("Secret set", "Secret for " + alias + " has been successfully set.",
+        executeOperation(configurationMsg().secretSetTitle(), configurationMsg().secretSet(alias),
                 modal, form, resultContainer, operation);
     }
 
     private void remove(String alias) {
         modal().size(sm)
                 .ouiaId(OuiaIds.DELETE_MODAL)
-                .addHeader("Delete alias")
+                .addHeader(configurationMsg().deleteAlias())
                 .addBody(modalBody()
-                        .add("Do you really want to delete ")
-                        .add(span().css(util("font-weight-bold")).text(alias))
-                        .add("?"))
+                        .add(span().html(configurationMsg().deleteAliasQuestion(alias))))
                 .addFooter(modalFooter()
-                        .addButton(button("Delete").primary()
+                        .addButton(button(resourceMsg().delete()).primary()
                                 .ouiaId(OuiaIds.DELETE_BTN), (__, m) -> executeRemove(m, alias))
-                        .addButton(button("Cancel").link().ouiaId(OuiaIds.CANCEL_BTN), (__, m) -> m.close()))
+                        .addButton(button(resourceMsg().cancel()).link().ouiaId(OuiaIds.CANCEL_BTN), (__, m) -> m.close()))
                 .appendToBody()
                 .open();
     }
@@ -325,13 +328,15 @@ class AliasManager implements IsElement<HTMLElement> {
                 .build();
         uic().dispatcher().execute(operation)
                 .then(result -> {
-                    uic().notifications().send(success("Alias removed", "Alias " + alias + " has been successfully removed."));
+                    uic().notifications().send(success(configurationMsg().aliasRemovedTitle(),
+                            configurationMsg().aliasRemoved(alias)));
                     modal.close();
                     load();
                     return null;
                 })
                 .catch_(err -> {
-                    uic().notifications().send(error("Operation failed", "Alias " + alias + " could not be removed."));
+                    uic().notifications().send(error(configurationMsg().operationFailed(),
+                            configurationMsg().aliasNotRemoved(alias)));
                     modal.close();
                     return null;
                 });
@@ -355,7 +360,7 @@ class AliasManager implements IsElement<HTMLElement> {
                 .addFooter(modalFooter()
                         .addButton(button(primaryText).primary()
                                 .ouiaId(OuiaIds.EXECUTE_BTN), primaryHandler)
-                        .addButton(button("Close").link()
+                        .addButton(button(configurationMsg().close()).link()
                                 .ouiaId(OuiaIds.CLOSE_BTN), (__, m) -> m.close()))
                 .appendToBody()
                 .open();
@@ -368,7 +373,7 @@ class AliasManager implements IsElement<HTMLElement> {
         removeChildrenFrom(resultContainer);
         if (!form.validate()) {
             execute = false;
-            form.validationAlert("Operation failed");
+            form.validationAlert(configurationMsg().operationFailed());
         }
 
         if (execute) {
@@ -380,7 +385,7 @@ class AliasManager implements IsElement<HTMLElement> {
                         return null;
                     })
                     .catch_(err -> {
-                        form.addAlert(alert(danger, "Operation failed").inline());
+                        form.addAlert(alert(danger, configurationMsg().operationFailed()).inline());
                         resultContainer.add(errorCode(String.valueOf(err), 7));
                         return null;
                     });

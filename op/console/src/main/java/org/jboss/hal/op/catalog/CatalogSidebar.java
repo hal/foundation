@@ -32,7 +32,6 @@ import org.jboss.hal.mgt.ModelGraphType;
 import org.jboss.hal.mgt.RestartCounts;
 import org.jboss.hal.mgt.StabilityCounts;
 import org.jboss.hal.mgt.StorageCounts;
-import org.jboss.hal.ui.Format;
 import org.jboss.hal.ui.component.VerticalTab;
 import org.jboss.hal.ui.component.VerticalTabs;
 import org.patternfly.core.OuiaSupport;
@@ -43,6 +42,7 @@ import elemental2.dom.HTMLElement;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.nav;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
+import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.modelCatalog;
 import static org.jboss.hal.resources.HalClasses.sidebar;
@@ -125,12 +125,12 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
 
         // General facets (always present in the API response)
         addStabilityGroup(facets.stability);
-        addBooleanGroup("Deprecated", CatalogFacet.DEPRECATED, facets.deprecated);
+        addBooleanGroup(catalogMsg().facetDeprecated(), CatalogFacet.DEPRECATED, facets.deprecated);
 
         // Type-specific facets (null when the API omits them for the current type filter)
-        addFacetSection("Resources", facets, this::addResourceFacets);
-        addFacetSection("Attributes", facets, this::addAttributeFacets);
-        addFacetSection("Operations", facets, this::addOperationFacets);
+        addFacetSection(catalogMsg().resourceFacets(), facets, this::addResourceFacets);
+        addFacetSection(catalogMsg().attributeFacets(), facets, this::addAttributeFacets);
+        addFacetSection(catalogMsg().operationFacets(), facets, this::addOperationFacets);
     }
 
     private void addFacetSection(String heading, CatalogFacets facets, FacetAdder adder) {
@@ -173,7 +173,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
                     case OPERATION -> facets.type.operation;
                     case CAPABILITY -> facets.type.capability;
                 };
-                vt.disabled(count == 0).text(type.label() + " (" + Format.number(count) + ")");
+                vt.disabled(count == 0).text(catalogMsg().typeCount(type.label(), count));
             }
         }
     }
@@ -182,9 +182,9 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
 
     private void addResourceFacets(CatalogFacets facets) {
         // @formatter:off
-        if (facets.declaresCap != null) {addCapabilityGroup("Declares capability", CatalogFacet.DECLARES_CAP, facets.declaresCap);}
-        if (facets.singleton != null) {addBooleanGroup("Singleton", CatalogFacet.SINGLETON, facets.singleton);}
-        if (facets.definesAttrGroups != null) {addBooleanGroup("Has attribute groups", CatalogFacet.DEFINES_ATTR_GROUPS, facets.definesAttrGroups);}
+        if (facets.declaresCap != null) {addCapabilityGroup(catalogMsg().facetDeclaresCapability(), CatalogFacet.DECLARES_CAP, facets.declaresCap);}
+        if (facets.singleton != null) {addBooleanGroup(catalogMsg().facetSingleton(), CatalogFacet.SINGLETON, facets.singleton);}
+        if (facets.definesAttrGroups != null) {addBooleanGroup(catalogMsg().facetHasAttributeGroups(), CatalogFacet.DEFINES_ATTR_GROUPS, facets.definesAttrGroups);}
         // @formatter:on
     }
 
@@ -192,27 +192,27 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         // @formatter:off
         if (facets.dataType != null) {addDataTypeGroup(facets.dataType);}
         addUnitGroup(facets.unitCounts());
-        if (facets.hasAllowed != null) {addBooleanGroup("Allowed values", CatalogFacet.HAS_ALLOWED, facets.hasAllowed);}
-        if (facets.refsCap != null) {addCapabilityGroup("References capability", CatalogFacet.REFS_CAP, facets.refsCap);}
-        if (facets.expressions != null) {addBooleanGroup("Supports expressions", CatalogFacet.EXPRESSIONS, facets.expressions);}
-        if (facets.required != null) {addBooleanGroup("Required", CatalogFacet.REQUIRED, facets.required);}
-        if (facets.nillable != null) {addBooleanGroup("Nillable", CatalogFacet.NILLABLE, facets.nillable);}
-        if (facets.hasAlternatives != null) {addBooleanGroup("Alternatives", CatalogFacet.HAS_ALTERNATIVES, facets.hasAlternatives);}
-        if (facets.hasRequires != null) {addBooleanGroup("Requires", CatalogFacet.HAS_REQUIRES, facets.hasRequires);}
+        if (facets.hasAllowed != null) {addBooleanGroup(catalogMsg().facetAllowedValues(), CatalogFacet.HAS_ALLOWED, facets.hasAllowed);}
+        if (facets.refsCap != null) {addCapabilityGroup(catalogMsg().facetReferencesCapability(), CatalogFacet.REFS_CAP, facets.refsCap);}
+        if (facets.expressions != null) {addBooleanGroup(catalogMsg().facetSupportsExpressions(), CatalogFacet.EXPRESSIONS, facets.expressions);}
+        if (facets.required != null) {addBooleanGroup(catalogMsg().facetRequired(), CatalogFacet.REQUIRED, facets.required);}
+        if (facets.nillable != null) {addBooleanGroup(catalogMsg().facetNillable(), CatalogFacet.NILLABLE, facets.nillable);}
+        if (facets.hasAlternatives != null) {addBooleanGroup(catalogMsg().facetAlternatives(), CatalogFacet.HAS_ALTERNATIVES, facets.hasAlternatives);}
+        if (facets.hasRequires != null) {addBooleanGroup(catalogMsg().facetRequires(), CatalogFacet.HAS_REQUIRES, facets.hasRequires);}
         if (facets.accessType != null) {addAccessTypeGroup(facets.accessType);}
         if (facets.storage != null) {addStorageGroup(facets.storage);}
         if (facets.restart != null) {addRestartGroup(facets.restart);}
-        if (facets.sensitive != null) {addBooleanGroup("Sensitive", CatalogFacet.SENSITIVE, facets.sensitive);}
+        if (facets.sensitive != null) {addBooleanGroup(catalogMsg().facetSensitive(), CatalogFacet.SENSITIVE, facets.sensitive);}
         // @formatter:on
     }
 
     private void addOperationFacets(CatalogFacets facets) {
         // @formatter:off
-        if (facets.hasParams != null) {addBooleanGroup("Has parameters", CatalogFacet.HAS_PARAMS, facets.hasParams);}
-        if (facets.hasReturnValue != null) {addBooleanGroup("Has return value", CatalogFacet.HAS_RETURN_VALUE, facets.hasReturnValue);}
-        if (facets.global != null) {addBooleanGroup("Global", CatalogFacet.GLOBAL, facets.global);}
-        if (facets.readOnly != null) {addBooleanGroup("Read only", CatalogFacet.READ_ONLY, facets.readOnly);}
-        if (facets.runtimeOnly != null) {addBooleanGroup("Runtime only", CatalogFacet.RUNTIME_ONLY, facets.runtimeOnly);}
+        if (facets.hasParams != null) {addBooleanGroup(catalogMsg().facetHasParameters(), CatalogFacet.HAS_PARAMS, facets.hasParams);}
+        if (facets.hasReturnValue != null) {addBooleanGroup(catalogMsg().facetHasReturnValue(), CatalogFacet.HAS_RETURN_VALUE, facets.hasReturnValue);}
+        if (facets.global != null) {addBooleanGroup(catalogMsg().facetGlobal(), CatalogFacet.GLOBAL, facets.global);}
+        if (facets.readOnly != null) {addBooleanGroup(catalogMsg().facetReadOnly(), CatalogFacet.READ_ONLY, facets.readOnly);}
+        if (facets.runtimeOnly != null) {addBooleanGroup(catalogMsg().facetRuntimeOnly(), CatalogFacet.RUNTIME_ONLY, facets.runtimeOnly);}
         // @formatter:on
     }
 
@@ -224,7 +224,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         putIfPositive(values, "community", counts.community);
         putIfPositive(values, "preview", counts.preview);
         putIfPositive(values, "experimental", counts.experimental);
-        addFacetGroup("Stability", CatalogFacet.STABILITY, values);
+        addFacetGroup(catalogMsg().facetStability(), CatalogFacet.STABILITY, values);
     }
 
     private void addDataTypeGroup(DataTypeCounts counts) {
@@ -244,7 +244,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         putIfPositive(values, "map", counts.map);
         putIfPositive(values, "object", counts.object);
         putIfPositive(values, "property", counts.property);
-        addFacetGroup("Data Type", CatalogFacet.DATA_TYPE, values);
+        addFacetGroup(catalogMsg().facetDataType(), CatalogFacet.DATA_TYPE, values);
     }
 
     private void addAccessTypeGroup(AccessTypeCounts counts) {
@@ -255,7 +255,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         putIfPositive(values, "read-write", counts.readWrite());
         putIfPositive(values, "read-only", counts.readOnly());
         putIfPositive(values, "metric", counts.metric);
-        addFacetGroup("Access Type", CatalogFacet.ACCESS_TYPE, values);
+        addFacetGroup(catalogMsg().facetAccessType(), CatalogFacet.ACCESS_TYPE, values);
     }
 
     private void addStorageGroup(StorageCounts counts) {
@@ -265,7 +265,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         Map<String, Integer> values = new LinkedHashMap<>();
         putIfPositive(values, "configuration", counts.configuration);
         putIfPositive(values, "runtime", counts.runtime);
-        addFacetGroup("Storage", CatalogFacet.STORAGE, values);
+        addFacetGroup(catalogMsg().facetStorage(), CatalogFacet.STORAGE, values);
     }
 
     private void addUnitGroup(Map<String, Integer> counts) {
@@ -280,7 +280,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         counts.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(comparator))
                 .forEach(e -> putIfPositive(sorted, e.getKey(), e.getValue()));
-        addFacetGroup("Unit", CatalogFacet.UNIT, sorted);
+        addFacetGroup(catalogMsg().facetUnit(), CatalogFacet.UNIT, sorted);
     }
 
     private void addRestartGroup(RestartCounts counts) {
@@ -292,7 +292,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         putIfPositive(values, "all-services", counts.allServices());
         putIfPositive(values, "resource-services", counts.resourceServices());
         putIfPositive(values, "jvm", counts.jvm);
-        addFacetGroup("Restart", CatalogFacet.RESTART, values);
+        addFacetGroup(catalogMsg().facetRestart(), CatalogFacet.RESTART, values);
     }
 
     private void addBooleanGroup(String label, CatalogFacet facet, BooleanCounts counts) {

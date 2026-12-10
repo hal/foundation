@@ -37,14 +37,15 @@ import elemental2.dom.HTMLElement;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
+import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.core.Notification.nyi;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.LINES;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_LOG_FILE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.TAIL;
 import static org.jboss.hal.op.dashboard.Dashboard.dashboardEmptyState;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.patternfly.component.Severity.warning;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.card.Card.card;
@@ -80,22 +81,23 @@ import static org.patternfly.token.Token.globalColorStatusSuccess100;
 class LogCard implements DashboardCard {
 
     private enum Status {
-        ERROR("error", "errors", () -> circleXmark().attr("color", chartGlobalDangerColor100.var)),
-        WARN("warning", "warnings", () -> triangleExclamation().attr("color", chartGlobalWarningColor100.var)),
-        SKIP(null, null, null);
+        ERROR(() -> circleXmark().attr("color", chartGlobalDangerColor100.var)),
+        WARN(() -> triangleExclamation().attr("color", chartGlobalWarningColor100.var)),
+        SKIP(null);
 
-        final String singular;
-        final String plural;
         final Supplier<PredefinedIcon> icon;
 
-        Status(String singular, String plural, Supplier<PredefinedIcon> icon) {
-            this.singular = singular;
-            this.plural = plural;
+        Status(Supplier<PredefinedIcon> icon) {
             this.icon = icon;
         }
 
+        /** The number of log entries with this status including the noun, e.g. "3 errors". */
         String text(long count) {
-            return count == 1 ? singular : plural;
+            return switch (this) {
+                case ERROR -> dashboardMsg().errors(count);
+                case WARN -> dashboardMsg().warnings(count);
+                case SKIP -> "";
+            };
         }
 
         static Status parse(final String line) {
@@ -127,7 +129,7 @@ class LogCard implements DashboardCard {
                 .addBody(cardBody = cardBody().style("text-align", "center"))
                 .add(divider(hr))
                 .addFooter(cardFooter()
-                        .add(button("Show log file").link().inline()
+                        .add(button(dashboardMsg().showLogFile()).link().inline()
                                 .ouiaId(OuiaIds.LOG_SHOW_BTN)
                                 .onClick((e, c) -> notifications.send(nyi()))))
                 .element();
@@ -165,7 +167,7 @@ class LogCard implements DashboardCard {
                                 .add(flex().spaceItems(sm)
                                         .add(flexItem()
                                                 .add(circleCheck().attr("color", globalColorStatusSuccess100.var)))
-                                        .add(div().text("No errors or warnings"))));
+                                        .add(div().text(dashboardMsg().noErrorsOrWarnings()))));
                     } else if (statusMap.size() == 1) {
                         Map.Entry<Status, Long> entry = statusMap.entrySet().iterator().next();
                         cardBody.add(flex().css(util("h-100"))
@@ -174,7 +176,7 @@ class LogCard implements DashboardCard {
                                 .spaceItems(md)
                                 .add(flex().spaceItems(sm)
                                         .add(flexItem().add(entry.getKey().icon.get()))
-                                        .add(div().text(entry.getValue() + " " + entry.getKey().text(entry.getValue())))));
+                                        .add(div().text(entry.getKey().text(entry.getValue())))));
                     } else {
                         Flex flex = flex().css(util("h-100"))
                                 .justifyContent(JustifyContent.center)
@@ -186,7 +188,7 @@ class LogCard implements DashboardCard {
                             Map.Entry<Status, Long> entry = iterator.next();
                             flex.add(flex().spaceItems(sm)
                                     .add(flexItem().add(entry.getKey().icon.get())));
-                            flex.add(div().text(entry.getValue() + " " + entry.getKey().text(entry.getValue())));
+                            flex.add(div().text(entry.getKey().text(entry.getValue())));
                             if (iterator.hasNext()) {
                                 flex.add(divider(hr).orientation(vertical));
                             }
@@ -195,14 +197,12 @@ class LogCard implements DashboardCard {
                 },
                 (op, error) -> cardBody.add(dashboardEmptyState()
                         .status(warning)
-                        .text("Log file not found")
+                        .text(dashboardMsg().logFileNotFoundTitle())
                         .addBody(emptyStateBody()
-                                .add("The log file ")
-                                .add(code().text("server.log"))
-                                .add(" was not found!"))
+                                .add(span().html(dashboardMsg().logFileNotFound(logFile))))
                         .addFooter(emptyStateFooter()
                                 .addActions(emptyStateActions()
-                                        .add(button("Choose log file")
+                                        .add(button(dashboardMsg().chooseLogFile())
                                                 .link()
                                                 .ouiaId(OuiaIds.LOG_CHOOSE_BTN)
                                                 .onClick((event, component) -> chooseLogFile()))))));

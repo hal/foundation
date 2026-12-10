@@ -16,6 +16,7 @@
 package org.jboss.hal.op.dashboard;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.jboss.elemento.Id;
 import org.jboss.hal.env.Environment;
@@ -27,6 +28,7 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.Arrays.asList;
 import static org.jboss.elemento.Elements.a;
+import static org.jboss.hal.op.dashboard.DashboardMessages.dashboardMsg;
 import static org.jboss.hal.resources.Urls.BROWSE_ISSUES;
 import static org.jboss.hal.resources.Urls.DEVELOPER_MAILING_LIST;
 import static org.jboss.hal.resources.Urls.FORUM;
@@ -59,21 +61,26 @@ import static org.patternfly.style.Size.xl;
 /** Dashboard card with links to WildFly documentation, community resources, and help channels. Content is static. */
 class DocumentationCard implements DashboardCard {
 
-    private static final List<String[]> GENERAL_RESOURCES = asList(
-            new String[]{"WildFly homepage", WILDFLY_HOMEPAGE},
-            new String[]{"WildFly documentation", WILDFLY_DOCUMENTATION},
-            new String[]{"WildFly catalog", WILDFLY_CATALOG},
-            new String[]{"Latest news", LATEST_NEWS},
-            new String[]{"Browse issues", BROWSE_ISSUES}
+    // The ids are used to build the list item ids and must not change. The labels are resolved when the card is created.
+    private static final List<DocumentationLink> GENERAL_RESOURCES = asList(
+            new DocumentationLink("WildFly homepage", () -> dashboardMsg().wildFlyHomepage(), WILDFLY_HOMEPAGE),
+            new DocumentationLink("WildFly documentation", () -> dashboardMsg().wildFlyDocumentation(),
+                    WILDFLY_DOCUMENTATION),
+            new DocumentationLink("WildFly catalog", () -> dashboardMsg().wildFlyCatalog(), WILDFLY_CATALOG),
+            new DocumentationLink("Latest news", () -> dashboardMsg().latestNews(), LATEST_NEWS),
+            new DocumentationLink("Browse issues", () -> dashboardMsg().browseIssues(), BROWSE_ISSUES)
     );
 
-    private static final List<String[]> GET_HELP = asList(
-            new String[]{"Getting started", GETTING_STARTED},
-            new String[]{"WildFly guides", WILDFLY_GUIDES},
-            new String[]{"Join the forum", FORUM},
-            new String[]{"Join Zulip chat", ZULIP_CHAT},
-            new String[]{"Developer mailing list", DEVELOPER_MAILING_LIST}
+    private static final List<DocumentationLink> GET_HELP = asList(
+            new DocumentationLink("Getting started", () -> dashboardMsg().gettingStarted(), GETTING_STARTED),
+            new DocumentationLink("WildFly guides", () -> dashboardMsg().wildFlyGuides(), WILDFLY_GUIDES),
+            new DocumentationLink("Join the forum", () -> dashboardMsg().joinForum(), FORUM),
+            new DocumentationLink("Join Zulip chat", () -> dashboardMsg().joinZulipChat(), ZULIP_CHAT),
+            new DocumentationLink("Developer mailing list", () -> dashboardMsg().developerMailingList(),
+                    DEVELOPER_MAILING_LIST)
     );
+
+    private record DocumentationLink(String id, Supplier<String> label, String url) {}
 
     private final HTMLElement root;
 
@@ -84,24 +91,24 @@ class DocumentationCard implements DashboardCard {
                         .addItem(flexItem().flex(_1)
                                 .add(card().fullHeight().plain()
                                         .addHeader(cardHeader().addTitle(cardTitle().run(ct -> ct.textDelegate()
-                                                .appendChild(title(2, xl, "General Resources").element()))))
+                                                .appendChild(title(2, xl, dashboardMsg().generalResources()).element()))))
                                         .addBody(cardBody().add(list().plain()
                                                 .addItems(GENERAL_RESOURCES, nu ->
-                                                        listItem(Id.build("general-resources", nu[0]))
-                                                                .add(a(replaceVersion(nu[1], environment.productVersionLink()),
+                                                        listItem(Id.build("general-resources", nu.id()))
+                                                                .add(a(replaceVersion(nu.url(), environment.productVersionLink()),
                                                                         "_blank")
-                                                                        .text(nu[0])))))))
+                                                                        .text(nu.label().get())))))))
                         .add(divider(hr).orientation(breakpoints(md, vertical)))
                         .addItem(flexItem().flex(_1)
                                 .add(card().fullHeight().plain()
                                         .addHeader(cardHeader().addTitle(cardTitle().run(ct -> ct.textDelegate()
-                                                .appendChild(title(2, xl, "Get Help").element()))))
+                                                .appendChild(title(2, xl, dashboardMsg().getHelp()).element()))))
                                         .addBody(cardBody().add(list().plain()
                                                 .addItems(GET_HELP, nu ->
-                                                        listItem(Id.build("get-help", nu[0]))
-                                                                .add(a(replaceVersion(nu[1], environment.productVersionLink()),
+                                                        listItem(Id.build("get-help", nu.id()))
+                                                                .add(a(replaceVersion(nu.url(), environment.productVersionLink()),
                                                                         "_blank")
-                                                                        .text(nu[0]))))))))
+                                                                        .text(nu.label().get()))))))))
                 .element();
     }
 

@@ -55,6 +55,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.ATTRIBUTES_ONLY;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_RUNTIME;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_RESOURCE_OPERATION;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.STATISTICS_ENABLED;
+import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.op.task.statistics.ExpressionsSection.expressionsSection;
 import static org.jboss.hal.op.task.statistics.ResourcesSection.resourcesSection;
 import static org.patternfly.component.content.Content.content;
@@ -109,7 +110,7 @@ public class StatisticsTask implements Task {
 
     @Override
     public String title() {
-        return "Statistics";
+        return taskMsg().statisticsTitle();
     }
 
     @Override
@@ -120,7 +121,7 @@ public class StatisticsTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .add("Enable / disable statistics for all or a selection of subsystems.")
+                .text(taskMsg().statisticsSummary())
                 .element();
     }
 

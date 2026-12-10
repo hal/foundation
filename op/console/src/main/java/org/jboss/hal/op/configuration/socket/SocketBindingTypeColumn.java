@@ -29,6 +29,7 @@ import org.patternfly.icon.IconSets.fas;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.LOCAL_DESTINATION_OUTBOUND_SOCKET_BINDING;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.REMOTE_DESTINATION_OUTBOUND_SOCKET_BINDING;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.SOCKET_BINDING;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.resources.Keys.RESOURCE_NAME;
 import static org.patternfly.extension.finder.FinderColumn.finderColumn;
 import static org.patternfly.extension.finder.FinderColumnHeader.finderColumnHeader;
@@ -57,16 +58,16 @@ public class SocketBindingTypeColumn implements ColumnProvider {
     @Override
     public FinderColumn get() {
         return finderColumn(ID)
-                .addHeader(finderColumnHeader("Type"))
-                .addItem(finderItem(Identifiers.INBOUND_ITEM, "Inbound")
+                .addHeader(finderColumnHeader(configurationMsg().socketBindingTypeColumn()))
+                .addItem(finderItem(Identifiers.INBOUND_ITEM, configurationMsg().inbound())
                         .icon(far.circleLeft())
                         .store(RESOURCE_NAME, SOCKET_BINDING)
                         .nextColumn(registry.get().column(InboundColumn.ID)))
-                .addItem(finderItem(Identifiers.OUTBOUND_LOCAL_ITEM, "Outbound Local")
+                .addItem(finderItem(Identifiers.OUTBOUND_LOCAL_ITEM, configurationMsg().outboundLocal())
                         .store(RESOURCE_NAME, LOCAL_DESTINATION_OUTBOUND_SOCKET_BINDING)
                         .icon(far.circleRight())
                         .nextColumn(registry.get().column(OutboundLocalColumn.ID)))
-                .addItem(finderItem(Identifiers.OUTBOUND_REMOTE_ITEM, "Outbound Remote")
+                .addItem(finderItem(Identifiers.OUTBOUND_REMOTE_ITEM, configurationMsg().outboundRemote())
                         .store(RESOURCE_NAME, REMOTE_DESTINATION_OUTBOUND_SOCKET_BINDING)
                         .icon(fas.circleArrowRight())
                         .nextColumn(registry.get().column(OutboundRemoteColumn.ID)));

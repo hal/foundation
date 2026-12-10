@@ -23,6 +23,7 @@ import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.core.Notification.nyi;
+import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.p;
@@ -42,7 +43,7 @@ public class DataSourceTask implements Task {
 
     @Override
     public String title() {
-        return "Data source";
+        return taskMsg().dataSourceTitle();
     }
 
     @Override
@@ -53,7 +54,7 @@ public class DataSourceTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .add("Create and configure XA and non-XA data sources.")
+                .text(taskMsg().dataSourceSummary())
                 .element();
     }
 

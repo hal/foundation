@@ -20,6 +20,7 @@ import java.util.List;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 
+import org.jboss.elemento.intl.Grouping;
 import org.jboss.hal.core.CrudOperations;
 import org.jboss.hal.dmr.ModelNode;
 import org.jboss.hal.dmr.ModelNodeHelper;
@@ -37,7 +38,6 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.core.Humanize.sentenceCase;
@@ -48,7 +48,9 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.RESULT;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.SELECT;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.SOCKET_BINDING_GROUP;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.WHERE;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.resources.Keys.FINDER_TEMPLATE;
+import static org.jboss.hal.ui.Format.list;
 import static org.jboss.hal.ui.finder.FinderBricks.crudColumn;
 import static org.jboss.hal.ui.finder.FinderBricks.previewView;
 import static org.jboss.hal.ui.finder.FinderBricks.stackPreview;
@@ -81,7 +83,7 @@ public class InterfaceColumn implements ColumnProvider {
 
     @Override
     public FinderColumn get() {
-        return crudColumn(ID, "Interface", emptyList(),
+        return crudColumn(ID, configurationMsg().interfaceColumn(), emptyList(),
                 __ -> TEMPLATE, null).onPreview(this::preview);
     }
 
@@ -118,7 +120,7 @@ public class InterfaceColumn implements ColumnProvider {
                 dl.appendChild(descriptionListGroup("sbg")
                         .addTerm(descriptionListTerm(sentenceCase(SOCKET_BINDING_GROUP)))
                         .addDescription(descriptionListDescription()
-                                .add(span().text(socketBindingGroups.stream().collect(joining(", ")))))
+                                .add(span().text(list(socketBindingGroups, Grouping.unit))))
                         .element());
             }
         });

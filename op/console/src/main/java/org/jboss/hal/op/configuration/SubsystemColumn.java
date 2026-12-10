@@ -26,6 +26,7 @@ import org.jboss.hal.ui.finder.ColumnProvider;
 import org.patternfly.extension.finder.FinderColumn;
 
 import static org.jboss.hal.core.Humanize.capitalCase;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.op.navigation.KnownRoutes.SUBSYSTEM_ROUTE;
 import static org.jboss.hal.ui.finder.FinderBricks.stackPreview;
 import static org.jboss.hal.ui.finder.FinderSupport.childResources;
@@ -64,7 +65,7 @@ public class SubsystemColumn implements ColumnProvider {
     @Override
     public FinderColumn get() {
         FinderColumn column = finderColumn(ID).pinnable();
-        return column.addHeader(finderColumnHeader("Subsystem").addActions(finderColumnActions()
+        return column.addHeader(finderColumnHeader(configurationMsg().subsystemColumn()).addActions(finderColumnActions()
                         .addButton(button(rotateRight()).plain().small().onClick((e, b) -> column.refresh()))))
                 .addItems(childResources(__ -> TEMPLATE, node -> finderItem(Id.build(node.asString()))
                         .text(capitalCase(node.asString()))

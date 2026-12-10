@@ -23,7 +23,6 @@ import org.jboss.elemento.Id;
 import org.jboss.elemento.IsElement;
 import org.jboss.hal.mgt.CatalogFacet;
 import org.jboss.hal.mgt.FacetValue;
-import org.jboss.hal.ui.Format;
 
 import elemental2.dom.Event;
 import elemental2.dom.HTMLElement;
@@ -34,6 +33,7 @@ import static org.jboss.elemento.Elements.form;
 import static org.jboss.elemento.Elements.legend;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.elemento.EventType.submit;
+import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.patternfly.component.form.Checkbox.checkbox;
 import static org.patternfly.style.Classes.component;
 import static org.patternfly.style.Classes.form;
@@ -74,7 +74,7 @@ class CheckboxFacetGroup implements IsElement<HTMLElement> {
                                                         cb.value(true);
                                                     }
                                                     cb.textDelegate().appendChild(span().css("item-count")
-                                                            .text("(" + Format.number(count) + ")")
+                                                            .text(catalogMsg().facetCount(count))
                                                             .element());
                                                 })));
                             }

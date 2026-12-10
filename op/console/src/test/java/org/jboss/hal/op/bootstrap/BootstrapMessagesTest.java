@@ -44,6 +44,25 @@ class BootstrapMessagesTest {
     }
 
     @Test
+    void standaloneModeDescriptionMarksAllowedOrigin() {
+        String html = bootstrapMsg().standaloneModeDescription("http://localhost:9090").asString();
+        assertTrue(html.contains("must have an <em>allowed origin</em> for http://localhost:9090."));
+    }
+
+    @Test
+    void standaloneModeDescriptionEscapesOrigin() {
+        assertFalse(bootstrapMsg().standaloneModeDescription("<script>").asString().contains("<script>"));
+    }
+
+    @Test
+    void allowedOriginCliDescription() {
+        assertEquals("Use the following CLI commands to add an allowed origin for http://localhost:9090.<br>"
+                        + "For domain mode prepend the first command with <code>/host=primary</code> and use "
+                        + "<code>reload --host=primary</code> to reload the domain.",
+                bootstrapMsg().allowedOriginCliDescription("http://localhost:9090").asString());
+    }
+
+    @Test
     void browserFallbackTitle() {
         assertEquals("HAL Management Console", bootstrapMsg().browserFallbackTitle());
     }

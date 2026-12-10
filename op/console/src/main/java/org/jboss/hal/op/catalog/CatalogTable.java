@@ -57,12 +57,12 @@ import static org.jboss.elemento.Elements.insertAfter;
 import static org.jboss.elemento.Elements.li;
 import static org.jboss.elemento.Elements.small;
 import static org.jboss.elemento.Elements.span;
-import static org.jboss.elemento.Elements.strong;
 import static org.jboss.elemento.Elements.ul;
 import static org.jboss.hal.mgt.CatalogFacet.DECLARES_CAP;
 import static org.jboss.hal.mgt.CatalogFacet.REFS_CAP;
 import static org.jboss.hal.mgt.ModelGraphType.CAPABILITY;
 import static org.jboss.hal.mgt.ModelGraphType.RESOURCE;
+import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.jboss.hal.resources.HalClasses.deprecated;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.halModifier;
@@ -211,9 +211,7 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
                     .add(stack().css(halComponent(pickList))
                             .gutter()
                             .addItem(stackItem()
-                                    .add("The address ")
-                                    .add(strong(address))
-                                    .add(" resolves to multiple resources. Please pick a resource from the list."))
+                                    .add(span().html(catalogMsg().pickResource(address))))
                             .addItem(stackItem().fill()
                                     .add(list().css(halComponent(pickList, items)).plain()
                                             .addItems(templates, template -> listItem()
@@ -299,16 +297,16 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
 
     private Tr mixedHeader() {
         return tr(Identifiers.CATALOG_THEAD)
-                .addItem(th("type").width(width10).text("Type"))
-                .addItem(th("name").width(width20).text("Name"))
-                .addItem(th("address").width(width60).text("Address"))
-                .addItem(th("stability").width(width10).text("Stability"));
+                .addItem(th("type").width(width10).text(catalogMsg().columnType()))
+                .addItem(th("name").width(width20).text(catalogMsg().columnName()))
+                .addItem(th("address").width(width60).text(catalogMsg().columnAddress()))
+                .addItem(th("stability").width(width10).text(catalogMsg().columnStability()));
     }
 
     private Tr mixedRow(CatalogResult result) {
         return tr(rowId(result))
-                .addItem(td("Type").add(typeLabel(result.type().type)))
-                .addItem(td("Name")
+                .addItem(td(catalogMsg().columnType()).add(typeLabel(result.type().type)))
+                .addItem(td(catalogMsg().columnName())
                         .run(td -> {
                             if (result.type() == CAPABILITY) {
                                 td.text(safe(result.name));
@@ -319,7 +317,7 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
                                 td.css(halModifier(deprecated));
                             }
                         }))
-                .addItem(td("Address")
+                .addItem(td(catalogMsg().columnAddress())
                         .run(td -> {
                             if (result.type() == CAPABILITY && result.properties.declaringResources != null) {
                                 td.add(list().plain()
@@ -329,7 +327,7 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
                                 td.add(addressText(result));
                             }
                         }))
-                .addItem(td("Stability")
+                .addItem(td(catalogMsg().columnStability())
                         .run(td -> {
                             if (result.type() == CAPABILITY) {
                                 td.text(" ");
@@ -343,20 +341,20 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
 
     private Tr resourceHeader() {
         return tr(Identifiers.CATALOG_THEAD)
-                .addItem(th("address").width(width80).text("Address"))
+                .addItem(th("address").width(width80).text(catalogMsg().columnAddress()))
                 .addItem(th("singleton")
                         .style(componentVar(component(Classes.table), cell, Width).name, "5%")
-                        .text("Singleton"))
+                        .text(catalogMsg().columnSingleton()))
                 .addItem(th("declares-cap")
                         .style(componentVar(component(Classes.table), cell, Width).name, "5%")
-                        .text("Declares capability"))
-                .addItem(th("stability").width(width10).text("Stability"));
+                        .text(catalogMsg().columnDeclaresCapability()))
+                .addItem(th("stability").width(width10).text(catalogMsg().columnStability()));
     }
 
     private Tr resourceRow(CatalogResult result) {
         CatalogProperties p = result.properties;
         return tr(rowId(result))
-                .addItem(td("Address")
+                .addItem(td(catalogMsg().columnAddress())
                         .add(link(result, true))
                         .run(td -> {
                             if (controller.state().isActive(DECLARES_CAP, "true")
@@ -367,9 +365,9 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
                                 td.css(halModifier(deprecated));
                             }
                         }))
-                .addItem(td("Singleton").text(p != null ? yesNo(p.isSingleton()) : ""))
-                .addItem(td("Declares capability").text(p != null ? yesNo(p.isDeclaresCap()) : ""))
-                .addItem(td("Stability").add(stabilityLabel(result.stability(builtInStability)).outline()));
+                .addItem(td(catalogMsg().columnSingleton()).text(p != null ? yesNo(p.isSingleton()) : ""))
+                .addItem(td(catalogMsg().columnDeclaresCapability()).text(p != null ? yesNo(p.isDeclaresCap()) : ""))
+                .addItem(td(catalogMsg().columnStability()).add(stabilityLabel(result.stability(builtInStability)).outline()));
     }
 
     // ------------------------------------------------------ attribute
@@ -377,22 +375,22 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
     private Tr attributeHeader() {
         // --pf-v6-c-table--cell--Width
         return tr(Identifiers.CATALOG_THEAD)
-                .addItem(th("name").width(width20).text("Name"))
-                .addItem(th("res").width(width50).text("Resource"))
-                .addItem(th("type").width(width10).text("Data type"))
+                .addItem(th("name").width(width20).text(catalogMsg().columnName()))
+                .addItem(th("res").width(width50).text(catalogMsg().columnResource()))
+                .addItem(th("type").width(width10).text(catalogMsg().columnDataType()))
                 .addItem(th("storage")
                         .style(componentVar(component(Classes.table), cell, Width).name, "5%")
-                        .text("Storage"))
+                        .text(catalogMsg().columnStorage()))
                 .addItem(th("access-type")
                         .style(componentVar(component(Classes.table), cell, Width).name, "5%")
-                        .text("Access"))
-                .addItem(th("stability").width(width10).text("Stability"));
+                        .text(catalogMsg().columnAccess()))
+                .addItem(th("stability").width(width10).text(catalogMsg().columnStability()));
     }
 
     private Tr attributeRow(CatalogResult result) {
         CatalogProperties p = result.properties;
         Tr tr = tr(rowId(result))
-                .addItem(td("Name")
+                .addItem(td(catalogMsg().columnName())
                         .add(link(result, false))
                         .run(td -> {
                             if (controller.state().isActive(REFS_CAP, "true") && p.capabilityReference != null) {
@@ -402,18 +400,18 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
                                 td.css(halModifier(deprecated));
                             }
                         }))
-                .addItem(td("Resource").add(addressText(result)));
+                .addItem(td(catalogMsg().columnResource()).add(addressText(result)));
         if (p != null) {
-            tr.addItem(td("Data type").text(safe(p.dataType)))
-                    .addItem(storageTd("Storage", p.storage))
-                    .addItem(accessTypeTd("Access", p.accessType));
+            tr.addItem(td(catalogMsg().columnDataType()).text(safe(p.dataType)))
+                    .addItem(storageTd(catalogMsg().columnStorage(), p.storage))
+                    .addItem(accessTypeTd(catalogMsg().columnAccess(), p.accessType));
 
         } else {
-            tr.addItem(td("Data type").text(" "))
-                    .addItem(td("Storage").text(" "))
-                    .addItem(td("Access").text(" "));
+            tr.addItem(td(catalogMsg().columnDataType()).text(" "))
+                    .addItem(td(catalogMsg().columnStorage()).text(" "))
+                    .addItem(td(catalogMsg().columnAccess()).text(" "));
         }
-        tr.addItem(td("Stability").add(stabilityLabel(result.stability(builtInStability)).outline()));
+        tr.addItem(td(catalogMsg().columnStability()).add(stabilityLabel(result.stability(builtInStability)).outline()));
         return tr;
     }
 
@@ -421,40 +419,40 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
 
     private Tr operationHeader() {
         return tr(Identifiers.CATALOG_THEAD)
-                .addItem(th("name").width(width20).text("Name"))
-                .addItem(th("res").width(width60).text("Resource"))
+                .addItem(th("name").width(width20).text(catalogMsg().columnName()))
+                .addItem(th("res").width(width60).text(catalogMsg().columnResource()))
                 .addItem(th("has-params")
                         .style(componentVar(component(Classes.table), cell, Width).name, "5%")
-                        .text("Parameter"))
+                        .text(catalogMsg().columnParameter()))
                 .addItem(th("has-return-value")
                         .style(componentVar(component(Classes.table), cell, Width).name, "5%")
-                        .text("Return value"))
-                .addItem(th("stability").width(width10).text("Stability"));
+                        .text(catalogMsg().columnReturnValue()))
+                .addItem(th("stability").width(width10).text(catalogMsg().columnStability()));
     }
 
     private Tr operationRow(CatalogResult result) {
         CatalogProperties p = result.properties;
         return tr(rowId(result))
-                .addItem(td("Name")
+                .addItem(td(catalogMsg().columnName())
                         .add(link(result, false))
                         .run(td -> {
                             if (result.deprecated) {
                                 td.css(halModifier(deprecated));
                             }
                         }))
-                .addItem(td("Resource").add(addressText(result)))
-                .addItem(td("Parameter").text(p != null ? yesNo(p.isHasParams()) : ""))
-                .addItem(td("Return value").text(p != null ? yesNo(p.isHasReturnValue()) : ""))
-                .addItem(td("Stability").add(stabilityLabel(result.stability(builtInStability)).outline()));
+                .addItem(td(catalogMsg().columnResource()).add(addressText(result)))
+                .addItem(td(catalogMsg().columnParameter()).text(p != null ? yesNo(p.isHasParams()) : ""))
+                .addItem(td(catalogMsg().columnReturnValue()).text(p != null ? yesNo(p.isHasReturnValue()) : ""))
+                .addItem(td(catalogMsg().columnStability()).add(stabilityLabel(result.stability(builtInStability)).outline()));
     }
 
     // ------------------------------------------------------ capability
 
     private Tr capabilityHeader() {
         return tr(Identifiers.CATALOG_THEAD)
-                .addItem(th("name").width(width30).text("Name"))
-                .addItem(th("res").width(width60).text("Declaring resources"))
-                .addItem(th("stability").width(width10).text("Stability"));
+                .addItem(th("name").width(width30).text(catalogMsg().columnName()))
+                .addItem(th("res").width(width60).text(catalogMsg().columnDeclaringResources()))
+                .addItem(th("stability").width(width10).text(catalogMsg().columnStability()));
     }
 
     private List<Tr> capabilityRows(CatalogResult result) {
@@ -475,7 +473,7 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
     private Tr capabilityRow(int index, CatalogResult result, DeclaringResource declaringResource) {
         Tr tr = tr(capabilityRowId(result, declaringResource));
         if (index == 0) {
-            tr.addItem(td("Name").text(safe(result.name))
+            tr.addItem(td(catalogMsg().columnName()).text(safe(result.name))
                     .run(td -> {
                         td.element().rowSpan = result.properties.declaringResources.length;
                         if (result.deprecated) {
@@ -483,14 +481,14 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
                         }
                     }));
         }
-        tr.addItem(td("Declaring resources")
+        tr.addItem(td(catalogMsg().columnDeclaringResources())
                 .run(td -> {
                     if (index > 0) {
                         td.css(modifier(noInset));
                     }
                 })
                 .add(declaringResourceLink(result, declaringResource.address)));
-        tr.addItem(td("Stability").add(stabilityLabel(declaringResource.stability(builtInStability)).outline()));
+        tr.addItem(td(catalogMsg().columnStability()).add(stabilityLabel(declaringResource.stability(builtInStability)).outline()));
 
         return tr;
     }
@@ -549,6 +547,6 @@ class CatalogTable implements IsElement<HTMLElement>, OuiaSupport<HTMLElement, C
     }
 
     private String yesNo(boolean value) {
-        return value ? "Yes" : "No";
+        return value ? catalogMsg().yes() : catalogMsg().no();
     }
 }

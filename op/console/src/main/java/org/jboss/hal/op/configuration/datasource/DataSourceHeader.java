@@ -40,6 +40,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.ATTRIBUTES_ONLY;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ENABLED;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_RUNTIME;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_RESOURCE_OPERATION;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.patternfly.component.Severity.success;
 import static org.patternfly.component.label.Label.label;
 import static org.patternfly.icon.IconSets.fas.database;
@@ -105,7 +106,7 @@ public class DataSourceHeader implements ResourceHeaderProvider {
 
     private Label statusLabel(ModelNode dataSource) {
         return dataSource.hasDefined(ENABLED) && dataSource.get(ENABLED).asBoolean()
-                ? label("enabled").status(success).outline()
-                : label("disabled", grey).outline().icon(ban());
+                ? label(configurationMsg().enabled()).status(success).outline()
+                : label(configurationMsg().disabled(), grey).outline().icon(ban());
     }
 }
