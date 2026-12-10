@@ -24,7 +24,7 @@
     "@cyclonedx/cdxgen": "12.9.3",
     "esbuild": "^0.28.2",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "1.10.0"
   },
   "packageManager": "pnpm@12.28.0"
 }
