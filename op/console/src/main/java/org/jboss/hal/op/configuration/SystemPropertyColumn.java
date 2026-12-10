@@ -23,6 +23,7 @@ import org.jboss.hal.ui.finder.ColumnProvider;
 import org.patternfly.extension.finder.FinderColumn;
 
 import static java.util.Collections.singletonList;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.ui.finder.FinderBricks.crudColumn;
 
 /** Finder column listing the system properties defined in the WildFly configuration. */
@@ -40,7 +41,7 @@ public class SystemPropertyColumn implements ColumnProvider {
 
     @Override
     public FinderColumn get() {
-        return crudColumn(ID, "System Property", singletonList("value"),
+        return crudColumn(ID, configurationMsg().systemPropertyColumn(), singletonList("value"),
                 __ -> TEMPLATE, null);
     }
 }

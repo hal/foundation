@@ -21,6 +21,7 @@ import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.ui.finder.ColumnProvider;
 import org.patternfly.extension.finder.FinderColumn;
 
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.op.configuration.socket.SocketBindingColumns.socketBindingColumn;
 
 /** Finder column that lists inbound socket bindings within a socket binding group. */
@@ -36,6 +37,6 @@ public class InboundColumn implements ColumnProvider {
 
     @Override
     public FinderColumn get() {
-        return socketBindingColumn(ID, "Inbound");
+        return socketBindingColumn(ID, configurationMsg().inbound());
     }
 }

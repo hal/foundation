@@ -21,6 +21,7 @@ import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.ui.finder.ColumnProvider;
 import org.patternfly.extension.finder.FinderColumn;
 
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.op.configuration.socket.SocketBindingColumns.socketBindingColumn;
 
 /** Finder column that lists remote-destination outbound socket bindings within a socket binding group. */
@@ -36,6 +37,6 @@ public class OutboundRemoteColumn implements ColumnProvider {
 
     @Override
     public FinderColumn get() {
-        return socketBindingColumn(ID, "Outbound Remote");
+        return socketBindingColumn(ID, configurationMsg().outboundRemote());
     }
 }

@@ -25,13 +25,7 @@ import org.jboss.hal.ui.finder.ColumnProvider;
 import org.jboss.hal.ui.finder.ColumnRegistry;
 import org.patternfly.extension.finder.FinderColumn;
 
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.INTERFACE_DESCRIPTION_1;
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.INTERFACE_DESCRIPTION_2;
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.PATH_DESCRIPTION_1;
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.PATH_DESCRIPTION_2;
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.SOCKET_BINDING_DESCRIPTION;
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.SUBSYSTEM_DESCRIPTION;
-import static org.jboss.hal.op.configuration.ConfigurationDescriptions.SYSTEM_PROPERTY_DESCRIPTION;
+import static org.jboss.hal.op.configuration.ConfigurationMessages.configurationMsg;
 import static org.jboss.hal.ui.finder.FinderBricks.stackPreview;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.p;
@@ -62,35 +56,35 @@ public class ConfigurationColumn implements ColumnProvider {
     @Override
     public FinderColumn get() {
         return finderColumn(ID)
-                .addHeader(finderColumnHeader("Configuration"))
-                .addItem(finderItem(Identifiers.SUBSYSTEMS_ITEM, "Subsystems")
+                .addHeader(finderColumnHeader(configurationMsg().configuration()))
+                .addItem(finderItem(Identifiers.SUBSYSTEMS_ITEM, configurationMsg().subsystems())
                         .nextColumn(registry.get().column(SubsystemColumn.ID))
                         .onPreview((item, preview) ->
-                                stackPreview(preview, "Subsystems", stack -> stack
-                                        .addItem(stackItem().add(content(p).editorial().html(SUBSYSTEM_DESCRIPTION))))))
-                .addItem(finderItem(Identifiers.INTERFACES_ITEM, "Interfaces")
+                                stackPreview(preview, configurationMsg().subsystems(), stack -> stack
+                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().subsystemDescription()))))))
+                .addItem(finderItem(Identifiers.INTERFACES_ITEM, configurationMsg().interfaces())
                         .nextColumn(registry.get().column(InterfaceColumn.ID))
                         .onPreview((item, preview) ->
-                                stackPreview(preview, "Interfaces", stack -> stack
+                                stackPreview(preview, configurationMsg().interfaces(), stack -> stack
                                         .addItem(stackItem()
-                                                .add(content(p).editorial().html(INTERFACE_DESCRIPTION_1))
-                                                .add(content(p).editorial().html(INTERFACE_DESCRIPTION_2))))))
-                .addItem(finderItem(Identifiers.SOCKET_BINDINGS_ITEM, "Socket Bindings")
+                                                .add(content(p).editorial().html(configurationMsg().interfaceDescription1()))
+                                                .add(content(p).editorial().html(configurationMsg().interfaceDescription2()))))))
+                .addItem(finderItem(Identifiers.SOCKET_BINDINGS_ITEM, configurationMsg().socketBindings())
                         .nextColumn(registry.get().column(SocketBindingGroupColumn.ID))
                         .onPreview((item, preview) ->
-                                stackPreview(preview, "Socket Bindings", stack -> stack
-                                        .addItem(stackItem().add(content(p).editorial().html(SOCKET_BINDING_DESCRIPTION))))))
-                .addItem(finderItem(Identifiers.PATHS_ITEM, "Paths")
+                                stackPreview(preview, configurationMsg().socketBindings(), stack -> stack
+                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().socketBindingDescription()))))))
+                .addItem(finderItem(Identifiers.PATHS_ITEM, configurationMsg().paths())
                         .nextColumn(registry.get().column(PathColumn.ID))
                         .onPreview((item, preview) ->
-                                stackPreview(preview, "Paths", stack -> stack
+                                stackPreview(preview, configurationMsg().paths(), stack -> stack
                                         .addItem(stackItem()
-                                                .add(content(p).editorial().html(PATH_DESCRIPTION_1))
-                                                .add(content(p).editorial().html(PATH_DESCRIPTION_2))))))
-                .addItem(finderItem(Identifiers.SYSTEM_PROPERTIES_ITEM, "System Properties")
+                                                .add(content(p).editorial().html(configurationMsg().pathDescription1()))
+                                                .add(content(p).editorial().html(configurationMsg().pathDescription2()))))))
+                .addItem(finderItem(Identifiers.SYSTEM_PROPERTIES_ITEM, configurationMsg().systemProperties())
                         .nextColumn(registry.get().column(SystemPropertyColumn.ID))
                         .onPreview((item, preview) ->
-                                stackPreview(preview, "System Properties", stack -> stack
-                                        .addItem(stackItem().add(content(p).editorial().html(SYSTEM_PROPERTY_DESCRIPTION))))));
+                                stackPreview(preview, configurationMsg().systemProperties(), stack -> stack
+                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().systemPropertyDescription()))))));
     }
 }
