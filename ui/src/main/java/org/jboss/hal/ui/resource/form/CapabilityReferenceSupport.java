@@ -43,6 +43,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.NAME;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.resource.dialog.AddResourceDialogs.addResourceModal;
 import static org.jboss.hal.ui.resource.dialog.AddResourceDialogs.addResourceWizard;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.menu.MenuItem.menuItem;
 
 /**
@@ -89,8 +90,9 @@ class CapabilityReferenceSupport {
                     .sorted(comparing(AddressTemplate::toString))
                     .collect(toList());
             if (sortedTemplates.isEmpty()) {
-                uic().notifications().send(error("No provider points",
-                        "No provider points found for " + capability + "."));
+                uic().notifications().send(error(formMsg().noProviderPointsTitle(),
+                        formMsg().noProviderPoints(capability)));
+                // Technical rejection reason, never shown to the user
                 return reject("No provider points");
             } else {
                 ThenOnFulfilledCallbackFn<ModelNode, MenuItem> processNewResource = modelNode -> {
@@ -98,6 +100,7 @@ class CapabilityReferenceSupport {
                         String name = modelNode.get(NAME).asString();
                         return resolve(menuItem(name, name));
                     } else {
+                        // Technical rejection reason, never shown to the user
                         return reject("Add operation canceled");
                     }
                 };

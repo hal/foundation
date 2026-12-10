@@ -110,9 +110,11 @@ public class FinderSupport {
                                             .store(Keys.FINDER_TEMPLATE, new WildcardResolver(LTR, node.asString()).resolve(template)))
                                     .collect(toList())));
                 } else {
+                    // Technical rejection reason, never shown to the user
                     return Promise.reject("Unable to read child resources: No wildcard in " + template);
                 }
             } else {
+                // Technical rejection reason, never shown to the user
                 return Promise.reject("Unable to read child resources: No template found for " + column.finder().path());
             }
         };

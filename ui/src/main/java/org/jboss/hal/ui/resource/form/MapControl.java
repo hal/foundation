@@ -32,6 +32,7 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.stream.Collectors.toList;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.textinputgroup.FilterInputGroup.filterInputGroup;
 
@@ -59,7 +60,7 @@ public final class MapControl implements NativeControl<FilterInputGroup> {
         FilterInputGroup fi = filterInputGroup(identifier)
                 .applyTo(inputElement -> {
                     inputElement.autocomplete("off");
-                    inputElement.placeholder("key=value");
+                    inputElement.placeholder(formMsg().keyValuePlaceholder());
                 })
                 .textToLabel(this::parseKeyValue)
                 .allowDuplicates(false);
@@ -139,7 +140,7 @@ public final class MapControl implements NativeControl<FilterInputGroup> {
 
     @Override
     public HelperText nativeHelperText() {
-        return HelperText.helperText("Use <key>=<value> to add new entries.");
+        return HelperText.helperText(formMsg().keyValueHelp());
     }
 
     // ------------------------------------------------------ internal

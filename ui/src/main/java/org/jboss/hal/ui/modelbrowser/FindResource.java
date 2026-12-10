@@ -54,9 +54,11 @@ import static org.jboss.elemento.EventType.keydown;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.modelBrowser;
 import static org.jboss.hal.resources.HalClasses.results;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noResults;
 import static org.jboss.hal.ui.component.ResourceAddressTypeahead.resourceAddressTypeahead;
+import static org.jboss.hal.ui.modelbrowser.ModelBrowserMessages.modelBrowserMsg;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.divider.Divider.divider;
@@ -137,12 +139,12 @@ class FindResource {
         var scopeId = Id.build(baseId, "scope");
         var comparisonId = Id.build(baseId, "comparison");
 
+        // The examples (search term → resource address) are technical and not translated.
         var scopeDescription = descriptionList().horizontal().compact()
                 .addItem(descriptionListGroup(Id.build(scopeId, "address-help"))
-                        .addTerm(descriptionListTerm("Address"))
+                        .addTerm(descriptionListTerm(modelBrowserMsg().scopeAddress()))
                         .addDescription(descriptionListDescription()
-                                .add(div().text(
-                                        "Search anywhere in the resource address"))
+                                .add(div().text(modelBrowserMsg().scopeAddressDescription()))
                                 .add(flex().display(inlineFlex).columnGap(sm)
                                         .add(span().add(strong().text("data")))
                                         .add(span().text("→"))
@@ -153,9 +155,9 @@ class FindResource {
                                                 .add(strong().text("data"))
                                                 .add("-source=ExampleDS")))))
                 .addItem(descriptionListGroup(Id.build(scopeId, "type-help"))
-                        .addTerm(descriptionListTerm("Type"))
+                        .addTerm(descriptionListTerm(modelBrowserMsg().scopeType()))
                         .addDescription(descriptionListDescription()
-                                .add(div().text("Search in the resource type"))
+                                .add(div().text(modelBrowserMsg().scopeTypeDescription()))
                                 .add(flex().display(inlineFlex).columnGap(sm)
                                         .add(span().add(strong().text("data")))
                                         .add(span().text("→"))
@@ -164,9 +166,9 @@ class FindResource {
                                                 .add(strong().text("data"))
                                                 .add("-source=ExampleDS")))))
                 .addItem(descriptionListGroup(Id.build(scopeId, "name-help"))
-                        .addTerm(descriptionListTerm("Name"))
+                        .addTerm(descriptionListTerm(modelBrowserMsg().scopeName()))
                         .addDescription(descriptionListDescription()
-                                .add(div().text("Search in the resource name"))
+                                .add(div().text(modelBrowserMsg().scopeNameDescription()))
                                 .add(flex().display(inlineFlex).columnGap(sm)
                                         .add(span().add(strong().text("example")))
                                         .add(span().text("→"))
@@ -177,10 +179,10 @@ class FindResource {
 
         var comparisonDescription = descriptionList().horizontal().compact()
                 .addItem(descriptionListGroup(Id.build(comparisonId, "contains-help"))
-                        .addTerm(descriptionListTerm("contains"))
+                        .addTerm(descriptionListTerm(modelBrowserMsg().comparisonContains()))
                         .addDescription(descriptionListDescription()
                                 .add(div()
-                                        .text("The search result must contain the search term"))
+                                        .text(modelBrowserMsg().comparisonContainsDescription()))
                                 .add(flex().display(inlineFlex).columnGap(sm)
                                         .add(span().add(strong().text("example")))
                                         .add(span().text("→"))
@@ -189,9 +191,9 @@ class FindResource {
                                                 .add(strong().text("Example"))
                                                 .add("DS")))))
                 .addItem(descriptionListGroup(Id.build(comparisonId, "equals-help"))
-                        .addTerm(descriptionListTerm("equals"))
+                        .addTerm(descriptionListTerm(modelBrowserMsg().comparisonEquals()))
                         .addDescription(descriptionListDescription()
-                                .add(div().text("The search result must match the search term"))
+                                .add(div().text(modelBrowserMsg().comparisonEqualsDescription()))
                                 .add(flex().display(inlineFlex).columnGap(sm)
                                         .add(span().add(strong().text("exampleds")))
                                         .add(span().text("→"))
@@ -201,24 +203,24 @@ class FindResource {
 
         var scopeInfo = popover()
                 .autoWidth()
-                .addHeader(popoverHeader().text("Where to search"))
+                .addHeader(popoverHeader().text(modelBrowserMsg().scopeHelp()))
                 .addBody(popoverBody()
                         .add(flex().direction(column).rowGap(Gap.md)
-                                .addItem(flexItem().add(div().text("Given comparison is 'contains':")))
+                                .addItem(flexItem().add(div().text(modelBrowserMsg().scopeHelpIntro())))
                                 .addItem(flexItem().add(scopeDescription))
-                                .addItem(flexItem().add(div().text("The search is case insensitive by default.")))));
+                                .addItem(flexItem().add(div().text(modelBrowserMsg().caseInsensitive())))));
 
         var comparisonInfo = popover()
                 .autoWidth()
-                .addHeader(popoverHeader().text("How to search"))
+                .addHeader(popoverHeader().text(modelBrowserMsg().comparisonHelp()))
                 .addBody(popoverBody()
                         .add(flex().direction(column).rowGap(Gap.md)
-                                .addItem(flexItem().add(div().text("Given scope is 'Name':")))
+                                .addItem(flexItem().add(div().text(modelBrowserMsg().comparisonHelpIntro())))
                                 .addItem(flexItem().add(comparisonDescription))
-                                .addItem(flexItem().add(div().text("The search is case insensitive by default.")))));
+                                .addItem(flexItem().add(div().text(modelBrowserMsg().caseInsensitive())))));
 
         var nameFormGroup = formGroup(nameId).required()
-                .addLabel(formGroupLabel("Name"))
+                .addLabel(formGroupLabel(modelBrowserMsg().nameLabel()))
                 .addControl(nameControl = formGroupControl()
                         .addControl(nameInput = textInput(nameId)
                                 .applyTo(input -> input.autocomplete("off"))
@@ -246,38 +248,41 @@ class FindResource {
             }
         });
         var rootFormGroup = formGroup(rootId)
-                .addLabel(formGroupLabel("Root"))
+                .addLabel(formGroupLabel(modelBrowserMsg().rootLabel()))
                 .addControl(formGroupControl()
                         .add(rootInput)
                         .addHelperText(helperText(scoped
-                                ? "Search is limited to this resource and its children."
-                                : "Leave empty to search the whole model.")));
+                                ? modelBrowserMsg().rootScoped()
+                                : modelBrowserMsg().rootUnscoped())));
 
         var excludeFormGroup = formGroup(excludeId)
-                .addLabel(formGroupLabel("Exclude"))
+                .addLabel(formGroupLabel(modelBrowserMsg().excludeLabel()))
                 .addControl(formGroupControl()
                         .addControl(excludeTextArea = textArea(excludeId)
                                 .autoResize()
                                 .resize(vertical)
                                 .value("/core-service"))
-                        .addHelperText(helperText("Enter resource addresses to exclude (separated by line breaks)")));
+                        .addHelperText(helperText(modelBrowserMsg().excludeHelp())));
 
         var scopeFormGroup = formGroup(scopeId).role(radiogroup)
-                .addLabel(formGroupLabel("Scope").noPaddingTop().help("Where to search", scopeInfo))
+                .addLabel(formGroupLabel(modelBrowserMsg().scopeLabel()).noPaddingTop()
+                        .help(modelBrowserMsg().scopeHelp(), scopeInfo))
                 .addControl(formGroupControl().inline()
-                        .addRadio(scopeAddressRadio = radio(Id.build(scopeId, "address"), scopeId, "Address"))
-                        .addRadio(scopeTypeRadio = radio(Id.build(scopeId, "type"), scopeId, "Type"))
-                        .addRadio(scopeNameRadio = radio(Id.build(scopeId, "name"), scopeId, "Name")
+                        .addRadio(scopeAddressRadio = radio(Id.build(scopeId, "address"), scopeId, modelBrowserMsg().scopeAddress()))
+                        .addRadio(scopeTypeRadio = radio(Id.build(scopeId, "type"), scopeId, modelBrowserMsg().scopeType()))
+                        .addRadio(scopeNameRadio = radio(Id.build(scopeId, "name"), scopeId, modelBrowserMsg().scopeName())
                                 .value(true, false)));
 
         var comparisonFormGroup = formGroup(comparisonId).role(radiogroup)
-                .addLabel(formGroupLabel("Comparison").noPaddingTop().help("How to search", comparisonInfo))
+                .addLabel(formGroupLabel(modelBrowserMsg().comparisonLabel()).noPaddingTop()
+                        .help(modelBrowserMsg().comparisonHelp(), comparisonInfo))
                 .addControl(formGroupControl().inline()
                         .addRadio(comparisonContainsRadio = radio(Id.build(comparisonId, "contains"),
                                 comparisonId,
-                                "contains")
+                                modelBrowserMsg().comparisonContains())
                                 .value(true, false))
-                        .addRadio(radio(Id.build(comparisonId, "equals"), comparisonId, "equals")));
+                        .addRadio(radio(Id.build(comparisonId, "equals"), comparisonId,
+                                modelBrowserMsg().comparisonEquals())));
 
         var searchForm = form().horizontal()
                 .add(grid().gutter().columns(breakpoints(md, 6))
@@ -295,13 +300,13 @@ class FindResource {
                                         .plain())));
 
         noResults = flexItem()
-                .add(noResults("No resources match the search criteria."));
+                .add(noResults(modelBrowserMsg().noMatchingResources()));
 
         searchModal = modal().css(halComponent(modelBrowser, search))
                 .top()
                 .size(lg)
                 .ouiaId(OuiaIds.FIND_RESOURCE_MODAL)
-                .addHeader("Find a resource")
+                .addHeader(modelBrowserMsg().findResourceTitle())
                 .addBody(modalBody()
                         .add(flex().direction(column).rowGap(Gap.md)
                                 .addItem(flexItem().add(searchForm))
@@ -309,11 +314,11 @@ class FindResource {
                                 .addItem(searchResults)
                                 .addItem(noResults)))
                 .addFooter(modalFooter()
-                        .addButton(searchButton = button("Search").primary()
+                        .addButton(searchButton = button(modelBrowserMsg().search()).primary()
                                 .ouiaId(OuiaIds.FIND_RESOURCE_SEARCH_BTN)
-                                .progress(false, "Search is in progress")
+                                .progress(false, modelBrowserMsg().searchInProgress())
                                 .onClick((e, b) -> search()))
-                        .addButton(button("Cancel").link()
+                        .addButton(button(resourceMsg().cancel()).link()
                                 .ouiaId(OuiaIds.FIND_RESOURCE_CANCEL_BTN)
                                 .onClick((e, b) -> close())))
                 .appendToBody();
@@ -338,7 +343,7 @@ class FindResource {
             continuation.stop();
         } else {
             if (nameInput.value().isEmpty()) {
-                nameControl.addHelperText(helperText("Must not be empty", error));
+                nameControl.addHelperText(helperText(modelBrowserMsg().mustNotBeEmpty(), error));
                 nameInput.validated(error);
                 // TODO Validate rootInput
             } else {
@@ -356,11 +361,11 @@ class FindResource {
                         .collect(toSet());
                 var contains = comparisonContainsRadio.value();
                 var rootTemplate = rootInput.addressTemplate() == null ? AddressTemplate.root() : rootInput.addressTemplate();
-                timeout = setTimeout(__ -> searchButton.text("Stop").startProgress(), Timeouts.LOADING_TIMEOUT);
+                timeout = setTimeout(__ -> searchButton.text(modelBrowserMsg().stop()).startProgress(), Timeouts.LOADING_TIMEOUT);
                 uic().modelTree().traverse(continuation, rootTemplate, exclude, EnumSet.noneOf(TraverseType.class),
                                 TraverseOperation.NOOP,
                                 (template, undefined, traverseContext) -> {
-                                    status.text("Process " + template.toString());
+                                    status.text(modelBrowserMsg().processing(template.toString()));
                                     var argument = "";
                                     if (scopeAddressRadio.value()) {
                                         argument = template.template;
@@ -403,23 +408,20 @@ class FindResource {
         } else {
             removeChildrenFrom(status);
             status.style("color", "inherit")
-                    .add("Found ")
-                    .add(strong().text(String.valueOf(matchingResources.size())))
-                    .add(" matches in ")
-                    .add(strong().text(String.valueOf(context.processed())))
-                    .add(" resources.");
+                    .apply(e -> e.innerHTML = modelBrowserMsg().searchResult(matchingResources.size(),
+                            context.processed()).asString());
         }
         endSearch();
     }
 
     private void error(String reason) {
-        String failSafeReason = reason != null && !reason.isEmpty() ? "Unknown error" : reason;
-        status.text("Error while searching: " + failSafeReason);
+        String failSafeReason = reason != null && !reason.isEmpty() ? reason : modelBrowserMsg().unknownError();
+        status.text(modelBrowserMsg().searchError(failSafeReason));
         endSearch();
     }
 
     private void endSearch() {
         clearTimeout(timeout);
-        searchButton.text("Search").stopProgress();
+        searchButton.text(modelBrowserMsg().search()).stopProgress();
     }
 }

@@ -42,6 +42,7 @@ import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.brick.CodeBricks.errorCode;
 import static org.jboss.hal.ui.brick.CodeBricks.modelNodeCode;
+import static org.jboss.hal.ui.resource.dialog.ResourceDialogMessages.resourceDialogMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.Severity.success;
 import static org.patternfly.component.alert.Alert.alert;
@@ -62,6 +63,7 @@ public class ExecuteOperationDialogs {
                 .then(metadata -> {
                     OperationDescription operationDescription = metadata.resourceDescription().operations().get(operation);
                     if (operationDescription.isDefined()) {
+                        // Technical title in CLI syntax (address:operation()), not translated
                         String title = template.template + ":" + operation + "()";
                         boolean parameters = !operationDescription.parameters().isEmpty();
                         StackItem resultContainer = stackItem();
@@ -78,11 +80,11 @@ public class ExecuteOperationDialogs {
                                                                 .add(form)))
                                                 .addItem(resultContainer)))
                                 .addFooter(modalFooter()
-                                        .addButton(button("Execute").primary()
+                                        .addButton(button(resourceDialogMsg().execute()).primary()
                                                 .ouiaId(OuiaIds.EXECUTE_BTN), (__, m) ->
                                                 executeOperation(template, operationDescription, form,
                                                         resultContainer))
-                                        .addButton(button("Close").link()
+                                        .addButton(button(resourceDialogMsg().close()).link()
                                                 .ouiaId(OuiaIds.CLOSE_BTN), (__, m) -> m.close()))
                                 .appendToBody()
                                 .open();
@@ -90,12 +92,13 @@ public class ExecuteOperationDialogs {
                             executeOperation(template, operationDescription, form, resultContainer);
                         }
                     } else {
-                        uic().notifications().send(error("Operation failed", "No operation definition found for " + operation));
+                        uic().notifications().send(error(resourceDialogMsg().operationFailed(),
+                                resourceDialogMsg().noOperationDefinition(operation)));
                     }
                     return null;
                 })
                 .catch_(err -> {
-                    uic().notifications().send(error("Operation failed", String.valueOf(err)));
+                    uic().notifications().send(error(resourceDialogMsg().operationFailed(), String.valueOf(err)));
                     return null;
                 });
     }
@@ -130,7 +133,7 @@ public class ExecuteOperationDialogs {
         if (parameters) {
             if (!form.validate()) {
                 execute = false;
-                form.validationAlert("Operation failed");
+                form.validationAlert(resourceDialogMsg().operationFailed());
             }
         }
 
@@ -142,7 +145,7 @@ public class ExecuteOperationDialogs {
             }
             uic().dispatcher().execute(builder.build())
                     .then(result -> {
-                        form.addAlert(alert(success, "Operation successfully executed").inline());
+                        form.addAlert(alert(success, resourceDialogMsg().operationSuccessful()).inline());
                         setVisible(resultContainer, result.isDefined());
                         if (result.isDefined()) {
                             resultContainer.add(modelNodeCode(result, lines));
@@ -150,7 +153,7 @@ public class ExecuteOperationDialogs {
                         return null;
                     })
                     .catch_(err -> {
-                        form.addAlert(alert(danger, "Operation failed").inline());
+                        form.addAlert(alert(danger, resourceDialogMsg().operationFailed()).inline());
                         resultContainer.add(errorCode(String.valueOf(err), lines));
                         return null;
                     });

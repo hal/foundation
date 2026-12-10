@@ -26,6 +26,7 @@ import org.patternfly.filter.Filter;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.MultiSelects.setBooleanFilter;
 import static org.patternfly.component.menu.MenuContent.menuContent;
 import static org.patternfly.component.menu.MenuGroup.menuGroup;
@@ -57,22 +58,22 @@ public class ParametersReturnValueMultiSelect<T> implements IsElement<HTMLElemen
 
     ParametersReturnValueMultiSelect(Filter<T> filter) {
         filter.onChange(this::onFilterChanged);
-        this.multiSelect = multiSelect(menuToggle().text("Signature"))
+        this.multiSelect = multiSelect(menuToggle().text(filterMsg().signature()))
                 .addMenu(multiSelectGroupMenu()
                         .onMultiSelect((e, c, menuItems) -> {
                             setBooleanFilter(filter, ParametersAttribute.NAME, menuItems, ORIGIN);
                             setBooleanFilter(filter, ReturnValueAttribute.NAME, menuItems, ORIGIN);
                         })
                         .addContent(menuContent()
-                                .addGroup(menuGroup("Parameters")
+                                .addGroup(menuGroup(filterMsg().parametersGroup())
                                         .addList(menuList()
-                                                .addItem(menuItem(ParametersAttribute.NAME + "-true", "Parameters"))
-                                                .addItem(menuItem(ParametersAttribute.NAME + "-false", "No parameters"))))
+                                                .addItem(menuItem(ParametersAttribute.NAME + "-true", filterMsg().parameters()))
+                                                .addItem(menuItem(ParametersAttribute.NAME + "-false", filterMsg().noParameters()))))
                                 .addDivider()
-                                .addGroup(menuGroup("Return value")
+                                .addGroup(menuGroup(filterMsg().returnValueGroup())
                                         .addList(menuList()
-                                                .addItem(menuItem(ReturnValueAttribute.NAME + "-true", "Return value"))
-                                                .addItem(menuItem(ReturnValueAttribute.NAME + "-false", "No return value"))))));
+                                                .addItem(menuItem(ReturnValueAttribute.NAME + "-true", filterMsg().returnValue()))
+                                                .addItem(menuItem(ReturnValueAttribute.NAME + "-false", filterMsg().noReturnValue()))))));
     }
 
     @Override

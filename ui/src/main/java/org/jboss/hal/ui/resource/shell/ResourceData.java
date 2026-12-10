@@ -52,11 +52,11 @@ import elemental2.dom.HTMLElement;
 import elemental2.dom.MutationRecord;
 
 import static org.jboss.elemento.Elements.closest;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.isAttached;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.setVisible;
+import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.core.Notification.nyi;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ATTRIBUTES_ONLY;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_RUNTIME;
@@ -75,6 +75,7 @@ import static org.jboss.hal.ui.resource.shell.ResourceData.State.ERROR;
 import static org.jboss.hal.ui.resource.shell.ResourceData.State.NO_ATTRIBUTES;
 import static org.jboss.hal.ui.resource.shell.ResourceData.State.VIEW;
 import static org.jboss.hal.ui.resource.shell.ResourceDataToolbar.resourceDataToolbar;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.alert.Alert.alert;
 import static org.patternfly.component.button.Button.button;
@@ -286,27 +287,25 @@ public class ResourceData implements TypedBuilder<HTMLElement, ResourceData>, Is
 
     private void noAttributes() {
         changeState(NO_ATTRIBUTES);
-        rootContainer.add(noItems("No attributes", "This resource contains no attributes."));
+        rootContainer.add(noItems(resourceShellMsg().noAttributesTitle(), resourceShellMsg().noAttributes()));
     }
 
     private void operationError(String operation, String error) {
         changeState(ERROR);
         rootContainer.add(emptyState()
                 .status(danger)
-                .text("Operation failed")
+                .text(resourceShellMsg().operationFailedTitle())
                 .addBody(emptyStateBody()
-                        .add("Unable to view resource. Operation ")
-                        .add(code().text(operation))
-                        .add(" failed:")
+                        .add(span().html(resourceShellMsg().operationFailed(operation)))
                         .add(errorCode(error)))
                 .addFooter(emptyStateFooter()
                         .addActions(emptyStateActions()
-                                .add(button("Try again").link().onClick((e, b) -> refresh())))));
+                                .add(button(resourceShellMsg().tryAgain()).link().onClick((e, b) -> refresh())))));
     }
 
     private void metadataError() {
         changeState(ERROR);
-        rootContainer.add(error("No metadata", "Unable to view resource: No metadata found!"));
+        rootContainer.add(error(resourceShellMsg().noMetadataTitle(), resourceShellMsg().noMetadata()));
     }
 
     // ------------------------------------------------------ actions
@@ -336,12 +335,12 @@ public class ResourceData implements TypedBuilder<HTMLElement, ResourceData>, Is
                             return null;
                         })
                         .catch_(error -> {
-                            resourceForm.addAlert(alert(danger, "Update failed").inline()
+                            resourceForm.addAlert(alert(danger, resourceShellMsg().updateFailed()).inline()
                                     .addDescription(String.valueOf(error)));
                             return null;
                         });
             } else {
-                resourceForm.validationAlert("Update failed");
+                resourceForm.validationAlert(resourceShellMsg().updateFailed());
             }
         }
     }

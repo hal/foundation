@@ -27,6 +27,7 @@ import org.patternfly.filter.Filter;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.MultiSelects.setBooleanFilter;
 import static org.patternfly.component.menu.MenuContent.menuContent;
 import static org.patternfly.component.menu.MenuGroup.menuGroup;
@@ -59,7 +60,7 @@ public class ReDeExMultiSelect<T> implements IsElement<HTMLElement> {
 
     ReDeExMultiSelect(Filter<T> filter) {
         filter.onChange(this::onFilterChanged);
-        this.multiSelect = multiSelect(menuToggle().text("Status"))
+        this.multiSelect = multiSelect(menuToggle().text(filterMsg().status()))
                 .addMenu(multiSelectGroupMenu()
                         .onMultiSelect((e, c, menuItems) -> {
                             setBooleanFilter(filter, RequiredAttribute.NAME, menuItems, ORIGIN);
@@ -67,21 +68,21 @@ public class ReDeExMultiSelect<T> implements IsElement<HTMLElement> {
                             setBooleanFilter(filter, ExpressionAttribute.NAME, menuItems, ORIGIN);
                         })
                         .addContent(menuContent()
-                                .addGroup(menuGroup("Required")
+                                .addGroup(menuGroup(filterMsg().requiredGroup())
                                         .addList(menuList()
-                                                .addItem(menuItem(RequiredAttribute.NAME + "-true", "Required"))
-                                                .addItem(menuItem(RequiredAttribute.NAME + "-false", "Optional"))))
+                                                .addItem(menuItem(RequiredAttribute.NAME + "-true", filterMsg().required()))
+                                                .addItem(menuItem(RequiredAttribute.NAME + "-false", filterMsg().optional()))))
                                 .addDivider()
-                                .addGroup(menuGroup("Deprecated")
+                                .addGroup(menuGroup(filterMsg().deprecatedGroup())
                                         .addList(menuList()
-                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-true", "Deprecated"))
-                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-false", "Not deprecated"))))
+                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-true", filterMsg().deprecated()))
+                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-false", filterMsg().notDeprecated()))))
                                 .addDivider()
                                 .addGroup(menuGroup()
                                         .addList(menuList()
-                                                .addItem(menuItem(ExpressionAttribute.NAME + "-true", "Expressions allowed"))
+                                                .addItem(menuItem(ExpressionAttribute.NAME + "-true", filterMsg().expressionsAllowed()))
                                                 .addItem(menuItem(ExpressionAttribute.NAME + "-false",
-                                                        "No expressions allowed"))))));
+                                                        filterMsg().noExpressionsAllowed()))))));
     }
 
     @Override

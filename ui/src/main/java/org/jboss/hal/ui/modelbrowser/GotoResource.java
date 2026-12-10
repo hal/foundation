@@ -36,6 +36,7 @@ import static org.jboss.hal.resources.HalClasses.modelBrowser;
 import static org.jboss.hal.resources.HalClasses.results;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.component.ResourceAddressTypeahead.resourceAddressTypeahead;
+import static org.jboss.hal.ui.modelbrowser.ModelBrowserMessages.modelBrowserMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.p;
@@ -89,7 +90,7 @@ class GotoResource implements IsElement<HTMLElement> {
                 .add(overlayElement)
                 .element();
 
-        input.searchInput().input().placeholder("Goto resource");
+        input.searchInput().input().placeholder(modelBrowserMsg().gotoResourcePlaceholder());
         input.on(keydown, e -> {
             if (Key.Escape.match(e)) {
                 if (input.expanded()) {
@@ -119,7 +120,7 @@ class GotoResource implements IsElement<HTMLElement> {
                 multiple = flex().css(util("mt-md")).direction(column)
                         .addItem(flexItem()
                                 .add(content(p)
-                                        .add("The address you entered contains wildcards. Please select a resource from the list below.")))
+                                        .add(modelBrowserMsg().addressContainsWildcards())))
                         .addItem(flexItem()
                                 .flex(_1)
                                 .add(list().css(halComponent(modelBrowser, search, results))

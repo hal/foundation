@@ -63,6 +63,7 @@ public class ItemCount implements IsElement<HTMLElement> {
      *             {@link org.jboss.hal.resources.ResourceMessages}-based message instead. This factory is removed once
      *             {@code AliasManager} is migrated in #510/#511.
      */
+    // Builds the text by concatenation; kept only until AliasManager in op/console is migrated (#511).
     @Deprecated
     public static ItemCount itemCount(ObservableValue<Integer> visible, ObservableValue<Integer> total, String singular,
             String plural) {

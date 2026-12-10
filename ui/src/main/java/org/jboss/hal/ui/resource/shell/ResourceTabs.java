@@ -36,6 +36,7 @@ import elemental2.promise.Promise;
 
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.resource.shell.ResourceData.resourceData;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.tabs.Tab.tab;
 import static org.patternfly.component.tabs.TabContent.tabContent;
 import static org.patternfly.component.tabs.Tabs.tabs;
@@ -78,15 +79,15 @@ public class ResourceTabs implements IsElement<HTMLElement>, OuiaSupport<HTMLEle
 
     ResourceTabs(AddressTemplate template, Metadata metadata) {
         this.descriptors = new ArrayList<>();
-        this.descriptors.add(new TabDescriptor(Identifiers.DATA_TAB, "Data",
+        this.descriptors.add(new TabDescriptor(Identifiers.DATA_TAB, resourceShellMsg().dataTab(),
                 Promise.resolve(resourceData(template, metadata).element()), util("pt-md")));
         if (!metadata.resourceDescription().attributes().isEmpty()) {
-            this.descriptors.add(new TabDescriptor(Identifiers.ATTRIBUTES_TAB, "Attributes",
+            this.descriptors.add(new TabDescriptor(Identifiers.ATTRIBUTES_TAB, resourceShellMsg().attributesTab(),
                     Promise.resolve(new AttributesTable(metadata).element()), util("pt-md")));
         }
-        this.descriptors.add(new TabDescriptor(Identifiers.OPERATIONS_TAB, "Operations",
+        this.descriptors.add(new TabDescriptor(Identifiers.OPERATIONS_TAB, resourceShellMsg().operationsTab(),
                 Promise.resolve(new OperationsTable(template, metadata).element()), util("pt-md")));
-        this.descriptors.add(new TabDescriptor(Identifiers.CAPABILITIES_TAB, "Capabilities",
+        this.descriptors.add(new TabDescriptor(Identifiers.CAPABILITIES_TAB, resourceShellMsg().capabilitiesTab(),
                 uic().modelGraphConnection().ping()
                         .then(available -> Promise.resolve(new CapabilitiesTable(metadata, available).element())),
                 null));

@@ -66,6 +66,7 @@ import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noItems;
 import static org.jboss.hal.ui.component.StabilityLabel.stabilityLabel;
 import static org.jboss.hal.ui.navigation.Highlight.Type.ATTRIBUTE;
+import static org.jboss.hal.ui.resource.table.ResourceTableMessages.resourceTableMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.list.List.list;
 import static org.patternfly.component.list.ListItem.listItem;
@@ -111,20 +112,21 @@ public class CapabilitiesTable implements Attachable, IsElement<HTMLElement> {
                         .addRow(tr(Identifiers.CAPABILITIES_HEAD)
                                 .run(tr -> {
                                     if (modelGraphTools) {
-                                        tr.addItem(th().screenReader("Row expansion"));
+                                        tr.addItem(th().screenReader(resourceTableMsg().rowExpansionColumn()));
                                     }
                                 })
-                                .addItem(th("name").width(width60).text("Name"))
-                                .addItem(th("dynamic").width(width10).text("Dynamic"))
-                                .addItem(th("dynamic-elements").width(width30).text("Dynamic elements"))))
+                                .addItem(th("name").width(width60).text(resourceTableMsg().nameColumn()))
+                                .addItem(th("dynamic").width(width10).text(resourceTableMsg().dynamicColumn()))
+                                .addItem(th("dynamic-elements").width(width30)
+                                        .text(resourceTableMsg().dynamicElementsColumn()))))
                 .run(table -> {
                     int colspan = modelGraphTools ? 4 : 3;
                     if (metadata.resourceDescription().capabilities().isEmpty()) {
                         table.addBody(tbody().addRow(tr(Id.unique("empty"))
                                 .addItem(td().colSpan(colspan)
                                         .add(bullseye()
-                                                .add(noItems("No capabilities",
-                                                        "This resource provides no capabilities.").size((xs)))))));
+                                                .add(noItems(resourceTableMsg().noCapabilitiesTitle(),
+                                                        resourceTableMsg().noCapabilities()).size((xs)))))));
                     } else {
                         if (modelGraphTools) {
                             addBodies(metadata.resourceDescription(), metadata.resourceDescription().capabilities(), table);
@@ -172,9 +174,10 @@ public class CapabilitiesTable implements Attachable, IsElement<HTMLElement> {
                             .store(Keys.CAPABILITY_DESCRIPTION, capability)
                             .onToggle((e, tr, expanded) -> toggleReferences(capability, expanded, expandableRowContent))
                             .addItem(expandableTd())
-                            .addItem(td("Name").add(capabilityName(resource, capability)))
-                            .addItem(td("Dynamic").text(String.valueOf(capability.dynamic())))
-                            .addItem(td("Dynamic elements").add(dynamicElements(capability))))
+                            .addItem(td(resourceTableMsg().nameColumn()).add(capabilityName(resource, capability)))
+                            // true/false is shown as the DMR value, not translated
+                            .addItem(td(resourceTableMsg().dynamicColumn()).text(String.valueOf(capability.dynamic())))
+                            .addItem(td(resourceTableMsg().dynamicElementsColumn()).add(dynamicElements(capability))))
                     .addRow(expandableTr(Id.build(capability.name(), "references"))
                             .addItem(td().text(""))
                             .addItem(td().css(modifier(noPadding)).colSpan(3)
@@ -185,9 +188,9 @@ public class CapabilitiesTable implements Attachable, IsElement<HTMLElement> {
     private void addRows(ResourceDescription resource, CapabilityDescriptions capabilities, Table table) {
         table.addBody(tbody().addRows(capabilities, capability -> tr(capability.name())
                 .store(Keys.CAPABILITY_DESCRIPTION, capability)
-                .addItem(td("Name").add(capabilityName(resource, capability)))
-                .addItem(td("Dynamic").text(String.valueOf(capability.dynamic())))
-                .addItem(td("Dynamic elements").add(dynamicElements(capability)))
+                .addItem(td(resourceTableMsg().nameColumn()).add(capabilityName(resource, capability)))
+                .addItem(td(resourceTableMsg().dynamicColumn()).text(String.valueOf(capability.dynamic())))
+                .addItem(td(resourceTableMsg().dynamicElementsColumn()).add(dynamicElements(capability)))
         ));
     }
 
@@ -197,7 +200,7 @@ public class CapabilitiesTable implements Attachable, IsElement<HTMLElement> {
         if (expanded && !expandedCapabilities.contains(capability.name())) {
             double handle = DomGlobal.setTimeout(__ -> content.add(skeleton()
                     .shape(Shape.square)
-                    .screenReaderText("Loading references")), Timeouts.LOADING_TIMEOUT);
+                    .screenReaderText(resourceTableMsg().loadingReferences())), Timeouts.LOADING_TIMEOUT);
 
             loadReferences(capability).then(groups -> {
                 clearTimeout(handle);
@@ -206,20 +209,19 @@ public class CapabilitiesTable implements Attachable, IsElement<HTMLElement> {
 
                 if (groups.isEmpty()) {
                     // TODO Remove first empty td and adjust colspan from 3 to 4
-                    content.add(noItems("No references", "No references found for this capability").size(xs));
+                    content.add(noItems(resourceTableMsg().noReferencesTitle(), resourceTableMsg().noReferences()).size(xs));
                 } else {
                     content.add(table().compact().noBorders()
-                            .addCaption(tableCaption().text(
-                                    "This capability can be referenced by the following attributes and resources."))
+                            .addCaption(tableCaption().text(resourceTableMsg().referencesCaption()))
                             .addHead(thead().addRow(tr(Id.build(capability.name(), "references", "head"))
-                                    .addItem(th("attribute").text("Attribute"))
-                                    .addItem(th("resources").text("Resources"))))
+                                    .addItem(th("attribute").text(resourceTableMsg().attributeColumn()))
+                                    .addItem(th("resources").text(resourceTableMsg().resourcesColumn()))))
                             .addBody(tbody().addRows(groups.entrySet(), entry -> {
                                 String attribute = entry.getKey();
                                 List<AddressTemplate> templates = entry.getValue();
                                 return tr(Id.build(capability.name(), "references", attribute))
-                                        .addItem(td("attribute").text(attribute))
-                                        .addItem(td("resources")
+                                        .addItem(td(resourceTableMsg().attributeColumn()).text(attribute))
+                                        .addItem(td(resourceTableMsg().resourcesColumn())
                                                 .add(list().plain().addItems(templates, template ->
                                                         listItem().add(button().link().inline().text(template.toString())
                                                                 .onClick((e, b) ->

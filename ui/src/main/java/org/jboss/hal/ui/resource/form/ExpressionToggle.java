@@ -32,11 +32,13 @@ import static org.jboss.elemento.Elements.failSafeRemoveFromParent;
 import static org.jboss.hal.core.Notification.nyi;
 import static org.jboss.hal.dmr.Expression.containsExpression;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.brick.ExpressionBricks.expressionModeIcon;
 import static org.jboss.hal.ui.brick.ExpressionBricks.normalModeIcon;
 import static org.jboss.hal.ui.brick.ExpressionBricks.resolveExpressionIcon;
 import static org.jboss.hal.ui.resource.PipelineFlags.Scope.EXISTING_RESOURCE;
 import static org.jboss.hal.ui.resource.PipelineFlags.Scope.NEW_RESOURCE;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.jboss.hal.ui.resource.form.InputMode.EXPRESSION;
 import static org.jboss.hal.ui.resource.form.InputMode.NATIVE;
 import static org.patternfly.component.ValidationStatus.error;
@@ -163,8 +165,8 @@ public final class ExpressionToggle {
         failSafeRemoveFromParent(nativeContainer);
         failSafeRemoveFromParent(switchToExpressionModeTooltip);
 
-        switchToNativeModeTooltip = tooltip(By.id(switchToNativeModeId), "Switch to native mode").element();
-        resolveExpressionTooltip = tooltip(By.id(resolveExpressionId), "Resolve expression").element();
+        switchToNativeModeTooltip = tooltip(By.id(switchToNativeModeId), formMsg().switchToNativeMode()).element();
+        resolveExpressionTooltip = tooltip(By.id(resolveExpressionId), uiMsg().resolveExpression()).element();
 
         container.appendChild(expressionContainer);
         expressionContainer.appendChild(switchToNativeModeTooltip);
@@ -182,7 +184,8 @@ public final class ExpressionToggle {
         failSafeRemoveFromParent(switchToNativeModeTooltip);
         failSafeRemoveFromParent(resolveExpressionTooltip);
 
-        switchToExpressionModeTooltip = tooltip(By.id(switchToExpressionModeId), "Switch to expression mode").element();
+        switchToExpressionModeTooltip = tooltip(By.id(switchToExpressionModeId),
+                formMsg().switchToExpressionMode()).element();
         container.appendChild(nativeContainer);
         nativeContainer.appendChild(switchToExpressionModeTooltip);
 
@@ -226,7 +229,7 @@ public final class ExpressionToggle {
         }
         if (!containsExpression(textControl.value())) {
             textControl.validated(error);
-            fgc.addHelperText(helperText("The value is not a valid expression.", error));
+            fgc.addHelperText(helperText(formMsg().invalidExpression(), error));
             return false;
         }
         return true;

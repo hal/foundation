@@ -47,6 +47,7 @@ import static org.jboss.hal.resources.HalClasses.resource;
 import static org.jboss.hal.resources.HalClasses.view;
 import static org.jboss.hal.ui.brick.CodeBricks.modelNodeCode;
 import static org.jboss.hal.ui.brick.JndiBricks.renderJndiName;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.jboss.hal.ui.resource.view.CapabilityReferenceLabel.capabilityReferenceLabel;
 import static org.jboss.hal.ui.resource.view.ViewItemDefaults.NUM_LABELS;
 import static org.patternfly.component.label.LabelGroup.labelGroup;
@@ -124,7 +125,7 @@ public class DefaultViewItem extends AbstractViewItem {
             allowed.remove(attribute.value().asString());
             return labelGroup()
                     .numLabels(1)
-                    .collapsedText("Allowed values")
+                    .collapsedText(resourceShellMsg().allowedValues())
                     .addItem(Label.label("", grey).text(attribute.value().asString()))
                     .addItems(allowed, a -> Label.label(a, grey).disabled())
                     .element();

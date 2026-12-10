@@ -46,11 +46,11 @@ import org.patternfly.component.wizard.WizardStep;
 import elemental2.dom.HTMLElement;
 import elemental2.promise.Promise;
 
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.h;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.span;
+import static org.jboss.hal.core.CoreMessages.coreMsg;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ACCESS_TYPE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ADD;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.DESCRIPTION;
@@ -61,7 +61,9 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.REQUIRED;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.TYPE;
 import static org.jboss.hal.meta.WildcardResolver.Direction.LTR;
 import static org.jboss.hal.resources.HalClasses.halComponent;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.resource.dialog.ResourceDialogMessages.resourceDialogMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.alert.Alert.alert;
 import static org.patternfly.component.button.Button.button;
@@ -100,12 +102,9 @@ public class AddResourceDialogs {
                 .visitRequired()
                 .addHeader(wizardHeader()
                         .addTitle(wizardHeaderTitle().run(wht -> h(wht.textDelegate())
-                                .add("Add ")
-                                .add(code(resource))))
+                                .html(resourceDialogMsg().addNamedResourceTitle(resource))))
                         .addDescription(wizardHeaderDescription()
-                                .add("Choose where to add ")
-                                .add(code(resource))
-                                .add(" and fill in the required fields.")));
+                                .add(span().html(resourceDialogMsg().addResourceWizardDescription(resource)))));
 
         return new Promise<>((resolve, reject) -> modal().size(lg).top()
                 .addWizard(wizard
@@ -121,14 +120,12 @@ public class AddResourceDialogs {
     }
 
     private static WizardStep selectLocationStep(Wizard wizard, List<AddressTemplate> templates, String resource) {
-        return wizardStep(Identifiers.SELECT_LOCATION_STEP, "Select location")
+        return wizardStep(Identifiers.SELECT_LOCATION_STEP, resourceDialogMsg().selectLocationStep())
                 .onEnter((wzd, step) -> wzd.footer().nextButton().disabled(!wzd.context().has(Keys.FINDER_TEMPLATE)))
                 .add(stack().gutter()
                         .addItem(stackItem()
                                 .add(content(p).editorial()
-                                        .add("Please select the location where you want to add ")
-                                        .add(code(resource))
-                                        .add(".")))
+                                        .add(span().html(resourceDialogMsg().selectLocation(resource)))))
                         .addItem(stackItem().fill(true)
                                 .add(simpleList()
                                         .addItems(templates, template -> {
@@ -161,8 +158,8 @@ public class AddResourceDialogs {
     }
 
     private static WizardStep addResourceStep(Wizard wizard, String resource) {
-        return wizardStep(Identifiers.ADD_RESOURCE_STEP, "Add resource")
-                .customButtonName(next, "Add")
+        return wizardStep(Identifiers.ADD_RESOURCE_STEP, resourceDialogMsg().addResourceStep())
+                .customButtonName(next, resourceMsg().add())
                 .onEnter((wzd, step) -> {
                     AddressTemplate template = wizard.context().get(Keys.FINDER_TEMPLATE);
                     Metadata metadata = wizard.context().get(Keys.METADATA);
@@ -178,11 +175,9 @@ public class AddResourceDialogs {
                     } else {
                         step.add(emptyState()
                                 .status(danger)
-                                .text("No add operation")
+                                .text(resourceDialogMsg().noAddOperationTitle())
                                 .addBody(emptyStateBody()
-                                        .add("There's no add operation defined for ")
-                                        .add(code(template.toString()))
-                                        .add(". Please select another template.")));
+                                        .add(span().html(resourceDialogMsg().noAddOperation(template.toString())))));
                     }
                 })
                 .nextIfPromised((wzd, current, next) -> {
@@ -201,17 +196,17 @@ public class AddResourceDialogs {
         AddressTemplate resolved;
         if (singleton) {
             title = modalHeaderTitle().run(mht -> span(mht.textDelegate())
-                    .add("Add ")
-                    .add(code(resource)));
+                    .html(resourceDialogMsg().addNamedResourceTitle(resource)));
             resolved = new WildcardResolver(LTR, resource).resolve(template);
         } else {
-            title = modalHeaderTitle().run(mht -> span(mht.textDelegate())
-                    .add("Add " + Humanize.sentenceCase(template.last().key) + " ")
-                    .run(span -> {
-                        if (resource != null) {
-                            span.add(code(resource));
-                        }
-                    }));
+            String type = Humanize.sentenceCase(template.last().key);
+            title = modalHeaderTitle().run(mht -> {
+                if (resource != null) {
+                    span(mht.textDelegate()).html(resourceDialogMsg().addTypedResourceTitle(type, resource));
+                } else {
+                    span(mht.textDelegate()).text(resourceDialogMsg().addTypeTitle(type));
+                }
+            });
             resolved = AddressTemplate.of(template);
         }
         return new Promise<>((resolve, reject) -> uic().metadataRepository().lookup(resolved)
@@ -229,7 +224,7 @@ public class AddResourceDialogs {
                                         .add(div().css(halComponent(HalClasses.resource))
                                                 .add(pipelineForm)))
                                 .addFooter(modalFooter()
-                                        .addButton(button("Add").primary()
+                                        .addButton(button(resourceMsg().add()).primary()
                                                 .ouiaId(OuiaIds.ADD_BTN), (__, m) ->
                                                 addResource(resolved, pipelineForm).then(modelNode -> {
                                                     if (modelNode.isDefined()) {
@@ -238,7 +233,7 @@ public class AddResourceDialogs {
                                                     }
                                                     return null;
                                                 }))
-                                        .addButton(button("Cancel").link()
+                                        .addButton(button(resourceMsg().cancel()).link()
                                                 .ouiaId(OuiaIds.CANCEL_BTN), (__, m) -> {
                                             m.close();
                                             resolve.onInvoke(new ModelNode());
@@ -246,6 +241,7 @@ public class AddResourceDialogs {
                                 .appendToBody()
                                 .open();
                     } else {
+                        // Technical rejection reason, never shown to the user
                         reject.onInvoke("No add operation defined for " + resolved);
                     }
                     return null;
@@ -278,7 +274,7 @@ public class AddResourceDialogs {
         AttributeDescription nameDescription = metadata.resourceDescription().attributes().get(NAME);
         if (!nameDescription.isDefined()) {
             ModelNode modelNode = new ModelNode();
-            modelNode.get(DESCRIPTION).set("The name of the resource");
+            modelNode.get(DESCRIPTION).set(resourceDialogMsg().nameDescription());
             modelNode.get(TYPE).set(ModelType.STRING);
             nameDescription = new AttributeDescription(new org.jboss.hal.dmr.Property(NAME, modelNode));
         }
@@ -308,12 +304,12 @@ public class AddResourceDialogs {
             }
             return uic().crud().create(resolved, payload).catch_(error -> {
                 pipelineForm.addAlert(
-                        alert(danger, "Failed to add resource").inline()
+                        alert(danger, coreMsg().addFailedTitle()).inline()
                                 .addDescription(String.valueOf(error)));
                 return Promise.resolve(new ModelNode());
             });
         } else {
-            pipelineForm.validationAlert("Failed to add resource");
+            pipelineForm.validationAlert(coreMsg().addFailedTitle());
             return Promise.resolve(new ModelNode());
         }
     }

@@ -50,6 +50,7 @@ import static org.jboss.elemento.EventType.touchcancel;
 import static org.jboss.elemento.EventType.touchend;
 import static org.jboss.elemento.EventType.touchmove;
 import static org.jboss.elemento.EventType.touchstart;
+import static org.jboss.hal.core.CoreMessages.coreMsg;
 import static org.jboss.hal.core.Notification.error;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_SINGLETONS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_CHILDREN_TYPES_OPERATION;
@@ -57,7 +58,9 @@ import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.modelBrowser;
 import static org.jboss.hal.resources.LocalStorage.MODEL_BROWSER_TREE_WIDTH;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowserEngine.parseChildren;
+import static org.jboss.hal.ui.modelbrowser.ModelBrowserMessages.modelBrowserMsg;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowserNode.Type.RESOURCE;
 import static org.jboss.hal.ui.resource.dialog.AddResourceDialogs.addResourceModal;
 import static org.jboss.hal.ui.resource.dialog.DeleteResourceDialog.deleteResourceModal;
@@ -133,7 +136,7 @@ public class ModelBrowser implements Attachable, IsElement<HTMLElement> {
                 .add(splitter = div().css(halComponent(modelBrowser, Classes.splitter))
                         .role(separator)
                         .aria(orientation, "vertical")
-                        .aria(label, "Resize")
+                        .aria(label, modelBrowserMsg().resize())
                         .add(div().css(halComponent(modelBrowser, Classes.splitter, handle))
                                 .aria(hidden, true))
                         .element())
@@ -223,7 +226,7 @@ public class ModelBrowser implements Attachable, IsElement<HTMLElement> {
                         .param(INCLUDE_SINGLETONS, true)
                         .build();
                 uic().dispatcher().execute(operation, result -> {
-                    String name = root.isRoot() ? "Management Model" : root.last().value;
+                    String name = root.isRoot() ? uiMsg().managementModel() : root.last().value;
                     rootMbn = new ModelBrowserNode(root, name, RESOURCE);
                     List<ModelBrowserNode> children = parseChildren(rootMbn, result, true);
                     if (children.isEmpty()) {
@@ -264,7 +267,7 @@ public class ModelBrowser implements Attachable, IsElement<HTMLElement> {
                     return null;
                 })
                 .catch_(error -> {
-                    uic().notifications().send(error("Failed to delete resource", String.valueOf(error)));
+                    uic().notifications().send(error(coreMsg().deleteFailedTitle(), String.valueOf(error)));
                     return null;
                 });
     }

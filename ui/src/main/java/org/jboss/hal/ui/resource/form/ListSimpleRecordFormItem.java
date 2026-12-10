@@ -38,6 +38,8 @@ import static org.jboss.hal.core.Humanize.sentenceCase;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.recordTable;
 import static org.jboss.hal.resources.HalClasses.resource;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.jboss.hal.ui.resource.form.OperationStrategy.writeOrUndefine;
 import static org.jboss.hal.ui.resource.pipeline.ListSimpleRecordHandler.addCells;
 import static org.patternfly.component.button.Button.button;
@@ -177,7 +179,7 @@ public class ListSimpleRecordFormItem implements FormItem {
         }
         if (writable) {
             headRow.add(th("actions").css(component(Classes.table, action))
-                    .add(button().plain().icon(add()).onClick((e, b) -> openModal(-1, "Add"))));
+                    .add(button().plain().icon(add()).onClick((e, b) -> openModal(-1, resourceMsg().add()))));
         }
 
         var body = tbody();
@@ -187,9 +189,10 @@ public class ListSimpleRecordFormItem implements FormItem {
             addCells(context, attribute.listEntry(record), columns, row);
             if (writable) {
                 int rowIndex = index;
+                // "actions" is the identifier of the actions column (see th("actions") above), not a display text
                 row.add(td("actions").actions()
                         .add(button().plain().icon(edit())
-                                .onClick((e, b) -> openModal(rowIndex, "Save")))
+                                .onClick((e, b) -> openModal(rowIndex, resourceMsg().save())))
                         .add(button().plain().icon(close())
                                 .onClick((e, b) -> {
                                     currentRecords.remove(rowIndex);
@@ -211,8 +214,8 @@ public class ListSimpleRecordFormItem implements FormItem {
     private void openModal(int index, String primaryAction) {
         boolean adding = index == -1;
         String title = adding
-                ? "Add " + sentenceCase(attribute.name())
-                : "Edit " + sentenceCase(attribute.name());
+                ? formMsg().addEntryTitle(sentenceCase(attribute.name()))
+                : formMsg().editEntryTitle(sentenceCase(attribute.name()));
 
         ModelNode recordValue = adding ? new ModelNode() : currentRecords.get(index).clone();
 
@@ -251,7 +254,7 @@ public class ListSimpleRecordFormItem implements FormItem {
                                 m.close();
                             }
                         })
-                        .addButton(button("Cancel").link(), (__, m) -> m.close()))
+                        .addButton(button(resourceMsg().cancel()).link(), (__, m) -> m.close()))
                 .appendToBody()
                 .open();
     }

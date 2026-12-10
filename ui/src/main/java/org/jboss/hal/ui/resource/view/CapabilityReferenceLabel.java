@@ -37,11 +37,8 @@ import elemental2.dom.HTMLElement;
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
-import static org.jboss.elemento.Elements.br;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.span;
-import static org.jboss.elemento.Elements.strong;
 import static org.jboss.elemento.EventType.click;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.PROFILE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.SERVER_GROUP;
@@ -51,6 +48,7 @@ import static org.jboss.hal.resources.HalClasses.items;
 import static org.jboss.hal.resources.HalClasses.pickList;
 import static org.jboss.hal.resources.HalClasses.value;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.label.Label.label;
 import static org.patternfly.component.list.List.list;
@@ -106,14 +104,14 @@ class CapabilityReferenceLabel implements IsElement<HTMLElement> {
                 root.add(providedBy);
 
                 if (templates.size() == 1) {
-                    providedBy.text("provided by 1 resource");
+                    providedBy.text(resourceShellMsg().providedBy(1));
                     providedBy.on(click, e -> {
                         SelectInTree.dispatch(element(), templates.get(0));
                     });
                     root.add(tooltip(providedBy.element(), templates.get(0).toString()).element());
 
                 } else {
-                    providedBy.text("provided by " + templates.size() + " resources");
+                    providedBy.text(resourceShellMsg().providedBy(templates.size()));
                     List<AddressTemplate> ranked = rank(templates).values().stream()
                             .flatMap(List::stream)
                             .collect(toList());
@@ -121,15 +119,8 @@ class CapabilityReferenceLabel implements IsElement<HTMLElement> {
                             .add(stack().css(halComponent(pickList))
                                     .gutter()
                                     .addItem(stackItem()
-                                            .add("Attribute ")
-                                            .add(strong().text(attributeValue).element())
-                                            .add(" references the capability")
-                                            .add(br())
-                                            .add(strong().add(code().text(capability)))
-                                            .add(br())
-                                            .add("provided by ")
-                                            .add(strong().element())
-                                            .add(" resources:"))
+                                            .add(span().html(resourceShellMsg().capabilityProviders(attributeValue,
+                                                    capability, templates.size()))))
                                     .addItem(stackItem().fill()
                                             .add(list().css(halComponent(pickList, items)).plain()
                                                     .addItems(ranked, tpl -> listItem()

@@ -27,6 +27,7 @@ import org.jboss.hal.ui.Format;
 import static java.util.stream.Collectors.toList;
 import static org.jboss.hal.core.Humanize.sentenceCase;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.DEFAULT;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 
 /**
  * Validates the form as a whole by examining relationships between multiple form items. Unlike per-item validation (handled by
@@ -106,6 +107,6 @@ public interface FormValidation {
      * @return the formatted list of labels
      */
     static String labels(Collection<String> names, Grouping type) {
-        return Format.list(names.stream().map(name -> "'" + sentenceCase(name) + "'").collect(toList()), type);
+        return Format.list(names.stream().map(name -> formMsg().quotedLabel(sentenceCase(name))).collect(toList()), type);
     }
 }

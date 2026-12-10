@@ -34,7 +34,6 @@ import org.patternfly.core.OuiaSupport;
 
 import elemental2.dom.HTMLElement;
 
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.span;
@@ -42,6 +41,7 @@ import static org.jboss.hal.resources.HalClasses.content;
 import static org.jboss.hal.resources.HalClasses.detail;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.ui.UIContext.uic;
+import static org.jboss.hal.ui.modelbrowser.ModelBrowserMessages.modelBrowserMsg;
 import static org.jboss.hal.ui.resource.shell.ResourceBreadcrumb.resourceBreadcrumb;
 import static org.jboss.hal.ui.resource.shell.ResourceHeader.resourceHeader;
 import static org.jboss.hal.ui.resource.shell.ResourceList.resourceList;
@@ -105,12 +105,10 @@ class ModelBrowserDetail implements IsElement<HTMLElement>, OuiaSupport<HTMLElem
                             .run(rh -> {
                                 switch (mbn.type) {
                                     case SINGLETON_FOLDER -> rh.addHeader(span()
-                                            .add("Singleton child resources of ")
-                                            .add(code().text(mbn.name))
+                                            .html(modelBrowserMsg().singletonChildResourcesOf(mbn.name))
                                             .element());
                                     case FOLDER -> rh.addHeader(span()
-                                            .add("Child resources of ")
-                                            .add(code().text(mbn.name))
+                                            .html(modelBrowserMsg().childResourcesOf(mbn.name))
                                             .element());
                                     default -> rh.defaultHeader();
                                 }

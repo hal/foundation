@@ -18,6 +18,8 @@ package org.jboss.hal.ui.brick;
 import org.patternfly.component.emptystate.EmptyState;
 import org.patternfly.filter.Filter;
 
+import static org.jboss.hal.ui.UiMessages.uiMsg;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.emptystate.EmptyState.emptyState;
@@ -45,7 +47,7 @@ public final class EmptyStateBricks {
     public static EmptyState noResults(String body) {
         return emptyState()
                 .icon(magnifyingGlass())
-                .text("No results found")
+                .text(uiMsg().noResultsFound())
                 .addBody(emptyStateBody().text(body));
     }
 
@@ -56,9 +58,9 @@ public final class EmptyStateBricks {
      * @return an empty state component that can be further customized via the builder pattern
      */
     public static <T> EmptyState noMatch(Filter<T> filter) {
-        return noResults("No results match the filter criteria. Clear all filters and try again.")
+        return noResults(filterMsg().noFilterResults())
                 .addFooter(emptyStateFooter().addActions(emptyStateActions().add(
-                        button("Clear all filters").link().onClick((event, component) -> filter.resetAll()))));
+                        button(filterMsg().clearAllFilters()).link().onClick((event, component) -> filter.resetAll()))));
     }
 
     /**
