@@ -31,6 +31,7 @@ import static elemental2.dom.DomGlobal.clearTimeout;
 import static elemental2.dom.DomGlobal.setTimeout;
 import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.elemento.Key.Enter;
+import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.jboss.hal.resources.OuiaIds.SEARCH_FILTER;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.pagination.Pagination.pagination;
@@ -60,7 +61,7 @@ class CatalogToolbar implements IsElement<HTMLElement> {
         searchInput = searchInputGroup(Id.unique())
                 .ouiaId(SEARCH_FILTER)
                 .icon(magnifyingGlass())
-                .placeholder("Search model...")
+                .placeholder(catalogMsg().searchPlaceholder())
                 .onKeyup((event, textInputGroup, value) -> {
                     if (Enter.match(event)) {
                         controller.search(value);
@@ -78,11 +79,11 @@ class CatalogToolbar implements IsElement<HTMLElement> {
                                         .add(searchInput)))
                         .addDivider()
                         .addGroup(toolbarGroup(actionGroup)
-                                .addItem(toolbarItem().add(button().secondary().text("Clear all filters")
+                                .addItem(toolbarItem().add(button().secondary().text(catalogMsg().clearAllFilters())
                                         .onClick((e, c) -> controller.reset())))
                                 .addItem(toolbarItem().add(verify = button().secondary()
-                                        .text("Verify on server")
-                                        .progress(false, "Verifying resources")
+                                        .text(catalogMsg().verifyOnServer())
+                                        .progress(false, catalogMsg().verifyingResources())
                                         .onClick((e, c) -> controller.verifyOnServer()))))
                         .addGroup(toolbarGroup().css(modifier("align-end"))
                                 .addItem(toolbarItem().add(pagination))));

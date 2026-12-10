@@ -60,6 +60,7 @@ import static org.jboss.elemento.Elements.failSafeRemoveFromParent;
 import static org.jboss.elemento.flow.Flow.parallel;
 import static org.jboss.hal.core.Notification.error;
 import static org.jboss.hal.core.Notification.info;
+import static org.jboss.hal.op.catalog.CatalogMessages.catalogMsg;
 import static org.jboss.hal.op.catalog.VerificationStatus.DOES_NOT_EXIST;
 import static org.jboss.hal.op.catalog.VerificationStatus.EXISTS_MULTIPLE;
 import static org.jboss.hal.op.catalog.VerificationStatus.EXISTS_ONCE;
@@ -203,8 +204,8 @@ public class CatalogPage implements CatalogController, Page {
                     } else {
                         modelTree.resolveWildcards(template).then(resolved -> {
                             if (resolved.isEmpty()) {
-                                notifications.send(info("No matching resources found",
-                                        "The address " + resource + " does not resolve do any resources."));
+                                notifications.send(info(catalogMsg().noMatchingResourcesTitle(),
+                                        catalogMsg().noMatchingResources(resource)));
                             } else if (resolved.size() == 1) {
                                 goTo(result, resolved.get(0));
                             } else {
@@ -214,7 +215,8 @@ public class CatalogPage implements CatalogController, Page {
                         });
                     }
                 },
-                () -> notifications.send(error("Invalid address", "The address " + resource + " is invalid.")));
+                () -> notifications.send(error(catalogMsg().invalidAddressTitle(),
+                        catalogMsg().invalidAddress(resource))));
     }
 
     @Override
@@ -247,11 +249,12 @@ public class CatalogPage implements CatalogController, Page {
 
         if (tasks.isEmpty()) {
             toolbar.verifyDone();
-            notifications.send(info("Verification done", "All results have already been verified."));
+            notifications.send(info(catalogMsg().verificationDoneTitle(), catalogMsg().verificationDone()));
         } else {
             parallel(new FlowContext(), tasks).subscribe(context -> {
                 toolbar.verifyDone();
-                notifications.send(info("Verification complete", tasks.size() + " results verified."));
+                notifications.send(info(catalogMsg().verificationCompleteTitle(),
+                        catalogMsg().verificationComplete(tasks.size())));
             });
         }
     }
