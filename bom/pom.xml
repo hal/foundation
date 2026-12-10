@@ -125,16 +125,6 @@
             </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>hal-fnd-i18n</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>${project.groupId}</groupId>
-                <artifactId>hal-fnd-i18n-processor</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>${project.groupId}</groupId>
                 <artifactId>hal-fnd-meta</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -151,11 +141,6 @@
             <dependency>
                 <groupId>${project.groupId}</groupId>
                 <artifactId>hal-fnd-resources</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>${project.groupId}</groupId>
-                <artifactId>hal-fnd-safehtml</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

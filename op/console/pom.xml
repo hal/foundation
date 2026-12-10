@@ -51,12 +51,12 @@
             <artifactId>hal-fnd-event</artifactId>
         </dependency>
         <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>hal-fnd-i18n</artifactId>
+            <groupId>org.jboss.elemento</groupId>
+            <artifactId>elemento-i18n</artifactId>
         </dependency>
         <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>hal-fnd-i18n-processor</artifactId>
+            <groupId>org.jboss.elemento</groupId>
+            <artifactId>elemento-i18n-processor</artifactId>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -112,14 +112,6 @@
             <artifactId>junit-jupiter-api</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Required by hal-fnd-i18n-processor (ICU message validation) at compile time, and by Catalog's ICU4J
-             formatter when BootstrapMessagesTest runs on the JVM. See resources/pom.xml for why this must be declared
-             explicitly. -->
-        <dependency>
-            <groupId>com.ibm.icu</groupId>
-            <artifactId>icu4j</artifactId>
-            <scope>provided</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -166,31 +158,21 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
+                <!-- Writes target/i18n/en.json (all English texts, incl. PatternFly Java) and validates src/i18n -->
+                <groupId>org.jboss.elemento</groupId>
+                <artifactId>elemento-i18n-maven-plugin</artifactId>
+                <version>${version.elemento}</version>
+                <configuration>
+                    <catalogDirectory>${project.basedir}/src/i18n</catalogDirectory>
+                </configuration>
                 <executions>
                     <execution>
-                        <id>generate-english-catalog</id>
-                        <phase>process-classes</phase>
                         <goals>
-                            <goal>java</goal>
+                            <goal>merge-english</goal>
+                            <goal>validate-catalogs</goal>
                         </goals>
-                        <configuration>
-                            <mainClass>org.jboss.hal.i18n.tool.MergeEnglish</mainClass>
-                            <classpathScope>compile</classpathScope>
-                            <arguments>
-                                <argument>${project.build.directory}/i18n/en.json</argument>
-                            </arguments>
-                        </configuration>
                     </execution>
                 </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>${project.groupId}</groupId>
-                        <artifactId>hal-fnd-i18n-processor</artifactId>
-                        <version>${project.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
             <plugin>
                 <groupId>org.treblereel.j2cl.plugin</groupId>

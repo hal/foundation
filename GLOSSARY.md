@@ -71,14 +71,14 @@ Enum representing the four MGT node types: `resource`, `attribute`, `operation`,
 ## Message Bundle
 
 A typed Java interface that declares the user-facing texts of one module or feature, one
-method per message, with the English text attached. Its simple name is unique across the
-codebase.
+method per message, with the English text attached. All halOP bundles use the namespace
+`hal`; their simple names are unique within it.
 _Avoid_: translation bundle, L10nBundle, resource bundle
 
 ## Message Key
 
-The identifier of a message across all locales: the message bundle's simple name and the
-method name (e.g. `ResourceMessages.add`).
+The identifier of a message across all locales: the namespace, the message bundle's simple
+name and the method name (e.g. `hal.ResourceMessages.add`, or `pfj.…` for PatternFly Java).
 
 ## Message Catalog
 

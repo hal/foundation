@@ -33,5 +33,5 @@ class I18nHost {
     static String[] locales;
 
     /** Loads the catalog for the given locale, resolving to its messages keyed by message key. */
-    static native Promise<JsPropertyMap<String>> load(String locale);
+    static native Promise<JsPropertyMap<Object>> load(String locale);
 }

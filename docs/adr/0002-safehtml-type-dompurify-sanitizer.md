@@ -16,3 +16,7 @@ HTML that may enter the DOM is always typed as GWT `SafeHtml`, and HTML from unt
 - `safehtml` stays generic: it provides `Sanitizer.sanitize(html[, config])` returning `SafeHtml`. Each caller defines its own **allow-list** (`i18n` a narrow one for rich-text messages, `Marked` a broader one for Markdown).
 - Rich-text messages return `SafeHtml`. The generated code escapes arguments and sanitizes the formatted message, so a message can't reach `innerHTML` unescaped.
 - Existing `SafeHtmlUtils.htmlEscape` and `fromSafeConstant` calls stay as they are.
+
+## Update 2026-12-10: implementation moved to Elemento
+
+halOP's `safehtml` module has been replaced by `elemento-safehtml` (Elemento 2.8), which keeps the same design: `Sanitizer.sanitize(html[, config])` returns `SafeHtml`, and each caller defines its own allow-list with `SanitizerConfig`. The rich-text allow-list for messages is now part of `elemento-i18n`. DOMPurify is no longer bundled in halOP: the npm package `@elemento-java/i18n` (via `@elemento-java/safehtml`) sets up the `DOMPurify` global.

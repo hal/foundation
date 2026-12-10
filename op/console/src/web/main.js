@@ -15,8 +15,8 @@
  */
 
 // External first
-import { IntlMessageFormat } from "intl-messageformat";
-import "dompurify";
+// Sets up the IntlMessageFormat and DOMPurify globals for Elemento i18n and safehtml
+import "@elemento-java/i18n";
 import "@patternfly/patternfly/patternfly.css";
 import "@patternfly/patternfly/patternfly-addons.css";
 import "@patternfly/patternfly/patternfly-charts.css";
@@ -47,9 +47,9 @@ import "./ui.css";
 import "./universal-search.css";
 import "./vertical-tabs.css";
 
-// Message catalogs, loaded on demand by the compiled console app
+// Message catalogs (src/i18n/<locale>.json), bundled by Vite as lazy chunks. Elemento's I18n.load(requested, available,
+// loader) leaves finding and fetching catalogs to the application: LoadMessages passes these locales and this loader.
 const catalogs = import.meta.glob("../i18n/*.json", { import: "default" });
-window.IntlMessageFormat = IntlMessageFormat;
 window.halI18n = {
     locales: Object.keys(catalogs).map((path) => path.slice("../i18n/".length, -".json".length)),
     load: (locale) => catalogs[`../i18n/${locale}.json`](),

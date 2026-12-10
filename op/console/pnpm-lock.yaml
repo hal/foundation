@@ -198,18 +198,21 @@ importers:
 
   .:
     dependencies:
+      '@elemento-java/i18n':
+        specifier: 2.8.2
+        version: 2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1)
       '@patternfly-java/charts':
-        specifier: 0.17.0
-        version: 0.17.0
+        specifier: 0.18.0
+        version: 0.18.0
       '@patternfly-java/codeeditor':
-        specifier: 0.17.0
-        version: 0.17.0
+        specifier: 0.18.0
+        version: 0.18.0
       '@patternfly-java/core':
-        specifier: 0.17.0
-        version: 0.17.0(@patternfly/patternfly@6.7.0)
+        specifier: 0.18.0
+        version: 0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1))(@patternfly/patternfly@6.7.0)
       '@patternfly-java/finder':
-        specifier: 0.17.0
-        version: 0.17.0(@patternfly/patternfly@6.7.0)
+        specifier: 0.18.0
+        version: 0.18.0(@patternfly/patternfly@6.7.0)
       '@patternfly/patternfly':
         specifier: ^6.7.0
         version: 6.7.0
@@ -504,6 +507,17 @@ packages:
     resolution: {integrity: sha512-kKJ0EnP4kdGjRXfX105jmkTYVidwdIomUPyNtKkLpyqfDruU56/iKzG+Mn203jwjkrCrg0KsVEgvdzrQouSNwg==}
     engines: {node: ^20 || ^22 || ^24 || ^25 || ^26, pnpm: '>=10'}
     hasBin: true
+
+  '@elemento-java/i18n@2.8.2':
+    resolution: {integrity: sha512-bHvWdHznqQtarP5jz2qd0pf14sn5KwVp9gozN2/tABWT5msTdj0hOMdFBE/uHRVRCNdwrzq6j/Bi8uFR8MqpTQ==}
+    peerDependencies:
+      dompurify: ^3.5.1
+      intl-messageformat: ^12.2.1
+
+  '@elemento-java/safehtml@2.8.2':
+    resolution: {integrity: sha512-ZdsGVgiURC+HpzEU2agcQAtlE6QbYlUMEBQm5BL3sPjyZCzlFWCUpO3pcAWnLo2yNGFD3d07Mnpq4/oNcXqxFg==}
+    peerDependencies:
+      dompurify: ^3.5.1
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -1036,19 +1050,20 @@ packages:
     resolution: {integrity: sha512-BeFxs0TMVwJgHRbGGRsnTqgCgs3nst0VcCirPJAlxxezvJekrL321ZIpyQ5TwP3QomZtYzeL494gys/kmeM1ZQ==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  '@patternfly-java/charts@0.17.0':
-    resolution: {integrity: sha512-UjXFzfiK/XhvJ9iBI97qZ0F+ScjAxF+flqeJCjVM1ZHVN2Yz9Xx0c8ox3XOvNkEUb8IGee2p79bCla8n0ZQc/w==}
+  '@patternfly-java/charts@0.18.0':
+    resolution: {integrity: sha512-QRsM8DEUt9mcdYimOjJBvuIfXev+NfyINAiMOz3e6VAbcf3sGPeGod5SEAzQhs2ys18wXYu7XG6eYKMsQT5YFg==}
 
-  '@patternfly-java/codeeditor@0.17.0':
-    resolution: {integrity: sha512-DhA0tGZC8MthM4WuwYi/p+HvTmIBgi8Vkv16GZRvJfzkC5SU3TRm7k2Ox4nHgxMaEpzqoezOCDLknimdDD3K7w==}
+  '@patternfly-java/codeeditor@0.18.0':
+    resolution: {integrity: sha512-5IEzRNx8bfoYljCmEgo6g+QuyQ0HefxprLaHAb4gU7VRO1Y3Pnogt8Iw8sPslsHdo3SGjmAjOa2DZuN3wNyeMA==}
 
-  '@patternfly-java/core@0.17.0':
-    resolution: {integrity: sha512-k4AgKz2Raq0oJ/qUd3f7XmJcnforns1OubASz6YDgzUmMXojqmayV2yIKj057KSGCXl1HdUq1A7zB4VpaUVfEQ==}
+  '@patternfly-java/core@0.18.0':
+    resolution: {integrity: sha512-ivSy3DEim1i+BZhmP5Wt9GxDcLFD+5mOxZJMxxKQmBhr8B8l/4bWI9NmkFecG/x7zCL6ef2hRIf4nYv3NMmb7Q==}
     peerDependencies:
+      '@elemento-java/i18n': ^2.8.1
       '@patternfly/patternfly': ^6.6.1
 
-  '@patternfly-java/finder@0.17.0':
-    resolution: {integrity: sha512-LqRrmY7ZuV6WjwbYilirZJOSzpS62zkOXBISMdX+kC6jxEoho/58gEtMRYlsseyemEomHb/VYOE013UXhCdytA==}
+  '@patternfly-java/finder@0.18.0':
+    resolution: {integrity: sha512-K0wkr/XSqoIuXXy+/Uk9OWz7kJOPvvFMIsla6BZDQSZkaTOcWEllXa597shN4l1woKeKFHrcejhDqFAEFmL+Ww==}
     peerDependencies:
       '@patternfly/patternfly': ^6.6.1
 
@@ -3035,6 +3050,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1)':
+    dependencies:
+      '@elemento-java/safehtml': 2.8.2(dompurify@3.5.1)
+      dompurify: 3.5.1
+      intl-messageformat: 12.2.1
+
+  '@elemento-java/safehtml@2.8.2(dompurify@3.5.1)':
+    dependencies:
+      dompurify: 3.5.1
+
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
 
@@ -3404,7 +3429,7 @@ snapshots:
 
   '@oxlint/plugins@1.96.0': {}
 
-  '@patternfly-java/charts@0.17.0':
+  '@patternfly-java/charts@0.18.0':
     dependencies:
       '@patternfly/react-charts': 8.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(victory-area@37.4.1(react@19.3.1))(victory-axis@37.4.1(react@19.3.1))(victory-bar@37.4.1(react@19.3.1))(victory-box-plot@37.4.1(react@19.3.1))(victory-chart@37.4.1(react@19.3.1))(victory-core@37.4.1(react@19.3.1))(victory-create-container@37.4.1(react@19.3.1))(victory-cursor-container@37.4.1(react@19.3.1))(victory-group@37.4.1(react@19.3.1))(victory-legend@37.4.1(react@19.3.1))(victory-line@37.4.1(react@19.3.1))(victory-pie@37.4.1(react@19.3.1))(victory-scatter@37.4.1(react@19.3.1))(victory-stack@37.4.1(react@19.3.1))(victory-tooltip@37.4.1(react@19.3.1))(victory-voronoi-container@37.4.1(react@19.3.1))(victory-zoom-container@37.4.1(react@19.3.1))
       '@patternfly/react-styles': 6.7.0
@@ -3435,7 +3460,7 @@ snapshots:
     transitivePeerDependencies:
       - echarts
 
-  '@patternfly-java/codeeditor@0.17.0':
+  '@patternfly-java/codeeditor@0.18.0':
     dependencies:
       '@codemirror/lang-angular': 0.1.4
       '@codemirror/lang-cpp': 6.0.3
@@ -3464,11 +3489,12 @@ snapshots:
       '@lezer/highlight': 1.2.5
       codemirror: 6.0.2
 
-  '@patternfly-java/core@0.17.0(@patternfly/patternfly@6.7.0)':
+  '@patternfly-java/core@0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1))(@patternfly/patternfly@6.7.0)':
     dependencies:
+      '@elemento-java/i18n': 2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1)
       '@patternfly/patternfly': 6.7.0
 
-  '@patternfly-java/finder@0.17.0(@patternfly/patternfly@6.7.0)':
+  '@patternfly-java/finder@0.18.0(@patternfly/patternfly@6.7.0)':
     dependencies:
       '@patternfly/patternfly': 6.7.0
 

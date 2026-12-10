@@ -16,14 +16,14 @@
 package org.jboss.hal.op.bootstrap;
 
 import org.gwtproject.safehtml.shared.SafeHtml;
-import org.jboss.hal.i18n.Message;
-import org.jboss.hal.i18n.MessageBundle;
+import org.jboss.elemento.i18n.Message;
+import org.jboss.elemento.i18n.MessageBundle;
 
 /**
  * Messages used by {@link BootstrapErrorElement} to render bootstrap failures, and by {@link org.jboss.hal.op.Main} to
  * notify the user when the requested locale's translations could not be loaded.
  */
-@MessageBundle
+@MessageBundle(namespace = "hal")
 public interface BootstrapMessages {
 
     /** @return the singleton instance of this bundle. */
