@@ -38,6 +38,7 @@ import elemental2.promise.Promise;
 
 import static java.util.Arrays.asList;
 import static org.jboss.elemento.flow.Flow.parallel;
+import static org.jboss.hal.core.CoreMessages.coreMsg;
 import static org.jboss.hal.core.Humanize.capitalCase;
 import static org.jboss.hal.core.Notification.error;
 import static org.jboss.hal.core.Notification.success;
@@ -90,12 +91,11 @@ public class CrudOperations {
         return dispatcher.execute(operation)
                 .then(__ -> {
                     resource.get(NAME).set(template.last().value);
-                    notifications.send(success("Resource added", typeName(template) + " has been successfully added."));
+                    notifications.send(success(coreMsg().resourceAddedTitle(), coreMsg().resourceAdded(typeName(template))));
                     return Promise.resolve(resource);
                 })
                 .catch_(error -> {
-                    notifications.send(error("Failed to add resource",
-                            "An error occurred while adding " + typeName(template) + ".")
+                    notifications.send(error(coreMsg().addFailedTitle(), coreMsg().addFailed(typeName(template)))
                             .details(String.valueOf(error), true));
                     return null;
                 });
@@ -117,17 +117,16 @@ public class CrudOperations {
             return dispatcher.execute(composite)
                     .then(result -> {
                         notifications.send(
-                                success("Update successful", typeName(template) + " has been successfully updated."));
+                                success(coreMsg().resourceUpdatedTitle(), coreMsg().resourceUpdated(typeName(template))));
                         return Promise.resolve(result);
                     })
                     .catch_(error -> {
-                        notifications.send(error("Failed to update resource",
-                                "An error occurred while updating " + typeName(template) + ".")
+                        notifications.send(error(coreMsg().updateFailedTitle(), coreMsg().updateFailed(typeName(template)))
                                 .details(String.valueOf(error), true));
                         return null;
                     });
         } else {
-            notifications.send(warning("Not modified", typeName(template) + " has not been modified."));
+            notifications.send(warning(coreMsg().notModifiedTitle(), coreMsg().notModified(typeName(template))));
             return Promise.resolve(new CompositeResult(new ModelNode()));
         }
     }
@@ -147,8 +146,7 @@ public class CrudOperations {
         return dispatcher.execute(operation)
                 .then(Promise::resolve)
                 .catch_(error -> {
-                    notifications.send(error("Failed to read resource",
-                            "An error occurred while reading " + typeName(template) + ".")
+                    notifications.send(error(coreMsg().readFailedTitle(), coreMsg().readFailed(typeName(template)))
                             .details(String.valueOf(error), true));
                     return null;
                 });
@@ -176,8 +174,7 @@ public class CrudOperations {
                     return Promise.resolve(tuple(resource, metadata));
                 })
                 .catch_(error -> {
-                    notifications.send(error("Failed to read resource",
-                            "An error occurred while reading " + typeName(template) + ".")
+                    notifications.send(error(coreMsg().readFailedTitle(), coreMsg().readFailed(typeName(template)))
                             .details(String.valueOf(error), true));
                     return null;
                 });
@@ -195,12 +192,12 @@ public class CrudOperations {
         Operation operation = new Operation.Builder(template.resolve(statementContext), REMOVE).build();
         return dispatcher.execute(operation)
                 .then(result -> {
-                    notifications.send(success("Resource deleted", typeName(template) + " has been successfully deleted."));
+                    notifications.send(
+                            success(coreMsg().resourceDeletedTitle(), coreMsg().resourceDeleted(typeName(template))));
                     return Promise.resolve(result);
                 })
                 .catch_(error -> {
-                    notifications.send(error("Failed to delete resource",
-                            "An error occurred while deleting " + typeName(template) + ".")
+                    notifications.send(error(coreMsg().deleteFailedTitle(), coreMsg().deleteFailed(typeName(template)))
                             .details(String.valueOf(error), true));
                     return null;
                 });
@@ -211,7 +208,7 @@ public class CrudOperations {
     private String typeName(AddressTemplate template) {
         AddressTemplate resolvedTemplate = new StatementContextResolver(statementContext).resolve(template);
         String type = resolvedTemplate.last().key;
-        String failSafeType = type == null ? "Management model" : capitalCase(type);
+        String failSafeType = type == null ? coreMsg().managementModel() : capitalCase(type);
         String name = resolvedTemplate.last().value;
         return name != null ? failSafeType + " " + name : failSafeType;
     }

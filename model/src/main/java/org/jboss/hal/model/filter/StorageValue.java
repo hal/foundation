@@ -17,6 +17,8 @@ package org.jboss.hal.model.filter;
 
 import java.util.List;
 
+import static org.jboss.hal.model.ModelMessages.modelMsg;
+
 /**
  * Represents a storage type filter value with a display label.
  */
@@ -24,8 +26,8 @@ public class StorageValue {
 
     /** Returns all predefined storage type filter values. */
     public static List<StorageValue> storageValues() {
-        return List.of(new StorageValue(StorageAttribute.NAME, "Configuration", "configuration"),
-                new StorageValue(StorageAttribute.NAME, "Runtime", "runtime"));
+        return List.of(new StorageValue(StorageAttribute.NAME, modelMsg().storageConfiguration(), "configuration"),
+                new StorageValue(StorageAttribute.NAME, modelMsg().storageRuntime(), "runtime"));
     }
 
     /** Unique identifier combining the filter attribute name and the value. */

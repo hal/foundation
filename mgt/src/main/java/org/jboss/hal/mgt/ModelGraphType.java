@@ -15,22 +15,22 @@
  */
 package org.jboss.hal.mgt;
 
+import static org.jboss.hal.mgt.MgtMessages.mgtMsg;
+
+/** The result types of the model graph, as used by the search and catalog APIs. */
 public enum ModelGraphType {
 
-    ALL("all", "All", "All"),
-    RESOURCE("resource", "Resource", "Resources"),
-    ATTRIBUTE("attribute", "Attribute", "Attributes"),
-    OPERATION("operation", "Operation", "Operations"),
-    CAPABILITY("capability", "Capability", "Capabilities");
+    ALL("all"),
+    RESOURCE("resource"),
+    ATTRIBUTE("attribute"),
+    OPERATION("operation"),
+    CAPABILITY("capability");
 
+    /** The type as used by the MGT REST API. */
     public final String type;
-    public final String singular;
-    public final String plural;
 
-    ModelGraphType(String type, String singular, String plural) {
+    ModelGraphType(String type) {
         this.type = type;
-        this.singular = singular;
-        this.plural = plural;
     }
 
     public static ModelGraphType of(String type) {
@@ -40,5 +40,22 @@ public enum ModelGraphType {
             }
         }
         return null;
+    }
+
+    /** Returns the localized label of this type, e.g. "Resources". */
+    public String label() {
+        switch (this) {
+            case RESOURCE:
+                return mgtMsg().typeResources();
+            case ATTRIBUTE:
+                return mgtMsg().typeAttributes();
+            case OPERATION:
+                return mgtMsg().typeOperations();
+            case CAPABILITY:
+                return mgtMsg().typeCapabilities();
+            case ALL:
+            default:
+                return mgtMsg().typeAll();
+        }
     }
 }

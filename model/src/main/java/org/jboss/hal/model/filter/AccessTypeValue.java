@@ -17,6 +17,8 @@ package org.jboss.hal.model.filter;
 
 import java.util.List;
 
+import static org.jboss.hal.model.ModelMessages.modelMsg;
+
 /**
  * Represents an access type filter value with a display label.
  */
@@ -24,9 +26,9 @@ public class AccessTypeValue {
 
     /** Returns all predefined access type filter values. */
     public static List<AccessTypeValue> accessTypeValues() {
-        return List.of(new AccessTypeValue(AccessTypeAttribute.NAME, "Read-write", "read-write"),
-                new AccessTypeValue(AccessTypeAttribute.NAME, "Read-only", "read-only"),
-                new AccessTypeValue(AccessTypeAttribute.NAME, "Metric", "metric"));
+        return List.of(new AccessTypeValue(AccessTypeAttribute.NAME, modelMsg().accessTypeReadWrite(), "read-write"),
+                new AccessTypeValue(AccessTypeAttribute.NAME, modelMsg().accessTypeReadOnly(), "read-only"),
+                new AccessTypeValue(AccessTypeAttribute.NAME, modelMsg().accessTypeMetric(), "metric"));
     }
 
     /** Unique identifier combining the filter attribute name and the value. */
