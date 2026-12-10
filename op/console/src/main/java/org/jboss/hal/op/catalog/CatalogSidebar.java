@@ -73,7 +73,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
         this.verticalTabs = verticalTabs();
 
         for (ModelGraphType type : ModelGraphType.values()) {
-            VerticalTab vt = verticalTab(type.type, type.plural)
+            VerticalTab vt = verticalTab(type.type, type.label())
                     .store(MODEL_GRAPH_TYPE_KEY, type);
             if (type != ModelGraphType.ALL) {
                 vt.style("margin-block-start", 0);
@@ -173,7 +173,7 @@ class CatalogSidebar implements IsElement<HTMLElement>, OuiaSupport<HTMLElement,
                     case OPERATION -> facets.type.operation;
                     case CAPABILITY -> facets.type.capability;
                 };
-                vt.disabled(count == 0).text(type.plural + " (" + Format.number(count) + ")");
+                vt.disabled(count == 0).text(type.label() + " (" + Format.number(count) + ")");
             }
         }
     }
