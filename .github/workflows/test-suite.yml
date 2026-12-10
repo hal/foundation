@@ -41,32 +41,25 @@ jobs:
           password: ${{ secrets.QUAY_ROBOT_TOKEN }}
       - name: Build multi-arch image
         run: |
+          LABELS=(
+            --label maintainer=hpehl@redhat.com
+            --label org.opencontainers.image.authors=hpehl@redhat.com
+            --label "org.opencontainers.image.description=HAL console on premise (test-suite)"
+            --label org.opencontainers.image.licenses=Apache-2.0
+            --label org.opencontainers.image.source=https://github.com/hal/foundation
+            --label "org.opencontainers.image.title=HAL On Premise"
+            --label org.opencontainers.image.url=https://hal.github.io
+            --label "org.opencontainers.image.vendor=Red Hat"
+          )
+
           podman manifest create quay.io/halconsole/hal-op:test-suite
-          podman build \
-            --platform linux/amd64 \
-            --manifest quay.io/halconsole/hal-op:test-suite \
-            --label maintainer=hpehl@redhat.com \
-            --label org.opencontainers.image.authors=hpehl@redhat.com \
-            --label org.opencontainers.image.description="HAL console on premise (test-suite)" \
-            --label org.opencontainers.image.licenses=Apache-2.0 \
-            --label org.opencontainers.image.source=https://github.com/hal/foundation \
-            --label org.opencontainers.image.title="HAL On Premise" \
-            --label org.opencontainers.image.url=https://hal.github.io \
-            --label org.opencontainers.image.vendor="Red Hat" \
-            -f op/test-suite/src/main/docker/Dockerfile.jvm \
-            op/test-suite
-          podman build \
-            --platform linux/arm64 \
-            --manifest quay.io/halconsole/hal-op:test-suite \
-            --label maintainer=hpehl@redhat.com \
-            --label org.opencontainers.image.authors=hpehl@redhat.com \
-            --label org.opencontainers.image.description="HAL console on premise (test-suite)" \
-            --label org.opencontainers.image.licenses=Apache-2.0 \
-            --label org.opencontainers.image.source=https://github.com/hal/foundation \
-            --label org.opencontainers.image.title="HAL On Premise" \
-            --label org.opencontainers.image.url=https://hal.github.io \
-            --label org.opencontainers.image.vendor="Red Hat" \
-            -f op/test-suite/src/main/docker/Dockerfile.jvm \
-            op/test-suite
+          for arch in amd64 arm64; do
+            podman build \
+              --platform "linux/${arch}" \
+              --manifest quay.io/halconsole/hal-op:test-suite \
+              "${LABELS[@]}" \
+              -f op/test-suite/src/main/docker/Dockerfile.jvm \
+              op/test-suite
+          done
       - name: Push test-suite image
         run: podman manifest push quay.io/halconsole/hal-op:test-suite

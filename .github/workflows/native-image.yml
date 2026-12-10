@@ -1,18 +1,41 @@
-name: Rebuild Native Image
+name: Native Image
+
+# Builds the native halOP binaries for amd64 and arm64 and pushes a multi-arch
+# image to quay.io/halconsole/hal-op.
+#
+# With a version, it builds the tag v<version> and pushes the image as 'latest'
+# and '<version>'. Without a version, it builds the current ref and pushes the
+# image as 'latest' only.
+#
+# Called by the release workflow, but can also be triggered manually.
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version (without v prefix, e.g. 0.6.1). Leave empty to build the current ref.'
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version (without v prefix, e.g. 0.6.1)'
-        required: true
+        description: 'Version (without v prefix, e.g. 0.6.1). Leave empty to build the current ref.'
+        required: false
         type: string
+        default: ''
 
 permissions:
   contents: write
 
+env:
+  IMAGE: quay.io/halconsole/hal-op
+  # An empty ref makes actions/checkout use the ref that triggered the workflow
+  REF: ${{ inputs.version != '' && format('v{0}', inputs.version) || '' }}
+
 jobs:
-  build-native-image:
+  build-native-binary:
+    name: Build Native Binary
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -22,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: v${{ inputs.version }}
+          ref: ${{ env.REF }}
       - uses: actions/setup-java@v6.3.0
         with:
           java-version: 25
@@ -40,12 +63,13 @@ jobs:
           retention-days: 1
 
   build-image:
-    needs: build-native-image
+    name: Build Image
+    needs: build-native-binary
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: v${{ inputs.version }}
+          ref: ${{ env.REF }}
       - uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
@@ -64,41 +88,38 @@ jobs:
           username: ${{ secrets.QUAY_USERNAME }}
           password: ${{ secrets.QUAY_ROBOT_TOKEN }}
       - name: Build multi-arch image
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${{ inputs.version }}"
+          LABELS=(
+            --label maintainer=hpehl@redhat.com
+            --label org.opencontainers.image.authors=hpehl@redhat.com
+            --label "org.opencontainers.image.description=HAL console on premise"
+            --label org.opencontainers.image.licenses=Apache-2.0
+            --label org.opencontainers.image.source=https://github.com/hal/foundation
+            --label "org.opencontainers.image.title=HAL On Premise"
+            --label org.opencontainers.image.url=https://hal.github.io
+            --label "org.opencontainers.image.vendor=Red Hat"
+          )
+          if [ -n "${VERSION}" ]; then
+            LABELS+=(--label "org.opencontainers.image.revision=${VERSION}")
+          fi
 
-          podman manifest create quay.io/halconsole/hal-op:latest
-          podman build \
-            --platform linux/amd64 \
-            --manifest quay.io/halconsole/hal-op:latest \
-            --label maintainer=hpehl@redhat.com \
-            --label org.opencontainers.image.authors=hpehl@redhat.com \
-            --label org.opencontainers.image.description="HAL console on premise" \
-            --label org.opencontainers.image.licenses=Apache-2.0 \
-            --label org.opencontainers.image.revision="${VERSION}" \
-            --label org.opencontainers.image.source=https://github.com/hal/foundation \
-            --label org.opencontainers.image.title="HAL On Premise" \
-            --label org.opencontainers.image.url=https://hal.github.io \
-            --label org.opencontainers.image.vendor="Red Hat" \
-            --build-arg BINARY_PATH=target/native-amd64 \
-            -f op/standalone/src/main/docker/Dockerfile.native-micro \
-            op/standalone
-          podman build \
-            --platform linux/arm64 \
-            --manifest quay.io/halconsole/hal-op:latest \
-            --label maintainer=hpehl@redhat.com \
-            --label org.opencontainers.image.authors=hpehl@redhat.com \
-            --label org.opencontainers.image.description="HAL console on premise" \
-            --label org.opencontainers.image.licenses=Apache-2.0 \
-            --label org.opencontainers.image.revision="${VERSION}" \
-            --label org.opencontainers.image.source=https://github.com/hal/foundation \
-            --label org.opencontainers.image.title="HAL On Premise" \
-            --label org.opencontainers.image.url=https://hal.github.io \
-            --label org.opencontainers.image.vendor="Red Hat" \
-            --build-arg BINARY_PATH=target/native-arm64 \
-            -f op/standalone/src/main/docker/Dockerfile.native-micro \
-            op/standalone
+          podman manifest create "${IMAGE}:latest"
+          for arch in amd64 arm64; do
+            podman build \
+              --platform "linux/${arch}" \
+              --manifest "${IMAGE}:latest" \
+              "${LABELS[@]}" \
+              --build-arg "BINARY_PATH=target/native-${arch}" \
+              -f op/standalone/src/main/docker/Dockerfile.native-micro \
+              op/standalone
+          done
 
-          podman tag quay.io/halconsole/hal-op:latest quay.io/halconsole/hal-op:${VERSION}
-          podman manifest push quay.io/halconsole/hal-op:latest
-          podman manifest push quay.io/halconsole/hal-op:${VERSION}
+          if [ -n "${VERSION}" ]; then
+            podman tag "${IMAGE}:latest" "${IMAGE}:${VERSION}"
+          fi
+          podman manifest push "${IMAGE}:latest"
+          if [ -n "${VERSION}" ]; then
+            podman manifest push "${IMAGE}:${VERSION}"
+          fi
