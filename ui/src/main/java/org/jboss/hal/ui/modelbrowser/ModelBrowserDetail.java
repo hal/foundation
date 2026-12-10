@@ -19,14 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jboss.elemento.IsElement;
-import org.jboss.elemento.flow.Flow;
-import org.jboss.elemento.flow.FlowContext;
-import org.jboss.elemento.flow.Task;
 import org.jboss.hal.meta.AddressTemplate;
-import org.jboss.hal.meta.Metadata;
 import org.jboss.hal.resources.Dataset;
-import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.resources.HalClasses;
+import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.ui.modelbrowser.ModelBrowserEvents.AddResource;
 import org.jboss.hal.ui.modelbrowser.ModelBrowserEvents.DeleteResource;
 import org.jboss.hal.ui.modelbrowser.ModelBrowserEvents.SelectInTree;
@@ -34,12 +30,10 @@ import org.jboss.hal.ui.navigation.Highlight;
 import org.jboss.hal.ui.resource.shell.ResourceHeader;
 import org.jboss.hal.ui.resource.shell.ResourceList.ChildResource;
 import org.jboss.hal.ui.resource.shell.ResourceShell;
-import org.jboss.hal.ui.resource.shell.ResourceTabs;
 import org.patternfly.core.OuiaSupport;
 
 import elemental2.dom.HTMLElement;
 
-import static java.util.Arrays.asList;
 import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;

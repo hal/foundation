@@ -15,8 +15,6 @@
  */
 package org.jboss.hal.mgt;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import org.jboss.hal.env.Version;

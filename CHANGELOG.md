@@ -17,6 +17,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The Homebrew formula moved to [hal/homebrew-tap](https://github.com/hal/homebrew-tap): `brew install hal/tap/hal-op`. The formula and the JBang catalog now update themselves after a release, so the release no longer needs personal access tokens
 - Number, duration and date formatting, and the `locale` parameter of `read-resource-description` operations, now follow the browser language (or the `locale` setting) instead of always using `en` ([#508](https://github.com/hal/foundation/issues/508))
+- Use Elemento's i18n and safehtml modules instead of halOP's own `safehtml`, `i18n` and `i18n-processor` modules. Message keys now have the namespace `hal` (e.g. `hal.ResourceMessages.save`), and translation catalogs can also translate the texts of PatternFly Java (`pfj.*`) ([#520](https://github.com/hal/foundation/issues/520))
 
 ### Fixed
 
@@ -30,11 +31,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Switch to the `org.treblereel.j2cl.plugin:j2cl-maven-plugin` 0.24.3 (previously `org.kie.j2cl.tools` 0.23.9)
 - Bump Crysknife to 0.12
-- Bump Elemento to 2.6.0
-- Bump PatternFly Java to 0.17.0 (Maven and npm) and add the PatternFly Java code editor package
+- Bump Elemento to 2.8.2
+- Bump PatternFly Java to 0.18.0 (Maven and npm) and add the PatternFly Java code editor package
 - Bump the feature pack to WildFly 42.0.1.Final and WildFly Galleon plugins 8.2.4.Final
 - Bump Vite+ to 1.9.0 (Vite+ core 8.4.0)
-- Bump Node.js to v26.14.0, pnpm to 12.25.1, and npm dependencies
+- Bump Node.js to v26.15.0, pnpm to 12.28.0, and npm dependencies
 
 ## [0.6.7] - 2026-11-27
 

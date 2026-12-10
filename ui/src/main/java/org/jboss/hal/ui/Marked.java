@@ -16,7 +16,7 @@
 package org.jboss.hal.ui;
 
 import org.gwtproject.safehtml.shared.SafeHtml;
-import org.jboss.hal.safehtml.Sanitizer;
+import org.jboss.elemento.safehtml.Sanitizer;
 
 import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsType;

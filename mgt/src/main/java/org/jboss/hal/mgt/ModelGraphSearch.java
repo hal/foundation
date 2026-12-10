@@ -24,7 +24,6 @@ import elemental2.promise.Promise;
 
 import static elemental2.core.Global.encodeURIComponent;
 
-
 /**
  * Queries the MGT search API for resources, attributes, operations, and capabilities matching a given term.
  */

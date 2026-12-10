@@ -24,7 +24,6 @@ import elemental2.promise.Promise;
 
 import static elemental2.core.Global.encodeURIComponent;
 
-
 /**
  * Fetches capability reference data from the MGT capability-references API.
  */

@@ -35,20 +35,12 @@
 
     <dependencies>
         <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>hal-fnd-i18n</artifactId>
+            <groupId>org.jboss.elemento</groupId>
+            <artifactId>elemento-i18n</artifactId>
         </dependency>
         <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>hal-fnd-i18n-processor</artifactId>
-            <scope>provided</scope>
-        </dependency>
-        <!-- Required by hal-fnd-i18n-processor (ICU message validation) at compile time. Declared explicitly because
-             the transitive icu4j dependency of hal-fnd-i18n (provided) wins dependency mediation over the one from
-             hal-fnd-i18n-processor (compile), which would otherwise drop it from the classpath entirely. -->
-        <dependency>
-            <groupId>com.ibm.icu</groupId>
-            <artifactId>icu4j</artifactId>
+            <groupId>org.jboss.elemento</groupId>
+            <artifactId>elemento-i18n-processor</artifactId>
             <scope>provided</scope>
         </dependency>
     </dependencies>

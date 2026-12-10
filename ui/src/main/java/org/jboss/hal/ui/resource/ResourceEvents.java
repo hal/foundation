@@ -21,7 +21,6 @@ import org.jboss.hal.event.UIEvent;
 import org.jboss.hal.meta.AddressTemplate;
 
 import elemental2.dom.CustomEvent;
-import elemental2.dom.CustomEventInit;
 import elemental2.dom.HTMLElement;
 
 /**

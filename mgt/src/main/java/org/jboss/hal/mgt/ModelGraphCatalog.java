@@ -25,7 +25,6 @@ import elemental2.promise.Promise;
 import jsinterop.base.Js;
 import jsinterop.base.JsPropertyMap;
 
-
 /**
  * Queries the MGT catalog API for faceted search across resources, attributes, operations, and capabilities.
  */

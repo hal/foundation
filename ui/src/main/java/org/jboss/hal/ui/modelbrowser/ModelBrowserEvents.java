@@ -19,8 +19,6 @@ import java.util.function.Consumer;
 
 import org.jboss.hal.event.UIEvent;
 import org.jboss.hal.meta.AddressTemplate;
-import org.jboss.hal.ui.navigation.Highlight;
-import org.jboss.hal.ui.navigation.Selection;
 
 import elemental2.dom.CustomEvent;
 import elemental2.dom.HTMLElement;

@@ -15,13 +15,13 @@
  */
 package org.jboss.hal.resources;
 
-import org.jboss.hal.i18n.Message;
-import org.jboss.hal.i18n.MessageBundle;
+import org.jboss.elemento.i18n.Message;
+import org.jboss.elemento.i18n.MessageBundle;
 
 /**
  * Messages shared across resource related UI components, such as toolbars and item counts.
  */
-@MessageBundle
+@MessageBundle(namespace = "hal")
 public interface ResourceMessages {
 
     /** @return the singleton instance of this bundle. */
