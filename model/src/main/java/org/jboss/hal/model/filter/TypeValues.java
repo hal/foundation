@@ -21,6 +21,7 @@ import java.util.Objects;
 import org.jboss.hal.dmr.ModelType;
 
 import static java.util.stream.Collectors.joining;
+import static org.jboss.hal.model.ModelMessages.modelMsg;
 
 /**
  * Represents a value type filter entry consisting of a DMR {@link ModelType} and a display label.
@@ -29,10 +30,11 @@ public class TypeValues {
 
     /** Returns all predefined type filter values. */
     public static List<TypeValues> typeValues() {
+        // The DMR type names are technical terms and not translated, only the label for all numeric types is.
         return List.of(
                 new TypeValues("Boolean", ModelType.BOOLEAN),
                 new TypeValues("Bytes", ModelType.BYTES),
-                new TypeValues("Numeric", List.of(
+                new TypeValues(modelMsg().typeNumeric(), List.of(
                         ModelType.INT,
                         ModelType.LONG,
                         ModelType.DOUBLE,

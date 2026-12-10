@@ -36,4 +36,15 @@ class BootstrapMessagesTest {
         assertEquals("The management interface <code>prod</code> was not found.",
                 bootstrapMsg().noEndpointFound("prod").asString());
     }
+
+
+    @Test
+    void browserTitleContainsInstanceName() {
+        assertEquals("prod | Management Console", bootstrapMsg().browserTitle("prod"));
+    }
+
+    @Test
+    void browserFallbackTitle() {
+        assertEquals("HAL Management Console", bootstrapMsg().browserFallbackTitle());
+    }
 }

@@ -25,6 +25,7 @@ import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 
 import static org.jboss.elemento.Id.uuid;
+import static org.jboss.hal.core.CoreMessages.coreMsg;
 import static org.jboss.hal.core.NotificationDetails.notificationDetails;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.Severity.info;
@@ -71,7 +72,7 @@ public class Notification {
     /** Creates a "not yet implemented" informational notification. */
     @JsOverlay
     public static Notification nyi() {
-        return notification(info, "Not yet implemented", "This feature is not yet implemented");
+        return notification(info, coreMsg().notYetImplementedTitle(), coreMsg().notYetImplemented());
     }
 
     @JsOverlay

@@ -84,4 +84,13 @@ public interface BootstrapMessages {
     /** Description of the notification shown when the requested locale's translations could not be loaded. */
     @Message("The translations for {locale} could not be loaded. The console is shown in English.")
     String translationsUnavailableDescription(String locale);
+
+
+    /** Default browser tab title. {name} is the name of the WildFly instance. */
+    @Message("{name} | Management Console")
+    String browserTitle(String name);
+
+    /** Browser tab title used if the instance name or a placeholder of a custom title is unknown. */
+    @Message("HAL Management Console")
+    String browserFallbackTitle();
 }

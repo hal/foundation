@@ -24,11 +24,11 @@ import org.jboss.elemento.flow.Task;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.env.Environment;
 import org.jboss.hal.env.Settings;
-import org.jboss.hal.resources.Names;
 
 import elemental2.promise.Promise;
 
 import static elemental2.dom.DomGlobal.document;
+import static org.jboss.hal.op.bootstrap.BootstrapMessages.bootstrapMsg;
 
 /**
  * Bootstrap task that sets the browser document title. Supports placeholders in the title setting: {@code %n} for the
@@ -54,22 +54,28 @@ class SetTitle implements Task<FlowContext> {
     @Override
     public Promise<FlowContext> apply(FlowContext context) {
         String title = settings.get(Settings.Key.TITLE).value();
-        if (title != null && !title.isEmpty()) {
-            for (Map.Entry<String, Supplier<String>> entry : data.entrySet()) {
-                if (title.contains(entry.getKey())) {
-                    String value = entry.getValue().get();
-                    if (value != null && !value.isEmpty()) {
-                        title = title.replace(entry.getKey(), value);
-                    } else {
-                        logger.error("Value for placeholder '%s' in custom title is undefined. " +
-                                "Fall back to built in title.", entry.getKey());
-                        title = Names.BROWSER_FALLBACK_TITLE;
-                        break;
-                    }
-                }
-            }
-            document.title = title;
-        }
+        document.title = title != null && !title.isEmpty() ? customTitle(title) : defaultTitle();
         return Promise.resolve(context);
+    }
+
+    private String customTitle(String title) {
+        String resolved = title;
+        for (Map.Entry<String, Supplier<String>> entry : data.entrySet()) {
+            if (resolved.contains(entry.getKey())) {
+                String value = entry.getValue().get();
+                if (value == null || value.isEmpty()) {
+                    logger.error("Value for placeholder '%s' in custom title is undefined. " +
+                            "Fall back to built in title.", entry.getKey());
+                    return bootstrapMsg().browserFallbackTitle();
+                }
+                resolved = resolved.replace(entry.getKey(), value);
+            }
+        }
+        return resolved;
+    }
+
+    private String defaultTitle() {
+        String name = data.get(NAME_PLACEHOLDER).get();
+        return name != null && !name.isEmpty() ? bootstrapMsg().browserTitle(name) : bootstrapMsg().browserFallbackTitle();
     }
 }

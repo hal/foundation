@@ -37,6 +37,27 @@ public interface ResourceMessages {
     @Message("Cancel")
     String cancel();
 
+
+    /** Label for buttons and menu items that add a new resource or item. */
+    @Message("Add")
+    String add();
+
+    /** Label for buttons and menu items that remove a resource or item. */
+    @Message("Remove")
+    String remove();
+
+    /** Label for buttons and menu items that delete a resource or item. */
+    @Message("Delete")
+    String delete();
+
+    /** Label for buttons and menu items that switch a resource or item to edit mode. */
+    @Message("Edit")
+    String edit();
+
+    /** Label for buttons and menu items that reload the displayed data. */
+    @Message("Refresh")
+    String refresh();
+
     /** Count of attributes, shown when all attributes are visible. */
     @Message("{count, plural, one {# attribute} other {# attributes}}")
     String attributes(int count);

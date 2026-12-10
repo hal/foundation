@@ -19,7 +19,6 @@ import org.jboss.elemento.flow.FlowContext;
 import org.jboss.elemento.flow.Task;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.env.Settings;
-import org.jboss.hal.resources.Names;
 
 import elemental2.promise.Promise;
 
@@ -46,7 +45,7 @@ class LoadSettings implements Task<FlowContext> {
 
     @Override
     public Promise<FlowContext> apply(FlowContext context) {
-        settings.load(TITLE, Names.BROWSER_DEFAULT_TITLE);
+        settings.load(TITLE, null);
         settings.load(LOCALE, null);
         settings.load(SHOW_GLOBAL_OPERATIONS, false);
         settings.load(MODEL_GRAPH_PORT, null);
