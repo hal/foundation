@@ -30,6 +30,7 @@ import static java.util.stream.Collectors.toList;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ALLOWED;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.DEFAULT;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.form.FormSelect.formSelect;
 import static org.patternfly.component.form.FormSelectOption.formSelectOption;
@@ -50,7 +51,7 @@ public final class SelectControl implements NativeControl<FormSelect> {
                 .run(fs -> {
                     fs.selectElement().attr("autocomplete", "off");
                     if (attribute.description().nillable() && !attribute.description().hasDefault()) {
-                        fs.addOption(formSelectOption(UNDEFINED));
+                        fs.addOption(formSelectOption(uiMsg().valueUndefined(), UNDEFINED));
                     }
                 })
                 .addOptions(allowedValues, lbl -> FormSelectOption.formSelectOption(lbl, lbl))

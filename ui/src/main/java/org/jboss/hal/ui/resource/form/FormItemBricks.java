@@ -279,7 +279,7 @@ final class FormItemBricks {
         } else if (attribute.description().hasDefault()) {
             typeahead.menuToggle().searchInput().placeholder(attribute.description().get(DEFAULT).asString());
         } else if (attribute.description().nillable()) {
-            typeahead.menuToggle().searchInput().placeholder(UNDEFINED);
+            typeahead.menuToggle().searchInput().placeholder(uiMsg().valueUndefined());
         }
         return typeahead;
     }
@@ -291,7 +291,7 @@ final class FormItemBricks {
             if (attribute.description().hasDefault()) {
                 FormItemBricks.failSafeSelectValue(control, attribute.description().get(DEFAULT).asString());
             } else if (attribute.description().nillable()) {
-                control.menuToggle().searchInput().placeholder(UNDEFINED);
+                control.menuToggle().searchInput().placeholder(uiMsg().valueUndefined());
             }
         }
     }
@@ -328,7 +328,7 @@ final class FormItemBricks {
     static void applyPlaceholder(HTMLInputElementBuilder<HTMLInputElement> input, ResolvedAttribute attribute,
             PipelineFlags flags) {
         if (flags.placeholder() == PipelineFlags.Placeholder.UNDEFINED) {
-            input.placeholder(UNDEFINED);
+            input.placeholder(uiMsg().valueUndefined());
         } else if (flags.placeholder() == DEFAULT_VALUE) {
             if (attribute.description().hasDefault()) {
                 input.placeholder(attribute.description().get(DEFAULT).asString());

@@ -38,6 +38,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.MAX;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.MIN;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.TYPE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.UNDEFINED;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 import static org.patternfly.component.ValidationStatus.error;
 import static org.patternfly.component.form.FormSelect.formSelect;
@@ -211,7 +212,7 @@ public final class NumberInputControl implements NativeControl<HTMLElement> {
                 .run(fs -> {
                     fs.selectElement().attr("autocomplete", "off");
                     if (attribute.description().nillable()) {
-                        fs.addOption(formSelectOption(UNDEFINED));
+                        fs.addOption(formSelectOption(uiMsg().valueUndefined(), UNDEFINED));
                     }
                 })
                 .addOptions(allowedValues, n -> formSelectOption(String.valueOf(n)))
