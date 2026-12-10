@@ -26,6 +26,7 @@ import org.patternfly.component.form.TextInput;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.dmr.Expression.containsExpression;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.brick.ExpressionBricks.resolveExpressionIcon;
 import static org.jboss.hal.ui.resource.PipelineFlags.Scope.EXISTING_RESOURCE;
 import static org.jboss.hal.ui.resource.PipelineFlags.Scope.NEW_RESOURCE;
@@ -72,7 +73,7 @@ public final class StringControl implements NativeControl<HTMLElement> {
             return inputGroup()
                     .addItem(inputGroupItem().fill().addControl(input))
                     .addItem(inputGroupItem().addButton(resolveButton))
-                    .add(tooltip(resolveButton.element(), "Resolve expression"))
+                    .add(tooltip(resolveButton.element(), uiMsg().resolveExpression()))
                     .element();
         } else {
             return input.element();

@@ -24,6 +24,7 @@ import org.patternfly.filter.Filter;
 import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.resources.OuiaIds.SEARCH_FILTER;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.patternfly.component.textinputgroup.SearchInputGroup.searchInputGroup;
 import static org.patternfly.icon.IconSets.fas.magnifyingGlass;
 
@@ -38,7 +39,7 @@ public class NameSearchInput<T> implements IsElement<HTMLElement> {
 
     /** Creates a name search input with the default placeholder "Filter by name". */
     public static <T> NameSearchInput<T> nameSearchInput(Filter<T> filter) {
-        return new NameSearchInput<>(filter, "Filter by name");
+        return new NameSearchInput<>(filter, filterMsg().filterByName());
     }
 
     /** Creates a name search input with a custom placeholder text. */

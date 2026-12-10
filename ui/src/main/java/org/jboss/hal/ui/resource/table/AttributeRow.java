@@ -32,6 +32,7 @@ import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescription;
 import static org.jboss.hal.ui.brick.AttributeBricks.attributeName;
 import static org.jboss.hal.ui.brick.AttributeBricks.storageTd;
 import static org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent.allButReadOnly;
+import static org.jboss.hal.ui.resource.table.ResourceTableMessages.resourceTableMsg;
 import static org.patternfly.component.table.Td.td;
 import static org.patternfly.component.table.TitleCell.titleCell;
 import static org.patternfly.component.table.Tr.tr;
@@ -72,14 +73,16 @@ class AttributeRow implements Function<AttributeDescription, Tr> {
                             ((HTMLElement) titleCell.containerDelegate()).style.setProperty("cursor", "initial");
                         }
                     } else {
-                        tr.addItem(td("Name")
+                        tr.addItem(td(resourceTableMsg().nameColumn())
                                 .add(attributeName(attribute, () -> uic().environment().highlightStability(resource.stability(),
                                         attribute.stability())))
                                 .add(attributeDescription(attribute, allButReadOnly).css(util("mt-sm"))));
                     }
                 })
-                .addItem(td("Type").text(attribute.formatType()))
-                .addItem(storageTd("Storage", attribute.hasDefined(STORAGE) ? attribute.get(STORAGE).asString() : null))
-                .addItem(accessTypeTd("Access", attribute.hasDefined(ACCESS_TYPE) ? attribute.get(ACCESS_TYPE).asString() : null));
+                .addItem(td(resourceTableMsg().typeColumn()).text(attribute.formatType()))
+                .addItem(storageTd(resourceTableMsg().storageColumn(),
+                        attribute.hasDefined(STORAGE) ? attribute.get(STORAGE).asString() : null))
+                .addItem(accessTypeTd(resourceTableMsg().accessColumn(),
+                        attribute.hasDefined(ACCESS_TYPE) ? attribute.get(ACCESS_TYPE).asString() : null));
     }
 }

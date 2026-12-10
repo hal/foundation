@@ -45,12 +45,14 @@ import static org.jboss.elemento.Elements.failSafeRemoveFromParent;
 import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.filter.DeReDeExMultiSelect.deReDeExMultiSelect;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.ItemCount.itemCount;
 import static org.jboss.hal.ui.filter.NameSearchInput.nameSearchInput;
 import static org.jboss.hal.ui.filter.StorageAccessTypeMultiSelect.storageAccessTypeMultiSelect;
 import static org.jboss.hal.ui.filter.TypesMultiSelect.typesFilterMultiSelect;
 import static org.jboss.hal.ui.resource.shell.ResourceData.State.EDIT;
 import static org.jboss.hal.ui.resource.shell.ResourceData.State.VIEW;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.toolbar.Toolbar.toolbar;
 import static org.patternfly.component.toolbar.ToolbarContent.toolbarContent;
@@ -127,20 +129,20 @@ public class ResourceDataToolbar implements IsElement<HTMLElement>, OuiaSupport<
                                 AccessTypeAttribute.NAME,
                                 ExpressionAttribute.NAME)
                         .addGroup(toolbarGroup()
-                                .add(toolbarFilterLabelGroup(filter, "Type")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().type())
                                         .filterAttributes(TypesAttribute.NAME)
                                         .filterToLabels(FilterLabels::typeLabels))
-                                .add(toolbarFilterLabelGroup(filter, "Status")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().status())
                                         .filterAttributes(DefinedAttribute.NAME,
                                                 RequiredAttribute.NAME,
                                                 DeprecatedAttribute.NAME,
                                                 ExpressionAttribute.NAME)
                                         .filterToLabels(FilterLabels::deReDeExLabels))
-                                .add(toolbarFilterLabelGroup(filter, "Mode")
+                                .add(toolbarFilterLabelGroup(filter, filterMsg().mode())
                                         .filterAttributes(StorageAttribute.NAME, AccessTypeAttribute.NAME)
                                         .filterToLabels(FilterLabels::storageAccessTypeLabels)))
                         .addItem(toolbarItem()
-                                .add(button("Clear all filters").link().inline()
+                                .add(button(filterMsg().clearAllFilters()).link().inline()
                                         .onClick((e, c) -> filter.resetAll()))));
         initOuia();
     }
@@ -181,18 +183,17 @@ public class ResourceDataToolbar implements IsElement<HTMLElement>, OuiaSupport<
                 .add(button().id(resetId).plain().icon(powerOff())
                         .ouiaId(OuiaIds.RESET_BTN)
                         .onClick((e, b) -> resourceData.reset()))
-                .add(tooltip(By.id(resetId),
-                        "Reset attributes to their initial or default value. Applied only to nillable attributes without relationships to other attributes."));
+                .add(tooltip(By.id(resetId), resourceShellMsg().resetTooltip()));
         ToolbarItem refreshItem = toolbarItem()
                 .add(button().id(refreshId).plain().icon(rotateRight())
                         .ouiaId(OuiaIds.REFRESH_BTN)
                         .onClick((e, b) -> resourceData.refresh()))
-                .add(tooltip(By.id(refreshId), "Refresh"));
+                .add(tooltip(By.id(refreshId), resourceMsg().refresh()));
         editItem = toolbarItem()
                 .add(button().id(editId).plain().icon(penToSquare())
                         .ouiaId(OuiaIds.EDIT_BTN)
                         .onClick((e, b) -> resourceData.load(EDIT)))
-                .add(tooltip(By.id(editId), "Edit resource"));
+                .add(tooltip(By.id(editId), resourceShellMsg().editResource()));
         viewActionGroup = toolbarGroup(actionGroupPlain).css(modifier("align-right"))
                 .addItem(groupToggleItem)
                 .addItem(refreshItem)
@@ -225,6 +226,8 @@ public class ResourceDataToolbar implements IsElement<HTMLElement>, OuiaSupport<
                         .icon(resourceData.isGrouped() ? list() : layerGroup())
                         .onClick((e, b) -> resourceData.toggleGrouped()))
                 .add(tooltip(By.id(groupToggleId),
-                        resourceData.isGrouped() ? "Switch to flat layout" : "Switch to grouped layout"));
+                        resourceData.isGrouped()
+                                ? resourceShellMsg().switchToFlatLayout()
+                                : resourceShellMsg().switchToGroupedLayout()));
     }
 }

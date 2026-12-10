@@ -44,6 +44,7 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.CHILD_TYPE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.INCLUDE_SINGLETONS;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_CHILDREN_NAMES_OPERATION;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_CHILDREN_TYPES_OPERATION;
+import static org.jboss.hal.ui.modelbrowser.ModelBrowserMessages.modelBrowserMsg;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowserNode.Type.FOLDER;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowserNode.Type.RESOURCE;
 import static org.jboss.hal.ui.modelbrowser.ModelBrowserNode.Type.SINGLETON_FOLDER;
@@ -207,8 +208,8 @@ class ModelBrowserEngine {
                 .id(id)
                 .addHeader(mbn.name)
                 .addBody(popoverBody()
-                        .add(div().add("This resource does not yet exist."))
-                        .add(div().add(button("Add resource").link().inline()
+                        .add(div().add(modelBrowserMsg().resourceDoesNotExist()))
+                        .add(div().add(button(modelBrowserMsg().addResource()).link().inline()
                                 .onClick((e, b) -> ModelBrowserEvents.AddResource.dispatch(b.element(),
                                         template, mbn.name, true)))));
     }

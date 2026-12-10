@@ -17,12 +17,14 @@ package org.jboss.hal.ui.brick;
 
 import java.util.function.Supplier;
 
+import org.gwtproject.safehtml.shared.SafeHtml;
 import org.jboss.elemento.By;
 import org.jboss.elemento.HTMLContainerBuilder;
 import org.jboss.elemento.Id;
 import org.jboss.hal.meta.description.AttributeDescription;
 import org.jboss.hal.meta.description.RestartMode;
 import org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent;
+import org.patternfly.component.list.ListItem;
 import org.patternfly.component.popover.Popover;
 import org.patternfly.component.table.Td;
 import org.patternfly.icon.PredefinedIcon;
@@ -34,8 +36,6 @@ import org.patternfly.style.Variable;
 import elemental2.dom.HTMLDivElement;
 import elemental2.dom.HTMLElement;
 
-import static org.jboss.elemento.Elements.code;
-import static org.jboss.elemento.Elements.i;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.elemento.Elements.strong;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.ALTERNATIVES;
@@ -55,6 +55,7 @@ import static org.jboss.hal.dmr.ModelNodeHelper.asEnumValue;
 import static org.jboss.hal.meta.description.RestartMode.UNKNOWN;
 import static org.jboss.hal.resources.HalClasses.deprecated;
 import static org.jboss.hal.resources.HalClasses.halModifier;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent.all;
 import static org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent.allButReadOnly;
 import static org.jboss.hal.ui.component.StabilityLabel.stabilityLabel;
@@ -152,54 +153,41 @@ public final class AttributeBricks {
                 .style(marginTop.name, 0)
                 .style(marginLeft.name, 0);
         if (content == all && attribute.readOnly()) {
-            infos.add(listItem().text("Read-only."));
+            infos.add(listItem().text(uiMsg().attributeReadOnly()));
         }
         if (content == all || content == allButReadOnly) {
             if (attribute.get(REQUIRED).asBoolean(false)) {
-                infos.add(listItem().text("Required."));
+                infos.add(listItem().text(uiMsg().attributeRequired()));
             }
             if (attribute.hasDefined(CAPABILITY_REFERENCE)) {
-                infos.addItem(listItem()
-                        .add("References the capability ")
-                        .add(code().text(attribute.get(CAPABILITY_REFERENCE).asString()))
-                        .add("."));
+                String capability = attribute.get(CAPABILITY_REFERENCE).asString();
+                infos.addItem(richListItem(uiMsg().attributeCapabilityReference(capability)));
             }
             if (attribute.get(EXPRESSIONS_ALLOWED).asBoolean(false)) {
-                infos.add(listItem()
-                        .add("Supports expressions."));
+                infos.add(listItem().text(uiMsg().attributeSupportsExpressions()));
             }
             if (attribute.hasDefined(UNIT)) {
-                infos.addItem(listItem()
-                        .add("Uses ")
-                        .add(i().text(attribute.get(UNIT).asString()))
-                        .add(" as unit."));
+                infos.addItem(richListItem(uiMsg().attributeUnit(attribute.get(UNIT).asString())));
             }
             if (attribute.hasDefined(DEFAULT)) {
-                infos.addItem(listItem()
-                        .add("Defaults to ")
-                        .add(i().text(attribute.get(DEFAULT).asString()))
-                        .add(" when undefined."));
+                infos.addItem(richListItem(uiMsg().attributeDefault(attribute.get(DEFAULT).asString())));
             }
             if (attribute.hasDefined(REQUIRES)) {
-                infos.addItem(listItem()
-                        .add("Requires ")
-                        .run(li -> DescriptionBricks.enumerate(li, attribute.get(REQUIRES).asList())));
+                String requires = DescriptionBricks.enumerate(attribute.get(REQUIRES).asList());
+                infos.addItem(richListItem(uiMsg().attributeRequires(requires)));
             }
             if (attribute.hasDefined(ALTERNATIVES)) {
-                infos.addItem(listItem()
-                        .add("Mutually exclusive to ")
-                        .run(li -> DescriptionBricks.enumerate(li, attribute.get(ALTERNATIVES).asList())));
+                String alternatives = DescriptionBricks.enumerate(attribute.get(ALTERNATIVES).asList());
+                infos.addItem(richListItem(uiMsg().attributeAlternatives(alternatives)));
             }
             if (attribute.hasDefined(RESTART_REQUIRED)) {
                 RestartMode restartMode = asEnumValue(attribute, RESTART_REQUIRED, RestartMode::valueOf, UNKNOWN);
                 if (restartMode != UNKNOWN) {
                     String text = switch (restartMode) {
-                        case ALL_SERVICES ->
-                                "A modification requires a restart of all services, but does not require a full JVM restart.";
-                        case JVM -> "A modification requires a full JVM restart.";
-                        case NO_SERVICES -> "A modification doesn't require a restart.";
-                        case RESOURCE_SERVICES ->
-                                "A modification requires a restart of services, associated with the attribute's resource, but does not require a restart of all services or a full JVM restart.";
+                        case ALL_SERVICES -> uiMsg().restartAllServices();
+                        case JVM -> uiMsg().restartJvm();
+                        case NO_SERVICES -> uiMsg().restartNoServices();
+                        case RESOURCE_SERVICES -> uiMsg().restartResourceServices();
                         default -> "";
                     };
                     infos.addItem(listItem().text(text));
@@ -250,7 +238,7 @@ public final class AttributeBricks {
                             }
                         })
                         .add(pathElement))
-                .addItem(flexItem().style("color", globalTextColorPlaceholder.var).text("relative to"))
+                .addItem(flexItem().style("color", globalTextColorPlaceholder.var).text(uiMsg().relativeTo()))
                 .addItem(flexItem()
                         .run(fi -> {
                             if (grow) {
@@ -272,13 +260,13 @@ public final class AttributeBricks {
         if (accessType != null) {
             switch (accessType) {
                 case READ_WRITE:
-                    td.add(iconWithTooltip(penToSquare(), "read-write"));
+                    td.add(iconWithTooltip(penToSquare(), uiMsg().accessTypeReadWrite()));
                     break;
                 case READ_ONLY:
-                    td.add(iconWithTooltip(lock(), "read-only"));
+                    td.add(iconWithTooltip(lock(), uiMsg().accessTypeReadOnly()));
                     break;
                 case METRIC:
-                    td.add(iconWithTooltip(trendUp(), "metric"));
+                    td.add(iconWithTooltip(trendUp(), uiMsg().accessTypeMetric()));
                     break;
                 default:
                     emptyCell(td);
@@ -293,13 +281,17 @@ public final class AttributeBricks {
     public static Td storageTd(String column, String storage) {
         Td td = td(column);
         if (CONFIGURATION.equals(storage)) {
-            td.add(iconWithTooltip(fileCode(), "Configuration"));
+            td.add(iconWithTooltip(fileCode(), uiMsg().storageConfiguration()));
         } else if (RUNTIME.equals(storage)) {
-            td.add(iconWithTooltip(memory(), "Memory"));
+            td.add(iconWithTooltip(memory(), uiMsg().storageRuntime()));
         } else {
             emptyCell(td);
         }
         return td;
+    }
+
+    private static ListItem richListItem(SafeHtml html) {
+        return listItem().apply(li -> li.innerHTML = html.asString());
     }
 
     private static HTMLElement iconWithTooltip(PredefinedIcon icon, String text) {

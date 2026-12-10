@@ -49,4 +49,43 @@ class FormMessagesTest {
         assertEquals("Mutually exclusive with 'Path' and 'Relative to'.",
                 formMsg().mutuallyExclusive("'Path' and 'Relative to'"));
     }
+
+    @Test
+    void quotedLabel() {
+        assertEquals("'Relative to'", formMsg().quotedLabel("Relative to"));
+    }
+
+    @Test
+    void requiredAttribute() {
+        assertEquals("Path is a required attribute.", formMsg().requiredAttribute("Path"));
+    }
+
+    @Test
+    void numberValidation() {
+        assertEquals("The value is not a number. Only values of type INT are allowed.", formMsg().notANumber("INT"));
+        assertEquals("The value is out of range. The value must be >= 1 and <= 2147483647.",
+                formMsg().outOfRange("1", "2147483647"));
+    }
+
+    @Test
+    void addNewItem() {
+        assertEquals("Add \"foo\"...", formMsg().addNewItem("foo"));
+    }
+
+    @Test
+    void keyValueHelp() {
+        assertEquals("Use <key>=<value> to add new entries.", formMsg().keyValueHelp());
+    }
+
+    @Test
+    void entryTitles() {
+        assertEquals("Add Mapping", formMsg().addEntryTitle("Mapping"));
+        assertEquals("Edit Mapping", formMsg().editEntryTitle("Mapping"));
+    }
+
+    @Test
+    void noProviderPoints() {
+        assertEquals("No provider points found for org.wildfly.data-source.",
+                formMsg().noProviderPoints("org.wildfly.data-source"));
+    }
 }

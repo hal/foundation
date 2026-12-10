@@ -32,6 +32,8 @@ import static org.jboss.hal.resources.HalClasses.credentialReference;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.resource;
 import static org.jboss.hal.resources.HalClasses.view;
+import static org.jboss.hal.ui.UiMessages.uiMsg;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.Severity.info;
 import static org.patternfly.component.Severity.success;
 import static org.patternfly.component.button.Button.button;
@@ -75,7 +77,7 @@ public class CredentialReferenceViewItem extends AbstractViewItem {
                 buildClearText(root, attribute);
                 break;
             default:
-                root.appendChild(span().text("Not configured").element());
+                root.appendChild(span().text(uiMsg().credentialReferenceNotConfigured()).element());
                 break;
         }
         return root;
@@ -86,7 +88,7 @@ public class CredentialReferenceViewItem extends AbstractViewItem {
         ResolvedAttribute aliasAttribute = attribute.child(ALIAS);
         ViewItem storeItem = Pipeline.instance().viewItem(context, storeAttribute);
 
-        root.appendChild(label("Credential store").status(success).icon(Mode.STORE_REFERENCE.icon).element());
+        root.appendChild(label(Mode.STORE_REFERENCE.label()).status(success).icon(Mode.STORE_REFERENCE.icon).element());
         root.appendChild(storeItem.valueElement());
         if (aliasAttribute.isDefined()) {
             ViewItem aliasItem = Pipeline.instance().viewItem(context, aliasAttribute);
@@ -99,19 +101,19 @@ public class CredentialReferenceViewItem extends AbstractViewItem {
     private void buildClearText(HTMLElement root, ResolvedAttribute attribute) {
         String clearTextValue = attribute.value().get(CLEAR_TEXT).asString();
         HTMLElement maskedElement = span().text(MASKED).element();
-        HTMLElement showButton = button("Show").link().inline()
+        HTMLElement showButton = button(resourceShellMsg().showCredential()).link().inline()
                 .onClick((e, btn) -> {
                     if (MASKED.equals(maskedElement.textContent)) {
                         maskedElement.textContent = clearTextValue;
-                        btn.text("Hide");
+                        btn.text(resourceShellMsg().hideCredential());
                     } else {
                         maskedElement.textContent = MASKED;
-                        btn.text("Show");
+                        btn.text(resourceShellMsg().showCredential());
                     }
                 })
                 .element();
 
-        root.appendChild(label("Clear text").status(info).icon(Mode.CLEAR_TEXT.icon).element());
+        root.appendChild(label(Mode.CLEAR_TEXT.label()).status(info).icon(Mode.CLEAR_TEXT.icon).element());
         root.appendChild(maskedElement);
         root.appendChild(showButton);
     }

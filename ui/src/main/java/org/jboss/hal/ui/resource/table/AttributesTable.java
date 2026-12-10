@@ -34,6 +34,7 @@ import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.isAttached;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noMatch;
 import static org.jboss.hal.ui.resource.table.AttributesToolbar.attributesToolbar;
+import static org.jboss.hal.ui.resource.table.ResourceTableMessages.resourceTableMsg;
 import static org.patternfly.component.table.Table.table;
 import static org.patternfly.component.table.Tbody.tbody;
 import static org.patternfly.component.table.Th.th;
@@ -76,10 +77,10 @@ public class AttributesTable implements IsElement<HTMLElement> {
                 .add(table(anyComplexAttributes ? TableType.treeTable : TableType.table)
                         .addHead(thead().css(util("mt-sm"))
                                 .addRow(tr(Identifiers.ATTRIBUTES_HEAD)
-                                        .addItem(th("name").width(width60).text("Name"))
-                                        .addItem(th("type").width(width20).text("Type"))
-                                        .addItem(th("storage").width(width10).text("Storage"))
-                                        .addItem(th("access-type").width(width10).text("Access"))))
+                                        .addItem(th("name").width(width60).text(resourceTableMsg().nameColumn()))
+                                        .addItem(th("type").width(width20).text(resourceTableMsg().typeColumn()))
+                                        .addItem(th("storage").width(width10).text(resourceTableMsg().storageColumn()))
+                                        .addItem(th("access-type").width(width10).text(resourceTableMsg().accessColumn()))))
                         .addBody(tbody = tbody()
                                 .addRows(metadata.resourceDescription().attributes(), attribute ->
                                         new AttributeRow(metadata.resourceDescription(), anyComplexAttributes)

@@ -38,6 +38,7 @@ import elemental2.dom.HTMLElement;
 import static elemental2.dom.DomGlobal.navigator;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.elemento.EventType.click;
+import static org.jboss.hal.ui.resource.shell.ResourceShellMessages.resourceShellMsg;
 import static org.patternfly.component.breadcrumb.Breadcrumb.breadcrumb;
 import static org.patternfly.component.breadcrumb.BreadcrumbItem.breadcrumbItem;
 import static org.patternfly.component.icon.Icon.icon;
@@ -161,12 +162,12 @@ public class ResourceBreadcrumb implements IsElement<HTMLElement>, OuiaSupport<H
 
     private HTMLElement copyToClipboard(AddressTemplate template) {
         String id = Id.unique("address", "copy");
-        String text = "Copy address to clipboard";
+        String text = resourceShellMsg().copyAddress();
         Tooltip tp = tooltip(By.id(id), text)
                 .onClose((e, t) -> t.text(text));
         Icon ico = icon(copy()).size(IconSize.sm).id(id).on(click, e -> {
             navigator.clipboard.writeText(template.toString());
-            tp.text("Address copied");
+            tp.text(resourceShellMsg().addressCopied());
         });
         return span()
                 .add(ico)

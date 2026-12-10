@@ -30,6 +30,7 @@ import elemental2.dom.HTMLElement;
 
 import static java.util.stream.Collectors.toList;
 import static org.jboss.hal.model.filter.TypeValues.typeValues;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.patternfly.component.badge.Badge.badge;
 import static org.patternfly.component.menu.MenuContent.menuContent;
 import static org.patternfly.component.menu.MenuItem.checkboxMenuItem;
@@ -60,7 +61,7 @@ public class TypesMultiSelect<T> implements IsElement<HTMLElement> {
 
     TypesMultiSelect(Filter<T> filter) {
         filter.onChange(this::onFilterChanged);
-        this.multiSelect = multiSelect(menuToggle("Type").addBadge(badge(0).read()))
+        this.multiSelect = multiSelect(menuToggle(filterMsg().type()).addBadge(badge(0).read()))
                 .addMenu(multiSelectCheckboxMenu()
                         .onMultiSelect((event, menuItem, selected) -> setFilter(filter, selected))
                         .addContent(menuContent()

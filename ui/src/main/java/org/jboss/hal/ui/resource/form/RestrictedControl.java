@@ -21,6 +21,7 @@ import org.jboss.hal.ui.resource.ResolvedAttribute;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.ui.UiMessages.uiMsg;
 import static org.patternfly.component.form.TextInput.textInput;
 import static org.patternfly.component.inputgroup.InputGroup.inputGroup;
 import static org.patternfly.component.inputgroup.InputGroupItem.inputGroupItem;
@@ -37,7 +38,7 @@ public final class RestrictedControl implements NativeControl<HTMLElement> {
         return inputGroup()
                 .addItem(inputGroupItem().fill()
                         .addControl(textInput(identifier)
-                                .value("restricted")
+                                .value(uiMsg().valueRestricted())
                                 .disabled()))
                 .addText(inputGroupText().icon(lock()).plain())
                 .element();

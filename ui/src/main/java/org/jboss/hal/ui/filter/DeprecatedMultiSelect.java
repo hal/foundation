@@ -25,6 +25,7 @@ import org.patternfly.filter.Filter;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.jboss.hal.ui.filter.MultiSelects.setBooleanFilter;
 import static org.patternfly.component.menu.MenuContent.menuContent;
 import static org.patternfly.component.menu.MenuGroup.menuGroup;
@@ -62,8 +63,8 @@ public class DeprecatedMultiSelect<T> implements IsElement<HTMLElement> {
                         .addContent(menuContent()
                                 .addGroup(menuGroup()
                                         .addList(menuList()
-                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-true", "Deprecated"))
-                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-false", "Not deprecated"))))));
+                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-true", filterMsg().deprecated()))
+                                                .addItem(menuItem(DeprecatedAttribute.NAME + "-false", filterMsg().notDeprecated()))))));
     }
 
     @Override

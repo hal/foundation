@@ -33,6 +33,7 @@ import elemental2.dom.HTMLElement;
 
 import static org.jboss.hal.model.filter.AccessTypeValue.accessTypeValues;
 import static org.jboss.hal.model.filter.StorageValue.storageValues;
+import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.patternfly.component.menu.MenuContent.menuContent;
 import static org.patternfly.component.menu.MenuGroup.menuGroup;
 import static org.patternfly.component.menu.MenuItem.menuItem;
@@ -63,16 +64,16 @@ public class StorageAccessTypeMultiSelect<T> implements IsElement<HTMLElement> {
 
     StorageAccessTypeMultiSelect(Filter<T> filter) {
         filter.onChange(this::onFilterChanged);
-        this.multiSelect = multiSelect(menuToggle().text("Mode"))
+        this.multiSelect = multiSelect(menuToggle().text(filterMsg().mode()))
                 .addMenu(multiSelectGroupMenu()
                         .onMultiSelect((e, c, menuItems) -> setFilter(filter, menuItems))
                         .addContent(menuContent()
-                                .addGroup(menuGroup("Storage")
+                                .addGroup(menuGroup(filterMsg().storageGroup())
                                         .addList(menuList()
                                                 .addItems(storageValues(), sv -> menuItem(sv.identifier, sv.text)
                                                         .store(Keys.STORAGE_VALUE, sv))))
                                 .addDivider()
-                                .addGroup(menuGroup("Access type")
+                                .addGroup(menuGroup(filterMsg().accessTypeGroup())
                                         .addList(menuList()
                                                 .addItems(accessTypeValues(), atv -> menuItem(atv.identifier, atv.text)
                                                         .store(Keys.ACCESS_TYPE_VALUE, atv))))));

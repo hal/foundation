@@ -63,6 +63,7 @@ import static org.jboss.hal.ui.brick.EmptyStateBricks.noMatch;
 import static org.jboss.hal.ui.component.StabilityLabel.stabilityLabel;
 import static org.jboss.hal.ui.resource.dialog.ExecuteOperationDialogs.executeOperationModal;
 import static org.jboss.hal.ui.resource.table.OperationsToolbar.operationsToolbar;
+import static org.jboss.hal.ui.resource.table.ResourceTableMessages.resourceTableMsg;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.label.Label.label;
 import static org.patternfly.component.list.List.list;
@@ -121,39 +122,40 @@ public class OperationsTable implements Attachable, IsElement<HTMLElement> {
                 .add(table()
                         .addHead(thead()
                                 .addRow(tr(Identifiers.OPERATIONS_HEAD)
-                                        .addItem(th("name").width(width35).text("Name"))
-                                        .addItem(th("parameters").width(width45).text("Parameters"))
-                                        .addItem(th("return-value").width(width20).text("Return value"))
+                                        .addItem(th("name").width(width35).text(resourceTableMsg().nameColumn()))
+                                        .addItem(th("parameters").width(width45).text(resourceTableMsg().parametersColumn()))
+                                        .addItem(th("return-value").width(width20)
+                                                .text(resourceTableMsg().returnValueColumn()))
                                         .addItem(th("execute")
-                                                .add(span().css(screenReader).text("Execute operation")))))
+                                                .add(span().css(screenReader).text(resourceTableMsg().executeColumn())))))
                         .addBody(tbody = tbody()
                                 .addRows(metadata.resourceDescription().operations(), operation -> {
                                     boolean executable = metadata.securityContext().executable(operation.name());
                                     AttributeDescription returnValue = operation.returnValue();
                                     return tr(operation.name())
                                             .store(Keys.OPERATION_DESCRIPTION, operation)
-                                            .addItem(td("Name")
+                                            .addItem(td(resourceTableMsg().nameColumn())
                                                     .add(operationName(metadata.resourceDescription(), operation))
                                                     .add(operationDescription(operation)))
                                             .run(tableRow -> {
                                                 if (returnValue.isDefined()) {
-                                                    tableRow.addItem(td("Parameters")
+                                                    tableRow.addItem(td(resourceTableMsg().parametersColumn())
                                                                     .add(parameters(metadata.resourceDescription(), operation)))
-                                                            .addItem(td("Return value")
+                                                            .addItem(td(resourceTableMsg().returnValueColumn())
                                                                     .add(returnValue(returnValue)));
                                                 } else {
-                                                    tableRow.addItem(td("Parameters")
+                                                    tableRow.addItem(td(resourceTableMsg().parametersColumn())
                                                             .colSpan(2)
                                                             .add(parameters(metadata.resourceDescription(), operation)));
                                                 }
                                             })
-                                            .addItem(td("Execute operation").css(modifier(fitContent))
+                                            .addItem(td(resourceTableMsg().executeColumn()).css(modifier(fitContent))
                                                     .run(td -> {
                                                         // :add() and :remove() are special and can be executed otherwise
                                                         if (executable && !ADD.equals(operation.name()) && !REMOVE.equals(
                                                                 operation.name())) {
                                                             td.add(span().css(component(table, text))
-                                                                    .add(button("Execute").tertiary()
+                                                                    .add(button(resourceTableMsg().execute()).tertiary()
                                                                             .ouiaId(OuiaIds.ouia("operation", operation.name(),
                                                                                     "execute", "btn"))
                                                                             .onClick((e, c) -> execute(operation))));
@@ -205,7 +207,7 @@ public class OperationsTable implements Attachable, IsElement<HTMLElement> {
         if (operation.global()) {
             return flex().spaceItems(sm)
                     .addItem(flexItem().add(name))
-                    .add(flexItem().add(label("global", blue)));
+                    .add(flexItem().add(label(resourceTableMsg().global(), blue)));
         } else if (uic().environment().highlightStability(resource.stability(), operation.stability())) {
             return flex().spaceItems(sm)
                     .addItem(flexItem().add(name))
