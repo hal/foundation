@@ -20,4 +20,5 @@
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
-./mvnw process-sources -P check,op,feature-pack,standalone,os "$@"
+# maven.clean.skip prevents the feature pack's auto-clean from wiping op/feature-pack/target
+./mvnw process-sources -P check,op,feature-pack,standalone,os -Dmaven.clean.skip=true "$@"
