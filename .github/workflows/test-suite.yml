@@ -1,4 +1,4 @@
-name: Test Suite Container
+name: Test Suite Image
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-and-push:
-    name: Build and Push Container
+    name: Build and Push Image
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -39,8 +39,7 @@ jobs:
           registry: quay.io
           username: ${{ secrets.QUAY_USERNAME }}
           password: ${{ secrets.QUAY_ROBOT_TOKEN }}
-      - name: Build multi-arch image
-        run: |
+      - run: |
           LABELS=(
             --label maintainer=hpehl@redhat.com
             --label org.opencontainers.image.authors=hpehl@redhat.com
@@ -61,5 +60,4 @@ jobs:
               -f op/test-suite/src/main/docker/Dockerfile.jvm \
               op/test-suite
           done
-      - name: Push test-suite image
-        run: podman manifest push quay.io/halconsole/hal-op:test-suite
+      - run: podman manifest push quay.io/halconsole/hal-op:test-suite
