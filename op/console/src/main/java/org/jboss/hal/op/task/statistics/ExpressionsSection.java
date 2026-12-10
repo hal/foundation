@@ -33,7 +33,6 @@ import org.patternfly.component.title.Title;
 import elemental2.dom.HTMLElement;
 
 import static java.util.Collections.singletonList;
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.NAME;
@@ -41,6 +40,8 @@ import static org.jboss.hal.dmr.ModelDescriptionConstants.READ_RESOURCE_OPERATIO
 import static org.jboss.hal.dmr.ModelDescriptionConstants.STATISTICS_ENABLED;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.VALUE;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.WRITE_ATTRIBUTE_OPERATION;
+import static org.jboss.hal.op.task.statistics.StatisticsMessages.statisticsMsg;
+import static org.jboss.hal.resources.ResourceMessages.resourceMsg;
 import static org.jboss.hal.ui.resource.dialog.AddResourceDialogs.addResourceModal;
 import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.content.Content.content;
@@ -81,11 +82,6 @@ class ExpressionsSection implements IsElement<HTMLElement> {
 
     // ------------------------------------------------------ instance
 
-    private static final String EXPRESSION_COLUMN = "Expression";
-    private static final String SYSTEM_PROPERTY_COLUMN = "System property";
-    private static final String FIRST_ACTION_COLUMN = "First action";
-    private static final String SECOND_ACTION_COLUMN = "Second action";
-
     private final StatisticsTask task;
     private final Dispatcher dispatcher;
     private final CrudOperations crud;
@@ -100,28 +96,24 @@ class ExpressionsSection implements IsElement<HTMLElement> {
 
         this.pageGroup = pageGroup()
                 .addSection(pageSection().limitWidth()
-                        .add(content().add(Title.title(2, _2xl, "Expressions")))
+                        .add(content().add(Title.title(2, _2xl, statisticsMsg().expressionsTitle())))
                         .add(content(p).editorial()
-                                .add("Expressions found in the ")
-                                .add(code(STATISTICS_ENABLED))
-                                .add(" attributes. The table also shows whether a system property has been defined " +
-                                        "for the expression and, if so, what its value is. Use the buttons to " +
-                                        "add, remove, and change the values of the system properties.")))
+                                .html(statisticsMsg().expressionsDescription(STATISTICS_ENABLED))))
                 .addSection(pageSection().limitWidth()
                         .add(toolbar()
                                 .addContent(toolbarContent()
                                         .addItem(toolbarItem()
-                                                .add(button("Add").primary()
+                                                .add(button(resourceMsg().add()).primary()
                                                         .onClick((e, c) -> newExpression())))))
                         .add(table()
                                 .addHead(thead()
                                         .addRow(tr(Identifiers.EXPRESSIONS_HEAD)
-                                                .addItem(th("expression").width(width60).text(EXPRESSION_COLUMN))
-                                                .addItem(th("system-property").width(width40).text(SYSTEM_PROPERTY_COLUMN))
+                                                .addItem(th("expression").width(width60).text(statisticsMsg().expression()))
+                                                .addItem(th("system-property").width(width40).text(statisticsMsg().systemPropertyColumn()))
                                                 .addItem(th("first-action")
-                                                        .add(span().css(screenReader).text(FIRST_ACTION_COLUMN)))
+                                                        .add(span().css(screenReader).text(statisticsMsg().firstActionColumn())))
                                                 .addItem(th("second-action")
-                                                        .add(span().css(screenReader).text(SECOND_ACTION_COLUMN)))))
+                                                        .add(span().css(screenReader).text(statisticsMsg().secondActionColumn())))))
                                 .addBody(expressionsTbody)));
     }
 
@@ -135,12 +127,12 @@ class ExpressionsSection implements IsElement<HTMLElement> {
     /** Adds a row for the given expression to the expressions table. */
     void addExpression(String expression) {
         String expressionId = Id.build(expression);
-        Td spTd = td(SYSTEM_PROPERTY_COLUMN);
-        Td faTd = td(FIRST_ACTION_COLUMN).action().wrap(fitContent);
-        Td saTd = td(SECOND_ACTION_COLUMN).action().wrap(fitContent);
+        Td spTd = td(statisticsMsg().systemPropertyColumn());
+        Td faTd = td(statisticsMsg().firstActionColumn()).action().wrap(fitContent);
+        Td saTd = td(statisticsMsg().secondActionColumn()).action().wrap(fitContent);
         expressionsTbody.addItem(tr(expressionId)
                 .data(DATA_ORDER, expression)
-                .addItem(td(EXPRESSION_COLUMN).text(expression))
+                .addItem(td(statisticsMsg().expression()).text(expression))
                 .addItem(spTd)
                 .addItem(faTd)
                 .addItem(saTd)
@@ -193,11 +185,11 @@ class ExpressionsSection implements IsElement<HTMLElement> {
     }
 
     private static HTMLContainerBuilder<HTMLElement> undefined() {
-        return span().style("color", globalTextColorDisabled.var).text("undefined");
+        return span().style("color", globalTextColorDisabled.var).text(statisticsMsg().undefined());
     }
 
     private Button remove(String expression, Td spTd, Td faTd, Td saTd) {
-        return button("Remove").secondary().onClick((e, c) ->
+        return button(resourceMsg().remove()).secondary().onClick((e, c) ->
                 crud.delete(systemPropertyAddress(expression)).then(__ -> {
                     updateExpressionRow(expression, spTd, faTd, saTd);
                     return null;
@@ -205,11 +197,11 @@ class ExpressionsSection implements IsElement<HTMLElement> {
     }
 
     private Button true_(String expression, boolean create, Td spTd, Td faTd, Td saTd) {
-        return button("True").secondary().onClick((e, c) -> update(expression, create, true, spTd, faTd, saTd));
+        return button(statisticsMsg().trueValue()).secondary().onClick((e, c) -> update(expression, create, true, spTd, faTd, saTd));
     }
 
     private Button false_(String expression, boolean create, Td spTd, Td faTd, Td saTd) {
-        return button("False").secondary().onClick((e, c) -> update(expression, create, false, spTd, faTd, saTd));
+        return button(statisticsMsg().falseValue()).secondary().onClick((e, c) -> update(expression, create, false, spTd, faTd, saTd));
     }
 
     private void update(String expression, boolean create, boolean value, Td spTd, Td faTd, Td saTd) {

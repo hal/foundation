@@ -22,8 +22,8 @@ import org.jboss.hal.task.Task;
 import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
-import static org.jboss.elemento.Elements.code;
 import static org.jboss.hal.core.Notification.nyi;
+import static org.jboss.hal.op.task.TaskMessages.taskMsg;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.content.ContentType.p;
@@ -46,7 +46,7 @@ public class LoggingTask implements Task {
 
     @Override
     public String title() {
-        return "Logging";
+        return taskMsg().loggingTitle();
     }
 
     @Override
@@ -57,11 +57,7 @@ public class LoggingTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .add("Configure the logging subsystem, change the log level of the ")
-                .add(code("ROOT"))
-                .add(" and other categories and apply the changes to the ")
-                .add(code("CONSOLE"))
-                .add(" and other handlers.")
+                .html(taskMsg().loggingSummary())
                 .element();
     }
 

@@ -66,7 +66,7 @@ class StatisticsEnabledMultiSelect implements IsElement<HTMLElement> {
                                 .addGroup(menuGroup()
                                         .addList(menuList()
                                                 .addItems(asList(StatisticsEnabledValue.values()),
-                                                        sev -> menuItem(sev.identifier, sev.text)
+                                                        sev -> menuItem(sev.identifier, sev.text())
                                                                 .store(STATISTICS_ENABLED_KEY, sev))))));
     }
 
