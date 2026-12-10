@@ -103,6 +103,9 @@ public class Settings {
     /**
      * Returns the locale from the {@link Key#LOCALE} setting, falling back to the browser language and then to
      * {@link #DEFAULT_LOCALE} if a value is missing or malformed. Never throws.
+     * <p>
+     * This is the locale the user requested, regardless of which message catalogs are available. To format values, use the
+     * effective locale {@code I18n.locale()} instead, so that formatted values match the language of the messages.
      */
     public Locale locale() {
         for (String tag : localeCandidates(requestedLocale(), navigator.language)) {
