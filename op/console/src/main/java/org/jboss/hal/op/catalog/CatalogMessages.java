@@ -331,9 +331,8 @@ public interface CatalogMessages {
     @Message("No matching resources found")
     String noMatchingResourcesTitle();
 
-    // TODO Fix the typo "resolve do" in a separate change: English texts must not change in #511.
     /** Description of the notification shown if a wildcard address does not resolve to any resource. */
-    @Message("The address {address} does not resolve do any resources.")
+    @Message("The address {address} does not resolve to any resources.")
     String noMatchingResources(String address);
 
     /** Title of the notification shown if an address is invalid. */

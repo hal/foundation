@@ -55,7 +55,7 @@ public interface UniversalSearchMessages {
     String noResourcesFoundFor(String name);
 
     /** Error shown if a resource does not exist. {address} is the address of the resource. */
-    @Message("The resources {address} does not exist.")
+    @Message("The resource {address} does not exist.")
     String resourceNotFound(String address);
 
     /**
@@ -82,12 +82,11 @@ public interface UniversalSearchMessages {
             + "Please select one.")
     String pickOperation(String name, int count);
 
-    // TODO The closing quote after {name} is missing, as before #511. Fix it in a separate change.
     /**
      * Header of the pick list if a capability is declared in several resources. {name} is the capability name, {count}
      * the number of resources.
      */
-    @Message("The capability \"{name} is declared in {count, plural, one {# resource} other {# resources}}. "
+    @Message("The capability \"{name}\" is declared in {count, plural, one {# resource} other {# resources}}. "
             + "Please select one.")
     String pickCapability(String name, int count);
 
