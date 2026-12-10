@@ -59,7 +59,8 @@ class BootstrapMessagesTest {
         assertEquals("Use the following CLI commands to add an allowed origin for http://localhost:9090.<br>"
                         + "For domain mode prepend the first command with <code>/host=primary</code> and use "
                         + "<code>reload --host=primary</code> to reload the domain.",
-                bootstrapMsg().allowedOriginCliDescription("http://localhost:9090").asString());
+                bootstrapMsg().allowedOriginCliDescription("http://localhost:9090", "/host=primary",
+                        "reload --host=primary").asString());
     }
 
     @Test

@@ -115,12 +115,12 @@ public interface BootstrapMessages {
 
     /**
      * Introduction to the CLI commands in the expandable section of the management interface modal. {origin} is the
-     * origin of the console. The code fragments are CLI syntax and must not be translated.
+     * origin of the console. {hostAddress} and {reloadCommand} are CLI syntax.
      */
     @Message("Use the following CLI commands to add an allowed origin for {origin}.<br>"
-            + "For domain mode prepend the first command with <code>/host=primary</code> and use "
-            + "<code>reload --host=primary</code> to reload the domain.")
-    SafeHtml allowedOriginCliDescription(String origin);
+            + "For domain mode prepend the first command with <code>{hostAddress}</code> and use "
+            + "<code>{reloadCommand}</code> to reload the domain.")
+    SafeHtml allowedOriginCliDescription(String origin, String hostAddress, String reloadCommand);
 
     /** Header of the popover that explains the term "allowed origin". */
     @Message("Allowed origin")

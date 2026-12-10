@@ -23,6 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class UniversalSearchMessagesTest {
 
     @Test
+    void placeholder() {
+        assertEquals("Search or filter by a: r: o: c: — start with / for addresses…",
+                searchMsg().placeholder("a:", "r:", "o:", "c:", "/"));
+    }
+
+    @Test
     void invalidAddress() {
         assertEquals("\"foo\" is not a valid resource address", searchMsg().invalidAddress("foo"));
     }

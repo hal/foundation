@@ -104,38 +104,38 @@ public interface ConfigurationMessages {
             + "messaging provider, or set up application security.")
     SafeHtml configurationDescription2();
 
-    /** First paragraph of the interface description. The code fragments are file names and must not be translated. */
+    /** First paragraph of the interface description. {domainXml}, {hostXml} and {standaloneXml} are the names of the configuration files. */
     @Message("A logical name for a network interface / IP address / host name to which sockets can be bound. The "
-            + "<code>domain.xml</code>, <code>host.xml</code> and <code>standalone.xml</code> configurations all include "
+            + "<code>{domainXml}</code>, <code>{hostXml}</code> and <code>{standaloneXml}</code> configurations all include "
             + "a section where interfaces can be declared. Other sections of the configuration can then reference those "
             + "interfaces by their logical name, rather than having to include the full details of the interface (which "
             + "may vary on different machines).")
-    SafeHtml interfaceDescription1();
+    SafeHtml interfaceDescription1(String domainXml, String hostXml, String standaloneXml);
 
     /** Second paragraph of the interface description. */
     @Message("An interface configuration includes the logical name of the interface as well as information specifying "
             + "the criteria to use for resolving the actual physical address to use.")
     SafeHtml interfaceDescription2();
 
-    /** First paragraph of the path description. The code fragments are file names and must not be translated. */
-    @Message("A logical name for a filesystem path. The <code>domain.xml</code>, <code>host.xml</code> and "
-            + "<code>standalone.xml</code> configurations all include a section where paths can be declared. Other "
+    /** First paragraph of the path description. {domainXml}, {hostXml} and {standaloneXml} are the names of the configuration files. */
+    @Message("A logical name for a filesystem path. The <code>{domainXml}</code>, <code>{hostXml}</code> and "
+            + "<code>{standaloneXml}</code> configurations all include a section where paths can be declared. Other "
             + "sections of the configuration can then reference those paths by their logical name, rather than having to "
             + "include the full details of the path (which may vary on different machines).")
-    SafeHtml pathDescription1();
+    SafeHtml pathDescription1(String domainXml, String hostXml, String standaloneXml);
 
-    /** Second paragraph of the path description. The code fragments are a path name and a directory name. */
+    /** Second paragraph of the path description. {path} is the name of a path, {directory} the name of a directory. */
     @Message("For example, the logging subsystem configuration includes a reference to the "
-            + "<code>jboss.server.log.dir</code> path that points to the server''s <code>log</code> directory.")
-    SafeHtml pathDescription2();
+            + "<code>{path}</code> path that points to the server''s <code>{directory}</code> directory.")
+    SafeHtml pathDescription2(String path, String directory);
 
-    /** Description of socket bindings. The code fragments are file names and must not be translated. */
-    @Message("A socket binding is a named configuration for a socket. The <code>domain.xml</code> and "
-            + "<code>standalone.xml</code> configurations both include a section where named socket configurations can be "
+    /** Description of socket bindings. {domainXml} and {standaloneXml} are the names of the configuration files. */
+    @Message("A socket binding is a named configuration for a socket. The <code>{domainXml}</code> and "
+            + "<code>{standaloneXml}</code> configurations both include a section where named socket configurations can be "
             + "declared. Other sections of the configuration can then reference those sockets by their logical name, "
             + "rather than having to include the full details of the socket configuration (which may vary on different "
             + "machines).")
-    SafeHtml socketBindingDescription();
+    SafeHtml socketBindingDescription(String domainXml, String standaloneXml);
 
     /** Description of subsystems. EJB and JTA are technical terms. */
     @Message("A set of subsystem configurations. A subsystem is an added set of capabilities added to the core server by "
@@ -143,12 +143,12 @@ public interface ConfigurationMessages {
             + "etc.")
     SafeHtml subsystemDescription();
 
-    /** Description of system properties. The code fragments are file names and must not be translated. */
-    @Message("System property values can be set in a number of places in <code>domain.xml</code>, <code>host.xml</code> "
-            + "and <code>standalone.xml</code>. The values in <code>standalone.xml</code> are set as part of the server "
-            + "boot process. Values in <code>domain.xml</code> and <code>host.xml</code> are applied to servers when they "
+    /** Description of system properties. {domainXml}, {hostXml} and {standaloneXml} are the names of the configuration files. */
+    @Message("System property values can be set in a number of places in <code>{domainXml}</code>, "
+            + "<code>{hostXml}</code> and <code>{standaloneXml}</code>. The values in <code>{standaloneXml}</code> are set as "
+            + "part of the server boot process. Values in <code>{domainXml}</code> and <code>{hostXml}</code> are applied to servers when they "
             + "are launched.")
-    SafeHtml systemPropertyDescription();
+    SafeHtml systemPropertyDescription(String domainXml, String hostXml, String standaloneXml);
 
     // ------------------------------------------------------ data source
 

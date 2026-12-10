@@ -39,6 +39,9 @@ public class SSLTask implements Task {
     /** Unique identifier for this task. */
     public static final String TASK_ID = "ssl";
 
+    // Name of the default Undertow server, passed as message argument so that it's never translated
+    private static final String DEFAULT_SERVER = "default-server";
+
     @Override
     public String id() {
         return TASK_ID;
@@ -57,7 +60,7 @@ public class SSLTask implements Task {
     @Override
     public HTMLElement summary() {
         return content(p)
-                .html(taskMsg().sslSummary())
+                .html(taskMsg().sslSummary(DEFAULT_SERVER))
                 .element();
     }
 

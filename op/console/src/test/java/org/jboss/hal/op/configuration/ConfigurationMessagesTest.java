@@ -26,12 +26,14 @@ class ConfigurationMessagesTest {
 
     @Test
     void pathDescriptionKeepsApostrophe() {
-        assertTrue(configurationMsg().pathDescription2().asString().contains("server's <code>log</code> directory"));
+        assertTrue(configurationMsg().pathDescription2("jboss.server.log.dir", "log").asString()
+                .contains("server's <code>log</code> directory"));
     }
 
     @Test
     void interfaceDescriptionKeepsCode() {
-        assertTrue(configurationMsg().interfaceDescription1().asString().contains("<code>domain.xml</code>"));
+        assertTrue(configurationMsg().interfaceDescription1("domain.xml", "host.xml", "standalone.xml").asString()
+                .contains("<code>domain.xml</code>, <code>host.xml</code> and <code>standalone.xml</code>"));
     }
 
     @Test

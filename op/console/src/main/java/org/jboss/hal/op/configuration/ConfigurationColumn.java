@@ -41,6 +41,13 @@ public class ConfigurationColumn implements ColumnProvider {
     /** Column identifier used for registration and test IDs. */
     public static final String ID = Identifiers.CONFIGURATION_COLUMN;
 
+    // Technical terms in the descriptions, passed as message arguments so that they're never translated
+    private static final String DOMAIN_XML = "domain.xml";
+    private static final String HOST_XML = "host.xml";
+    private static final String STANDALONE_XML = "standalone.xml";
+    private static final String LOG_DIR_PATH = "jboss.server.log.dir";
+    private static final String LOG_DIR = "log";
+
     private final Instance<ColumnRegistry> registry;
 
     @Inject
@@ -67,24 +74,27 @@ public class ConfigurationColumn implements ColumnProvider {
                         .onPreview((item, preview) ->
                                 stackPreview(preview, configurationMsg().interfaces(), stack -> stack
                                         .addItem(stackItem()
-                                                .add(content(p).editorial().html(configurationMsg().interfaceDescription1()))
+                                                .add(content(p).editorial().html(configurationMsg().interfaceDescription1(DOMAIN_XML, HOST_XML,
+                                                        STANDALONE_XML)))
                                                 .add(content(p).editorial().html(configurationMsg().interfaceDescription2()))))))
                 .addItem(finderItem(Identifiers.SOCKET_BINDINGS_ITEM, configurationMsg().socketBindings())
                         .nextColumn(registry.get().column(SocketBindingGroupColumn.ID))
                         .onPreview((item, preview) ->
                                 stackPreview(preview, configurationMsg().socketBindings(), stack -> stack
-                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().socketBindingDescription()))))))
+                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().socketBindingDescription(DOMAIN_XML,
+                                                STANDALONE_XML)))))))
                 .addItem(finderItem(Identifiers.PATHS_ITEM, configurationMsg().paths())
                         .nextColumn(registry.get().column(PathColumn.ID))
                         .onPreview((item, preview) ->
                                 stackPreview(preview, configurationMsg().paths(), stack -> stack
                                         .addItem(stackItem()
-                                                .add(content(p).editorial().html(configurationMsg().pathDescription1()))
-                                                .add(content(p).editorial().html(configurationMsg().pathDescription2()))))))
+                                                .add(content(p).editorial().html(configurationMsg().pathDescription1(DOMAIN_XML, HOST_XML, STANDALONE_XML)))
+                                                .add(content(p).editorial().html(configurationMsg().pathDescription2(LOG_DIR_PATH, LOG_DIR)))))))
                 .addItem(finderItem(Identifiers.SYSTEM_PROPERTIES_ITEM, configurationMsg().systemProperties())
                         .nextColumn(registry.get().column(SystemPropertyColumn.ID))
                         .onPreview((item, preview) ->
                                 stackPreview(preview, configurationMsg().systemProperties(), stack -> stack
-                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().systemPropertyDescription()))))));
+                                        .addItem(stackItem().add(content(p).editorial().html(configurationMsg().systemPropertyDescription(DOMAIN_XML,
+                                                HOST_XML, STANDALONE_XML)))))));
     }
 }
