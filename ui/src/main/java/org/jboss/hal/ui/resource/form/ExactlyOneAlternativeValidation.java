@@ -23,7 +23,8 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import static org.jboss.hal.core.Humanize.sentenceCase;
+import static org.jboss.elemento.intl.Grouping.disjunction;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 
 /**
  * Form-level validation that enforces exactly one attribute from a set of required alternatives must be defined. This applies
@@ -47,13 +48,10 @@ final class ExactlyOneAlternativeValidation implements FormValidation {
             }
         }
         if (emptyItems.size() == requiredAlternatives.size()) {
-            String message = "One of " + sentenceCase(new ArrayList<>(requiredAlternatives), "or") +
-                    " must be defined.";
+            String message = formMsg().exactlyOneAlternative(FormValidation.labels(requiredAlternatives, disjunction));
             Map<String, String> itemErrors = new HashMap<>();
-            String errorText = "One of " + sentenceCase(new ArrayList<>(requiredAlternatives), "or") +
-                    " must be defined.";
             for (String name : emptyItems) {
-                itemErrors.put(name, errorText);
+                itemErrors.put(name, message);
             }
             return new Result(message, itemErrors);
         }

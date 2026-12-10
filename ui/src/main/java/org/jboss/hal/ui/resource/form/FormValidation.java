@@ -15,12 +15,17 @@
  */
 package org.jboss.hal.ui.resource.form;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import org.jboss.elemento.intl.Grouping;
 import org.jboss.hal.dmr.ModelNode;
+import org.jboss.hal.ui.Format;
 
+import static java.util.stream.Collectors.toList;
+import static org.jboss.hal.core.Humanize.sentenceCase;
 import static org.jboss.hal.dmr.ModelDescriptionConstants.DEFAULT;
 
 /**
@@ -90,5 +95,17 @@ public interface FormValidation {
             return true;
         }
         return !ec.modelNode().isDefined();
+    }
+
+
+    /**
+     * Turns attribute names into quoted labels and joins them to a locale-aware list, e.g. "'Path' or 'Relative to'".
+     *
+     * @param names the attribute names
+     * @param type  whether to join the labels with "and" or "or"
+     * @return the formatted list of labels
+     */
+    static String labels(Collection<String> names, Grouping type) {
+        return Format.list(names.stream().map(name -> "'" + sentenceCase(name) + "'").collect(toList()), type);
     }
 }

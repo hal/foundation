@@ -17,7 +17,6 @@ package org.jboss.hal.core;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,22 +42,6 @@ public class Humanize {
     }
 
     /**
-     * Converts a list of names into a sentence-cased, human-readable enumeration. The method handles edge cases such as an
-     * empty list, a single name, or two names. For lists with more than two names, the items are separated by commas, with the
-     * last item joined using the specified conjunction.
-     *
-     * @param names       The list of names to be converted into a sentence-cased enumeration. This can be null or empty.
-     * @param conjunction The conjunction to use between the final two names when the list has more than one name (e.g., "and"
-     *                    or "or").
-     * @return A sentence-cased enumeration string. If the input list is null or empty, an empty string is returned. If the list
-     * contains one name, the sentence-cased version of the name is returned. If the list has multiple names, a comma-separated
-     * string with the conjunction is returned, formatted in sentence case.
-     */
-    public static String sentenceCase(List<String> names, String conjunction) {
-        return new Humanize(SENTENCE).enumeration(names, conjunction);
-    }
-
-    /**
      * Converts a given name into a capital-cased, human-readable text. This method processes the input string by capitalizing
      * each word, ensuring the resulting text conforms to a title-like format suitable for display purposes.
      *
@@ -67,21 +50,6 @@ public class Humanize {
      */
     public static String capitalCase(String name) {
         return new Humanize(CAPITAL).label(name);
-    }
-
-    /**
-     * Converts a list of names into a human-readable, capital-cased enumeration. Each name in the list is processed to ensure
-     * it appears in capital case, and the names are formatted into a single string using commas and the specified conjunction.
-     *
-     * @param names       The list of names to be enumerated and converted to a capital case. The list can be null or empty.
-     * @param conjunction The conjunction to use between the last two names in the enumeration (e.g., "and" or "or"). Must not
-     *                    be null or empty.
-     * @return A capital-cased string representing the enumeration of the provided names. If the input list is null or empty, an
-     * empty string is returned. If the list has one name, its capital-cased version is returned. For multiple names, they are
-     * joined in a comma-separated, capital-cased format with the conjunction applied to the last two names.
-     */
-    public static String capitalCase(List<String> names, String conjunction) {
-        return new Humanize(CAPITAL).enumeration(names, conjunction);
     }
 
     /**
@@ -122,7 +90,6 @@ public class Humanize {
     }
 
     private static final String DELIMITER = " / ";
-    private static final String QUOTE = "'";
     private static final String SPACE = " ";
 
     private static final Map<String, String> SPECIALS = new HashMap<>();
@@ -226,39 +193,6 @@ public class Humanize {
             label = capitalize(label);
             return label;
         }
-    }
-
-    /**
-     * Creates a human-readable enumeration from a list of names, separated by a conjunction. Handles edge cases such as a
-     * single name or two names in the list. If the list contains more than two names, all names except the last are separated
-     * by commas, and the last name is joined using the specified conjunction.
-     *
-     * @param names       The list of names to be enumerated. This can be null or empty.
-     * @param conjunction The conjunction to use between the final two names in the enumeration (e.g., "and" or "or").
-     * @return A formatted enumeration string. If the input list is null or empty, an empty string is returned. If the list
-     * contains a single name, it returns the name wrapped in quotes. For multiple names, it formats the list as a
-     * comma-separated string with the conjunction applied to the last two names.
-     */
-    public String enumeration(List<String> names, String conjunction) {
-        String enumeration = "";
-        if (names != null && !names.isEmpty()) {
-            LinkedList<String> ll = new LinkedList<>(names);
-            int size = ll.size();
-            if (size == 1) {
-                return QUOTE + label(ll.getFirst()) + QUOTE;
-            } else if (size == 2) {
-                return QUOTE + label(ll.getFirst()) + QUOTE +
-                        SPACE + conjunction + SPACE +
-                        QUOTE + label(ll.getLast()) + QUOTE;
-            } else {
-                String last = ll.removeLast();
-                enumeration = ll.stream()
-                        .map(name -> QUOTE + label(name) + QUOTE)
-                        .collect(joining(", "));
-                enumeration = enumeration + SPACE + conjunction + SPACE + QUOTE + label(last) + QUOTE;
-            }
-        }
-        return enumeration;
     }
 
     // ------------------------------------------------------ internal

@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.jboss.elemento.intl.Grouping.disjunction;
 import static org.jboss.hal.core.Humanize.sentenceCase;
+import static org.jboss.hal.ui.resource.form.FormMessages.formMsg;
 
 /**
  * Form-level validation that enforces {@code requires} relationships. If attribute A declares {@code requires: [B]}, and A has a
@@ -57,11 +59,10 @@ final class RequiredByValidation implements FormValidation {
         }
 
         if (!nonEmptyRequirers.isEmpty() && FormValidation.isEmptyOrDefault(targetItem)) {
-            String message = sentenceCase(targetName) + " is required when " +
-                    sentenceCase(nonEmptyRequirers, "or") + " is set.";
+            String requirers = FormValidation.labels(nonEmptyRequirers, disjunction);
+            String message = formMsg().requiredBy(sentenceCase(targetName), requirers);
             Map<String, String> itemErrors = new HashMap<>();
-            itemErrors.put(targetName, "Required because " +
-                    sentenceCase(nonEmptyRequirers, "or") + " is set.");
+            itemErrors.put(targetName, formMsg().requiredBecause(requirers));
             return new Result(message, itemErrors);
         }
         return null;

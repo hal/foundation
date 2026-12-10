@@ -19,12 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jboss.elemento.flow.Task;
+import org.jboss.elemento.i18n.I18n;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.dmr.Composite;
 import org.jboss.hal.dmr.Operation;
 import org.jboss.hal.dmr.ResourceAddress;
 import org.jboss.hal.dmr.dispatch.Dispatcher;
-import org.jboss.hal.env.Settings;
 
 import elemental2.promise.Promise;
 
@@ -47,11 +47,9 @@ class RrdTask implements Task<ProcessingContext> {
     private static final int BATCH_SIZE = 3;
 
     private final Dispatcher dispatcher;
-    private final Settings settings;
 
-    RrdTask(Settings settings, Dispatcher dispatcher) {
+    RrdTask(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
-        this.settings = settings;
     }
 
     @Override
@@ -106,7 +104,7 @@ class RrdTask implements Task<ProcessingContext> {
             operations.add(new Operation.Builder(resourceAddress, READ_RESOURCE_DESCRIPTION_OPERATION)
                     .param(OPERATIONS, true)
                     .param(ACCESS_CONTROL, COMBINED_DESCRIPTIONS)
-                    .param(LOCALE, settings.locale().language)
+                    .param(LOCALE, I18n.locale().language)
                     .build());
         }
         return operations;

@@ -18,8 +18,6 @@ package org.jboss.hal.core;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static java.util.Arrays.asList;
-import static java.util.Collections.singletonList;
 import static org.jboss.hal.core.Humanize.CaseType.CAPITAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -46,14 +44,6 @@ class HumanizeCapitalCaseTest {
         assertEquals("URL Selector Strategy Class Name", humanize.label("url-selector-strategy-class-name"));
         assertEquals("Modify WSDL Address", humanize.label("modify-wsdl-address"));
         assertEquals("WSDL Port", humanize.label("wsdl-port"));
-    }
-
-    @Test
-    void enumeration() {
-        assertEquals("'First'", humanize.enumeration(singletonList("first"), "and"));
-        assertEquals("'First' or 'Second'", humanize.enumeration(asList("first", "second"), "or"));
-        assertEquals("'First', 'Second' and / or 'Third'",
-                humanize.enumeration(asList("first", "second", "third"), "and / or"));
     }
 
     @Test

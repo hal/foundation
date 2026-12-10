@@ -15,15 +15,22 @@
  */
 package org.jboss.hal.ui;
 
+import java.util.List;
+
 import org.jboss.elemento.intl.Duration;
+import org.jboss.elemento.intl.Grouping;
 import org.jboss.elemento.intl.NumberFormat;
 import org.jboss.elemento.intl.Unit;
+
+import elemental2.core.JsArray;
 
 import static org.jboss.elemento.intl.DurationFormat.durationFormat;
 import static org.jboss.elemento.intl.DurationFormatOptions.durationFormatOptions;
 import static org.jboss.elemento.intl.Format.long_;
 import static org.jboss.elemento.intl.Format.percent;
 import static org.jboss.elemento.intl.Format.unit;
+import static org.jboss.elemento.intl.ListFormat.listFormat;
+import static org.jboss.elemento.intl.ListFormatOptions.listFormatOptions;
 import static org.jboss.elemento.intl.NumberFormat.numberFormat;
 import static org.jboss.elemento.intl.NumberFormatOptions.numberFormatOptions;
 import static org.jboss.elemento.intl.Unit.byte_;
@@ -31,13 +38,12 @@ import static org.jboss.elemento.intl.Unit.gigabyte;
 import static org.jboss.elemento.intl.Unit.kilobyte;
 import static org.jboss.elemento.intl.Unit.megabyte;
 import static org.jboss.elemento.intl.Unit.terabyte;
-import static org.jboss.hal.ui.UIContext.uic;
 
 /**
- * Locale-aware formatters for file sizes, durations, and percentages using the Internationalization API.
+ * Locale-aware formatters for file sizes, durations, percentages, numbers and lists using the Internationalization API.
  * <p>
- * All methods in this class use the user's locale from {@link UIContext#settings()} to format values according to regional
- * conventions.
+ * All methods in this class use the effective locale computed by {@code I18n.load(...)} (the {@code DefaultLocale} of
+ * {@code elemento-intl}), so that formatted values match the language of the messages. The methods are browser only.
  */
 public class Format {
 
@@ -54,7 +60,7 @@ public class Format {
         }
         Unit[] units = new Unit[]{byte_, kilobyte, megabyte, gigabyte, terabyte};
         int digitGroups = (int) (Math.log10(size) / Math.log10(1024));
-        NumberFormat numberFormat = numberFormat(uic().settings().locale(), numberFormatOptions()
+        NumberFormat numberFormat = numberFormat(numberFormatOptions()
                 .style(unit)
                 .unit(units[digitGroups])
                 .maximumFractionDigits(0));
@@ -70,7 +76,7 @@ public class Format {
     public static String duration(long duration) {
         if (duration < 1000) {
             Duration d = Duration.duration().milliSeconds((int) duration);
-            return durationFormat(uic().settings().locale(), durationFormatOptions().style(long_)).format(d);
+            return durationFormat(durationFormatOptions().style(long_)).format(d);
         }
 
         duration /= 1000;
@@ -82,7 +88,7 @@ public class Format {
         duration /= 24;
         int day = (int) duration;
         Duration d = Duration.duration().days(day).hours(hour).minutes(min).seconds(sec);
-        return durationFormat(uic().settings().locale(), durationFormatOptions().style(long_))
+        return durationFormat(durationFormatOptions().style(long_))
                 .format(d);
     }
 
@@ -94,7 +100,7 @@ public class Format {
      * @return the formatted percentage string
      */
     public static String percent(double value) {
-        NumberFormat numberFormat = numberFormat(uic().settings().locale(), numberFormatOptions()
+        NumberFormat numberFormat = numberFormat(numberFormatOptions()
                 .style(percent));
         double failSafeValue = (value > 1) ? value / 100 : value;
         return numberFormat.format(failSafeValue);
@@ -107,6 +113,20 @@ public class Format {
      * @return the locale-aware formatted number string
      */
     public static String number(int number) {
-        return numberFormat(uic().settings().locale()).format(number);
+        return numberFormat().format(number);
+    }
+
+    /**
+     * Joins the given items to a locale-aware list, for example "a, b, and c" ({@link Grouping#conjunction}) or "a, b, or c"
+     * ({@link Grouping#disjunction}).
+     *
+     * @param items the items to join, already in their display form
+     * @param type  whether to join the items with "and" or "or"
+     * @return the formatted list, or an empty string if there are no items
+     */
+    public static String list(List<String> items, Grouping type) {
+        JsArray<String> array = new JsArray<>();
+        items.forEach(array::push);
+        return listFormat(listFormatOptions().type(type)).format(array);
     }
 }
