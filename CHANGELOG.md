@@ -9,15 +9,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Internationalization: all user-facing texts of halOP are in typed message bundles (`@MessageBundle`/`@Message`, Elemento i18n) with build-time validated ICU syntax, sanitized rich-text messages and runtime-loaded translation catalogs (`op/console/src/i18n/<locale>.json`) that can also translate PatternFly Java's texts (`pfj.*`). English only for now ([#506](https://github.com/hal/foundation/issues/506))
+- Add the pseudo-locale `en-XA` to development builds (not to `standalone` and `feature-pack` builds) to find texts that aren't translated ([#512](https://github.com/hal/foundation/issues/512))
 - Fall back to the model graph (MGT) container of the previous major version for WildFly snapshots without a matching container (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
 - Add the `model-graph-port` setting to override the MGT container port (stored in the `hal-cookie-model-graph-port` cookie)
-- Add typed message bundles (`@MessageBundle`/`@Message`) with build-time validated ICU message syntax, runtime-loaded per-locale message catalogs, and sanitized rich-text messages, as the first tracer bullet of halOP internationalization ([#508](https://github.com/hal/foundation/issues/508))
+- Add OUIA IDs to resource lists, dashboard runtime cards and tasks for test automation
 
 ### Changed
 
+- Number, duration, date and list formatting, and the `locale` parameter of `read-resource-description` operations, follow the browser language (or the `locale` setting) instead of always using `en` ([#514](https://github.com/hal/foundation/issues/514))
 - The Homebrew formula moved to [hal/homebrew-tap](https://github.com/hal/homebrew-tap): `brew install hal/tap/hal-op`. The formula and the JBang catalog now update themselves after a release, so the release no longer needs personal access tokens
-- Number, duration and date formatting, and the `locale` parameter of `read-resource-description` operations, now follow the browser language (or the `locale` setting) instead of always using `en` ([#508](https://github.com/hal/foundation/issues/508))
-- Use Elemento's i18n and safehtml modules instead of halOP's own `safehtml`, `i18n` and `i18n-processor` modules. Message keys now have the namespace `hal` (e.g. `hal.ResourceMessages.save`), and translation catalogs can also translate the texts of PatternFly Java (`pfj.*`) ([#520](https://github.com/hal/foundation/issues/520))
 
 ### Fixed
 
@@ -26,6 +27,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Keep the universal search in sync with model graph availability instead of the availability at the time the search was opened
 - Fix highlighting in the resource view failing for undefined map attributes
 - Fix integer settings such as `model-graph-port` not falling back to their default value when undefined
+- Fix the browser title showing "undefined" when no custom title is set
+- Add accessible names to the edit and remove buttons of the endpoint selector
 
 ### Upgrades
 
@@ -34,7 +37,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Bump Elemento to 2.8.2
 - Bump PatternFly Java to 0.18.0 (Maven and npm) and add the PatternFly Java code editor package
 - Bump the feature pack to WildFly 42.0.1.Final and WildFly Galleon plugins 8.2.4.Final
-- Bump Vite+ to 1.9.0 (Vite+ core 8.4.0)
+- Bump Vite+ to 1.10.0 (Vite+ core 8.4.2000)
 - Bump Node.js to v26.15.0, pnpm to 12.28.0, and npm dependencies
 
 ## [0.6.7] - 2026-11-27
