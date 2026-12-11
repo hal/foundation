@@ -84,7 +84,7 @@
         <version.checkstyle.config>1.0.8.Final</version.checkstyle.config>
         <version.compile.testing>0.24.0</version.compile.testing>
         <version.corepack>v0.35.0</version.corepack>
-        <version.crysknife>0.12</version.crysknife>
+        <version.crysknife>0.13</version.crysknife>
         <version.elemental2>1.4.0</version.elemental2>
         <version.elemento>2.8.2</version.elemento>
         <version.gson>2.15.0</version.gson>
