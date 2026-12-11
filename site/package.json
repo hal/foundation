@@ -17,5 +17,5 @@
     "vite-plus": "catalog:",
     "vitepress": "^2.0.0-alpha.21"
   },
-  "packageManager": "pnpm@12.28.0"
+  "packageManager": "pnpm@12.29.0"
 }
