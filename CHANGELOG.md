@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-11
+
 ### Added
 
 - Add internationalization: all halOP texts live in typed message bundles (Elemento i18n) with build-time validated ICU syntax, sanitized rich text, and runtime-loaded catalogs (`op/console/src/i18n/<locale>.json`) that also cover PatternFly Java texts (`pfj.*`). English only for now ([#506](https://github.com/hal/foundation/issues/506))
@@ -629,7 +631,8 @@ Initial release.
 
 - for dependency upgrades
 -->
-[Unreleased]: https://github.com/hal/foundation/compare/v0.6.7...HEAD
+[Unreleased]: https://github.com/hal/foundation/compare/v0.6.8...HEAD
+[0.6.8]: https://github.com/hal/foundation/compare/v0.6.7...v0.6.8
 [0.6.7]: https://github.com/hal/foundation/compare/v0.6.6...v0.6.7
 [0.6.6]: https://github.com/hal/foundation/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/hal/foundation/compare/v0.6.4...v0.6.5
