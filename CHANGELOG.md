@@ -9,25 +9,25 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Internationalization: all user-facing texts of halOP are in typed message bundles (`@MessageBundle`/`@Message`, Elemento i18n) with build-time validated ICU syntax, sanitized rich-text messages and runtime-loaded translation catalogs (`op/console/src/i18n/<locale>.json`) that can also translate PatternFly Java's texts (`pfj.*`). English only for now ([#506](https://github.com/hal/foundation/issues/506))
-- Add the pseudo-locale `en-XA` to development builds (not to `standalone` and `feature-pack` builds) to find texts that aren't translated ([#512](https://github.com/hal/foundation/issues/512))
-- Fall back to the model graph (MGT) container of the previous major version for WildFly snapshots without a matching container (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
+- Add internationalization: all halOP texts live in typed message bundles (Elemento i18n) with build-time validated ICU syntax, sanitized rich text, and runtime-loaded catalogs (`op/console/src/i18n/<locale>.json`) that also cover PatternFly Java texts (`pfj.*`). English only for now ([#506](https://github.com/hal/foundation/issues/506))
+- Add the pseudo-locale `en-XA` to development builds to spot untranslated texts ([#512](https://github.com/hal/foundation/issues/512))
+- Fall back to the previous major MGT container for WildFly snapshots without a matching one (e.g. MGT 42.0 for WildFly 43.0.0-SNAPSHOT)
 - Add the `model-graph-port` setting to override the MGT container port (stored in the `hal-cookie-model-graph-port` cookie)
 - Add OUIA IDs to resource lists, dashboard runtime cards and tasks for test automation
-- Press `/` to focus the filter input of the current view (model browser attributes, operations, resource data and resource lists, credential store aliases, statistics resources and the Model Catalog search) ([#525](https://github.com/hal/foundation/issues/525))
+- Press `/` to focus the filter input of the current view (model browser, resource lists, credential store aliases, statistics, Model Catalog) ([#525](https://github.com/hal/foundation/issues/525))
 
 ### Changed
 
-- Number, duration, date and list formatting, and the `locale` parameter of `read-resource-description` operations, follow the browser language (or the `locale` setting) instead of always using `en` ([#514](https://github.com/hal/foundation/issues/514))
-- The Homebrew formula moved to [hal/homebrew-tap](https://github.com/hal/homebrew-tap): `brew install hal/tap/hal-op`. The formula and the JBang catalog now update themselves after a release, so the release no longer needs personal access tokens
+- Format numbers, durations, dates and lists, and pass the `locale` to `read-resource-description`, based on the browser language (or `locale` setting) instead of always `en` ([#514](https://github.com/hal/foundation/issues/514))
+- Move the Homebrew formula to [hal/homebrew-tap](https://github.com/hal/homebrew-tap) (`brew install hal/tap/hal-op`); the formula and JBang catalog now update themselves after a release
 
 ### Fixed
 
 - Only accept MGT containers whose identity matches the expected WildFly version
 - URL-encode search terms, catalog filters, and capability names in model graph requests
 - Keep the universal search in sync with model graph availability instead of the availability at the time the search was opened
-- Fix highlighting in the resource view failing for undefined map attributes
-- Fix integer settings such as `model-graph-port` not falling back to their default value when undefined
+- Fix resource view highlighting failing for undefined map attributes
+- Fix integer settings such as `model-graph-port` not falling back to their default when undefined
 - Fix the browser title showing "undefined" when no custom title is set
 - Add accessible names to the edit and remove buttons of the endpoint selector
 - Fix capability references in finder previews not navigating to the providing resource
