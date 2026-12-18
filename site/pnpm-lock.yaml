@@ -198,8 +198,8 @@ importers:
         specifier: 1.66.0
         version: 1.66.0
       image-size:
-        specifier: 2.3.0
-        version: 2.3.0
+        specifier: 2.4.0
+        version: 2.4.0
       vite-plus:
         specifier: 'catalog:'
         version: 1.11.0(@vitest/ui@5.1.2)(playwright@1.66.0)
@@ -1055,8 +1055,8 @@ packages:
   html-void-elements@3.0.0:
     resolution: {integrity: sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg==}
 
-  image-size@2.3.0:
-    resolution: {integrity: sha512-OirTT5/ya5cES3zMK1MHMIZMI+ibRSbLLoggn6dKJxdGI257GjXjmTz2+a5DzCSXrItGJuJb9H4pWYVMtUQ5JQ==}
+  image-size@2.4.0:
+    resolution: {integrity: sha512-eGePLgMFrKqI7uDdbn961p+yrb1UbpU2pB/918H+FEhUc9Vtsh59x7hfBN+oa0rpxeTo3tiNOmR5O47AWbWwTw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2060,7 +2060,7 @@ snapshots:
 
   html-void-elements@3.0.0: {}
 
-  image-size@2.3.0: {}
+  image-size@2.4.0: {}
 
   js-tokens@4.0.0: {}
 
