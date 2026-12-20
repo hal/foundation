@@ -200,7 +200,7 @@ importers:
     dependencies:
       '@elemento-java/i18n':
         specifier: 2.8.2
-        version: 2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1)
+        version: 2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.2)
       '@patternfly-java/charts':
         specifier: 0.18.0
         version: 0.18.0
@@ -209,7 +209,7 @@ importers:
         version: 0.18.0
       '@patternfly-java/core':
         specifier: 0.18.0
-        version: 0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1))(@patternfly/patternfly@6.7.0)
+        version: 0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.2))(@patternfly/patternfly@6.7.0)
       '@patternfly-java/finder':
         specifier: 0.18.0
         version: 0.18.0(@patternfly/patternfly@6.7.0)
@@ -223,8 +223,8 @@ importers:
         specifier: 3.5.1
         version: 3.5.1
       intl-messageformat:
-        specifier: 12.2.1
-        version: 12.2.1
+        specifier: 12.2.2
+        version: 12.2.2
     devDependencies:
       '@cyclonedx/cdxgen':
         specifier: 12.9.3
@@ -1852,8 +1852,8 @@ packages:
     resolution: {integrity: sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg==}
     engines: {node: '>=12'}
 
-  intl-messageformat@12.2.1:
-    resolution: {integrity: sha512-GvlBHj5Blu0ro39QT/QEbX3I23GAYvDh9/B+l33NnXjmYe/UoqFgZjNZoqPa6QdWwAliP/i27y5JeKjFkqlbRA==}
+  intl-messageformat@12.2.2:
+    resolution: {integrity: sha512-tDkCDsIeW9iuvFeowjsbwmGZbYUbnqVkanDlgkzUZl1H5Um7Tp7OJEHNeUpW5MQo5MxEM2XzPt8IZJ5TFv47YQ==}
 
   isexe@4.0.0:
     resolution: {integrity: sha512-FFUtZMpoZ8RqHS3XeXEmHWLA4thH+ZxCv2lOiPIn1Xc7CxrqhWzNSDzD+/chS/zbYezmiwWLdQC09JdQKmthOw==}
@@ -3048,11 +3048,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1)':
+  '@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.2)':
     dependencies:
       '@elemento-java/safehtml': 2.8.2(dompurify@3.5.1)
       dompurify: 3.5.1
-      intl-messageformat: 12.2.1
+      intl-messageformat: 12.2.2
 
   '@elemento-java/safehtml@2.8.2(dompurify@3.5.1)':
     dependencies:
@@ -3487,9 +3487,9 @@ snapshots:
       '@lezer/highlight': 1.2.5
       codemirror: 6.0.2
 
-  '@patternfly-java/core@0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1))(@patternfly/patternfly@6.7.0)':
+  '@patternfly-java/core@0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.2))(@patternfly/patternfly@6.7.0)':
     dependencies:
-      '@elemento-java/i18n': 2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.1)
+      '@elemento-java/i18n': 2.8.2(dompurify@3.5.1)(intl-messageformat@12.2.2)
       '@patternfly/patternfly': 6.7.0
 
   '@patternfly-java/finder@0.18.0(@patternfly/patternfly@6.7.0)':
@@ -4223,7 +4223,7 @@ snapshots:
 
   internmap@2.0.3: {}
 
-  intl-messageformat@12.2.1:
+  intl-messageformat@12.2.2:
     dependencies:
       '@formatjs/fast-memoize': 3.1.8
       '@formatjs/icu-messageformat-parser': 3.5.23
