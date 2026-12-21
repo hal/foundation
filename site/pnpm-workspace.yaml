@@ -17,8 +17,8 @@
 allowBuilds:
   esbuild: true
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
-  vite-plus: 1.11.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
 minimumReleaseAgeExclude:
   - "@voidzero-dev/vite-plus-core@8.3.8001 || 8.4.0 || 8.4.4000"
   - "@voidzero-dev/vite-plus-darwin-arm64@1.8.0 || 1.9.0 || 1.11.0"
