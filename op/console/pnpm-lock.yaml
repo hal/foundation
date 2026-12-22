@@ -200,7 +200,7 @@ importers:
     dependencies:
       '@elemento-java/i18n':
         specifier: 2.8.2
-        version: 2.8.2(dompurify@3.5.1)(intl-messageformat@13.0.0)
+        version: 2.8.2(dompurify@3.5.2)(intl-messageformat@13.0.0)
       '@patternfly-java/charts':
         specifier: 0.18.0
         version: 0.18.0
@@ -209,7 +209,7 @@ importers:
         version: 0.18.0
       '@patternfly-java/core':
         specifier: 0.18.0
-        version: 0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@13.0.0))(@patternfly/patternfly@6.7.0)
+        version: 0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.2)(intl-messageformat@13.0.0))(@patternfly/patternfly@6.7.0)
       '@patternfly-java/finder':
         specifier: 0.18.0
         version: 0.18.0(@patternfly/patternfly@6.7.0)
@@ -220,8 +220,8 @@ importers:
         specifier: ^6.5.0
         version: 6.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       dompurify:
-        specifier: 3.5.1
-        version: 3.5.1
+        specifier: 3.5.2
+        version: 3.5.2
       intl-messageformat:
         specifier: 13.0.0
         version: 13.0.0
@@ -1667,8 +1667,8 @@ packages:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
 
-  dompurify@3.5.1:
-    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
+  dompurify@3.5.2:
+    resolution: {integrity: sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==}
 
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
@@ -3048,15 +3048,15 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@13.0.0)':
+  '@elemento-java/i18n@2.8.2(dompurify@3.5.2)(intl-messageformat@13.0.0)':
     dependencies:
-      '@elemento-java/safehtml': 2.8.2(dompurify@3.5.1)
-      dompurify: 3.5.1
+      '@elemento-java/safehtml': 2.8.2(dompurify@3.5.2)
+      dompurify: 3.5.2
       intl-messageformat: 13.0.0
 
-  '@elemento-java/safehtml@2.8.2(dompurify@3.5.1)':
+  '@elemento-java/safehtml@2.8.2(dompurify@3.5.2)':
     dependencies:
-      dompurify: 3.5.1
+      dompurify: 3.5.2
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -3487,9 +3487,9 @@ snapshots:
       '@lezer/highlight': 1.2.5
       codemirror: 6.0.2
 
-  '@patternfly-java/core@0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.1)(intl-messageformat@13.0.0))(@patternfly/patternfly@6.7.0)':
+  '@patternfly-java/core@0.18.0(@elemento-java/i18n@2.8.2(dompurify@3.5.2)(intl-messageformat@13.0.0))(@patternfly/patternfly@6.7.0)':
     dependencies:
-      '@elemento-java/i18n': 2.8.2(dompurify@3.5.1)(intl-messageformat@13.0.0)
+      '@elemento-java/i18n': 2.8.2(dompurify@3.5.2)(intl-messageformat@13.0.0)
       '@patternfly/patternfly': 6.7.0
 
   '@patternfly-java/finder@0.18.0(@patternfly/patternfly@6.7.0)':
@@ -4004,7 +4004,7 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.5.1:
+  dompurify@3.5.2:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
