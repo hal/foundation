@@ -47,7 +47,7 @@ class AddressTemplateTest {
 
     @Test
     void nil() {
-        assertTrue(AddressTemplate.ofTrusted((String) null).isRoot());
+        assertTrue(AddressTemplate.ofTrusted(null).isRoot());
         assertTrue(AddressTemplate.of((Placeholder) null).isRoot());
         assertTrue(AddressTemplate.of((List<Segment>) null).isRoot());
     }
