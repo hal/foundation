@@ -22,13 +22,13 @@ Development mode requires two processes running simultaneously.
 Transpiles Java code to JavaScript using J2CL:
 
 ```bash
-mvn compile j2cl:watch -P op
+mvn j2cl:watch -P op
 ```
 
 Wait for the message:
 
 ```
-[INFO] -----  Build Complete: ready for browser refresh  -----
+[INFO] Watching for changes... (press Ctrl+C to stop)
 ```
 
 ### Process 2: Vite Dev Server
