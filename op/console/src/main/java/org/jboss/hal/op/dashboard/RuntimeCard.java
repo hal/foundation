@@ -31,9 +31,10 @@ import org.jboss.hal.meta.StatementContext;
 import org.jboss.hal.meta.description.AttributeDescriptions;
 import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.resources.OuiaIds;
-import org.patternfly.chart.bullet.Bullet;
-import org.patternfly.chart.utilization.DonutThreshold;
-import org.patternfly.chart.utilization.DonutUtilization;
+import org.patternfly.chart.Data;
+import org.patternfly.chart.bullet.ChartBullet;
+import org.patternfly.chart.utilization.ChartDonutThreshold;
+import org.patternfly.chart.utilization.ChartDonutUtilization;
 import org.patternfly.component.card.Card;
 import org.patternfly.layout.flex.Flex;
 
@@ -58,12 +59,13 @@ import static org.jboss.hal.ui.brick.AttributeBricks.attributeDescriptionPopover
 import static org.jboss.hal.ui.brick.CodeBricks.errorCode;
 import static org.jboss.hal.ui.brick.DescriptionBricks.AttributeDescriptionContent.descriptionOnly;
 import static org.patternfly.chart.Data.data;
+import static org.patternfly.chart.Domain.y;
 import static org.patternfly.chart.LegendOrientation.vertical;
 import static org.patternfly.chart.Padding.padding;
-import static org.patternfly.chart.bullet.Bullet.bullet;
 import static org.patternfly.chart.bullet.BulletData.bulletData;
-import static org.patternfly.chart.utilization.DonutThreshold.donutThreshold;
-import static org.patternfly.chart.utilization.DonutUtilization.donutUtilization;
+import static org.patternfly.chart.bullet.ChartBullet.chartBullet;
+import static org.patternfly.chart.utilization.ChartDonutThreshold.chartDonutThreshold;
+import static org.patternfly.chart.utilization.ChartDonutUtilization.chartDonutUtilization;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.card.Card.card;
 import static org.patternfly.component.card.CardBody.cardBody;
@@ -98,9 +100,9 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
     private final Dispatcher dispatcher;
     private final MetadataRepository metadataRepository;
     private final Flex gallery;
-    private final DonutThreshold memoryThreshold;
-    private final DonutUtilization memoryUtilization;
-    private final Bullet threadsBullet;
+    private final ChartDonutThreshold memoryThreshold;
+    private final ChartDonutUtilization memoryUtilization;
+    private final ChartBullet threadsBullet;
     private double intervalHandle;
 
     RuntimeCard(StatementContext statementContext, Dispatcher dispatcher, MetadataRepository metadataRepository) {
@@ -109,25 +111,27 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
         this.metadataRepository = metadataRepository;
         this.gallery = flex().gap(md).alignItems(stretch);
 
-        this.memoryThreshold = donutThreshold()
+        this.memoryThreshold = chartDonutThreshold()
                 .style("width", "300px")
                 .ariaTitle(dashboardMsg().heapMemoryAriaTitle())
                 .ariaDesc(dashboardMsg().heapMemoryAriaDescription())
                 .data(data(dashboardMsg().warningThreshold(WARNING_THRESHOLD), 75),
                         data(dashboardMsg().dangerThreshold(DANGER_THRESHOLD), 90))
-                .labels(data -> data.x != null ? data.x : null)
+                .labels(Data::xAsString)
                 .padding(padding(0, 160, 0, 0))
                 .height(150)
                 .width(300);
-        this.memoryUtilization = donutUtilization()
+        this.memoryUtilization = chartDonutUtilization()
                 .title("")
                 .subTitle("")
-                .labels(data -> data.x != null ? dashboardMsg().chartLabel(data.x, percent(data.y)) : null)
+                .labels(data -> data.xAsString() != null
+                        ? dashboardMsg().chartLabel(data.xAsString(), percent(data.y()))
+                        : null)
                 .legendData(dashboardMsg().heapMemory("0"), dashboardMsg().warningThreshold(WARNING_THRESHOLD),
                         dashboardMsg().dangerThreshold(DANGER_THRESHOLD))
                 .legendOrientation(vertical)
                 .thresholds(75, 90);
-        this.threadsBullet = bullet()
+        this.threadsBullet = chartBullet()
                 .ariaTitle(dashboardMsg().threadsAriaTitle())
                 .ariaDesc(dashboardMsg().threadsAriaDescription())
                 .comparativeErrorMeasureData(bulletData(dashboardMsg().threadPeak(), 0))
@@ -135,7 +139,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
                         bulletData(dashboardMsg().threads(), 0))
                 .qualitativeRangeData(bulletData(dashboardMsg().low(), 0), bulletData(dashboardMsg().medium(), 0),
                         bulletData(dashboardMsg().high(), 0))
-                .labels(data -> dashboardMsg().chartNumber(data.name, data.y))
+                .labels(data -> dashboardMsg().chartNumber(data.name(), data.y()))
                 .padding(padding(-150, 20, -75, 5))
                 .height(75)
                 .width(300)
@@ -342,7 +346,7 @@ class RuntimeCard implements Attachable, AutoRefresh, DashboardCard {
                         bulletData(dashboardMsg().low(), lowSegment),
                         bulletData(dashboardMsg().medium(), mediumSegment),
                         bulletData(dashboardMsg().high(), peakPlus20Percent))
-                .maxDomain(peakPlus20Percent);
+                .maxDomain(y(peakPlus20Percent));
     }
 
     // ------------------------------------------------------ internals
