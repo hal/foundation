@@ -61,6 +61,11 @@ public interface ConsoleMessages {
     @Message("Model catalog")
     String navModelCatalog();
 
+    /** Item in the primary navigation that opens the observability page. Only shown on standalone servers with the
+     * local-observability subsystem. */
+    @Message("Observability")
+    String navObservability();
+
     /** Browser tab title of a page. {title} is the title of the current page. HAL is the product name. */
     @Message("HAL • {title}")
     String pageTitle(String title);
