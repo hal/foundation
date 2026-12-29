@@ -17,12 +17,10 @@ package org.jboss.hal.op.skeleton;
 
 import org.gwtproject.safehtml.shared.SafeHtmlUtils;
 import org.jboss.elemento.IsElement;
-import org.jboss.elemento.router.PlaceManager;
 import org.jboss.hal.mgt.ModelGraphAvailabilityEvent;
 import org.jboss.hal.op.endpoint.EndpointStorage;
 import org.jboss.hal.op.notification.NotificationElements;
 import org.jboss.hal.op.resources.Resources;
-import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.resources.Ids;
 import org.jboss.hal.resources.OuiaIds;
 import org.jboss.hal.ui.component.ModelGraphIndicator;
@@ -38,14 +36,12 @@ import elemental2.dom.HTMLElement;
 
 import static elemental2.dom.DomGlobal.document;
 import static org.jboss.elemento.Elements.failSafeRemoveFromParent;
-import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 import static org.jboss.hal.op.endpoint.EndpointSelector.endpointSelector;
 import static org.jboss.hal.op.notification.NotificationElements.notificationElements;
 import static org.jboss.hal.op.search.UniversalSearchBox.universalSearchBox;
 import static org.jboss.hal.op.skeleton.StabilityBanner.stabilityBanner;
 import static org.jboss.hal.ui.UIContext.uic;
 import static org.jboss.hal.ui.component.ModelGraphIndicator.modelGraphIndicator;
-import static org.patternfly.component.navigation.NavigationItem.navigationItem;
 import static org.patternfly.component.page.Masthead.masthead;
 import static org.patternfly.component.page.MastheadBrand.mastheadBrand;
 import static org.patternfly.component.page.MastheadContent.mastheadContent;
@@ -83,23 +79,19 @@ public class Skeleton implements IsElement<HTMLElement>, OuiaSupport<HTMLElement
 
     // ------------------------------------------------------ factory
 
-    /** Creates a new skeleton with the given navigation, endpoint storage, and place manager. */
-    public static Skeleton skeleton(EndpointStorage endpointStorage, PlaceManager placeManager, Navigation navigation) {
-        return new Skeleton(endpointStorage, placeManager, navigation);
+    /** Creates a new skeleton with the given endpoint storage and navigation. */
+    public static Skeleton skeleton(EndpointStorage endpointStorage, Navigation navigation) {
+        return new Skeleton(endpointStorage, navigation);
     }
 
     // ------------------------------------------------------ instance
 
     private static final String STABILITY_MARKER = "hal-stability-marker";
-    private final PlaceManager placeManager;
-    private final Navigation navigation;
     private final ModelGraphIndicator modelGraphIndicator;
     private final HTMLElement root;
     private StabilityBanner stabilityBanner;
 
-    Skeleton(EndpointStorage endpointStorage, PlaceManager placeManager, Navigation navigation) {
-        this.placeManager = placeManager;
-        this.navigation = navigation;
+    Skeleton(EndpointStorage endpointStorage, Navigation navigation) {
         MastheadLogo logo = mastheadLogo("/")
                 .ouiaId(OuiaIds.MASTHEAD_LOGO)
                 .style(componentVar(component(Classes.brand), Height).name, "36px")
@@ -156,7 +148,7 @@ public class Skeleton implements IsElement<HTMLElement>, OuiaSupport<HTMLElement
         } else {
             root = page.element();
         }
-        ModelGraphAvailabilityEvent.listen(details -> onModelGraphAvailability(details.available));
+        ModelGraphAvailabilityEvent.listen(details -> modelGraphIndicator.active(details.available));
         initOuia();
     }
 
@@ -176,20 +168,6 @@ public class Skeleton implements IsElement<HTMLElement>, OuiaSupport<HTMLElement
     }
 
     // ------------------------------------------------------ internal
-
-    private void onModelGraphAvailability(boolean available) {
-        modelGraphIndicator.active(available);
-        if (available) {
-            if (!navigation.contains(Identifiers.NAV_MODEL_CATALOG)) {
-                navigation.addItem(
-                        navigationItem(Identifiers.NAV_MODEL_CATALOG, consoleMsg().navModelCatalog(),
-                                placeManager.href(Identifiers.NAV_MODEL_CATALOG))
-                                .ouiaId(OuiaIds.NAV_MODEL_CATALOG));
-            }
-        } else {
-            navigation.removeItem(Identifiers.NAV_MODEL_CATALOG);
-        }
-    }
 
     private void dismiss() {
         failSafeRemoveFromParent(stabilityBanner);

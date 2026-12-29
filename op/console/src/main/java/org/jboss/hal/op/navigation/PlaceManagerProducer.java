@@ -16,6 +16,7 @@
 package org.jboss.hal.op.navigation;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
 
@@ -24,8 +25,7 @@ import org.jboss.elemento.router.AnnotatedPlaces;
 import org.jboss.elemento.router.PlaceManager;
 import org.jboss.hal.env.Environment;
 import org.jboss.hal.resources.Ids;
-import org.patternfly.component.navigation.Navigation;
-import org.patternfly.component.navigation.NavigationItem;
+import org.jboss.hal.ui.navigation.spi.NavigationItemRegistry;
 
 import io.crysknife.client.BeanManager;
 
@@ -33,13 +33,13 @@ import static org.jboss.hal.op.ConsoleMessages.consoleMsg;
 
 /**
  * CDI producer for the application-scoped {@link PlaceManager}. Configures the router with the base path, root element, title
- * formatting, fallback pages, and navigation synchronization.
+ * formatting, fallback pages, and navigation highlighting (delegated to {@link NavigationItemRegistry#select}).
  */
 public class PlaceManagerProducer {
 
     @Inject BeanManager beanManager;
     @Inject Environment environment;
-    @Inject Navigation navigation;
+    @Inject Instance<NavigationItemRegistry> navigationItemRegistry;
 
     /** Produces the application-scoped place manager configured with annotated routes and fallback pages. */
     @Produces
@@ -52,18 +52,6 @@ public class PlaceManagerProducer {
                 .notFound(NotFound::new)
                 .noData(NoData::new)
                 .register(new AnnotatedPlaces(beanManager))
-                .afterPlace((placeManager, place) -> {
-                    NavigationItem best = null;
-                    for (NavigationItem ni : navigation) {
-                        if (place.path().startsWith(ni.identifier())) {
-                            if (best == null || ni.identifier().length() > best.identifier().length()) {
-                                best = ni;
-                            }
-                        }
-                    }
-                    if (best != null) {
-                        navigation.select(best.identifier());
-                    }
-                });
+                .afterPlace((placeManager, place) -> navigationItemRegistry.get().select(place));
     }
 }

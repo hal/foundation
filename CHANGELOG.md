@@ -7,6 +7,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Add an SPI for top-level navigation items (`org.jboss.hal.ui.navigation.spi`): pages contribute ordered navigation items that are shown only while an asynchronous condition holds ([#565](https://github.com/hal/foundation/issues/565))
+
 ## [0.6.8] - 2026-12-11
 
 ### Added
