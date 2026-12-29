@@ -41,11 +41,13 @@ final class MeterGallery implements IsElement<HTMLElement> {
     private final HTMLElement root;
     private final Consumer<String> onOpen;
     private final Map<String, MeterCard> cards;
+    private List<Meter> meters;
     private int visible;
 
     MeterGallery(Consumer<String> onOpen) {
         this.onOpen = onOpen;
         this.cards = new LinkedHashMap<>();
+        this.meters = List.of();
         this.root = gallery().gutter()
                 .style("--pf-v6-l-gallery--GridTemplateColumns--min", MIN_WIDTH)
                 .element();
@@ -58,6 +60,7 @@ final class MeterGallery implements IsElement<HTMLElement> {
 
     /** Adds, updates and removes cards so that they match {@code meters} (sorted by name), and applies the filter. */
     void update(List<Meter> meters, ObservabilityFilter filter) {
+        this.meters = meters;
         Set<String> keys = new HashSet<>();
         meters.forEach(meter -> keys.add(meter.key()));
         cards.entrySet().removeIf(entry -> {
@@ -89,11 +92,32 @@ final class MeterGallery implements IsElement<HTMLElement> {
         }
     }
 
+    /** Shows only the cards matching {@code filter}, without new data. */
+    void filter(ObservabilityFilter filter) {
+        visible = 0;
+        for (Meter meter : meters) {
+            MeterCard card = cards.get(meter.key());
+            if (card != null) {
+                boolean matches = filter.matches(meter);
+                setVisible(card.element(), matches);
+                if (matches) {
+                    visible++;
+                }
+            }
+        }
+    }
+
     /** Removes all cards, e.g. when the scope changes. */
     void clear() {
         cards.values().forEach(card -> card.element().remove());
         cards.clear();
+        meters = List.of();
         visible = 0;
+    }
+
+    /** Whether the last update contained any meter. */
+    boolean hasMeters() {
+        return !meters.isEmpty();
     }
 
     /** Whether no card is visible. */

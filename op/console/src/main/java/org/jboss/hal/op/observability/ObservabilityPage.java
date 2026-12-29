@@ -15,7 +15,9 @@
  */
 package org.jboss.hal.op.observability;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -32,10 +34,14 @@ import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.ui.navigation.spi.NavigationConditions;
 
 import elemental2.dom.HTMLElement;
+import elemental2.dom.URLSearchParams;
 import elemental2.promise.Promise;
 
+import static elemental2.dom.DomGlobal.history;
+import static elemental2.dom.DomGlobal.location;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
+import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_OBSERVABILITY;
 import static org.jboss.hal.resources.OuiaIds.PAGE_OBSERVABILITY_HEADER;
@@ -44,8 +50,11 @@ import static org.jboss.hal.ui.brick.EmptyStateBricks.noResults;
 import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
 import static org.patternfly.component.Severity.danger;
 import static org.patternfly.component.alert.Alert.alert;
+import static org.patternfly.component.button.Button.button;
 import static org.patternfly.component.content.Content.content;
 import static org.patternfly.component.emptystate.EmptyState.emptyState;
+import static org.patternfly.component.emptystate.EmptyStateActions.emptyStateActions;
+import static org.patternfly.component.emptystate.EmptyStateFooter.emptyStateFooter;
 import static org.patternfly.component.page.PageSection.pageSection;
 import static org.patternfly.component.title.Title.title;
 import static org.patternfly.icon.IconSets.fas.ban;
@@ -64,11 +73,16 @@ public class ObservabilityPage implements Page {
     private final TelemetryClient client;
     private final TelemetryPoller poller;
     private final MeterGallery gallery;
+    private final ObservabilityToolbar toolbar;
     private final HTMLElement alertHolder;
     private final HTMLElement content;
+    private final HTMLElement loading;
+    private final HTMLElement noMetrics;
+    private final HTMLElement noResults;
     private ObservabilityFilter filter;
     private int request;
     private boolean active;
+    private boolean loaded;
 
     @Inject
     public ObservabilityPage(Environment environment, NavigationConditions conditions, TelemetryClient client) {
@@ -77,9 +91,18 @@ public class ObservabilityPage implements Page {
         this.client = client;
         this.poller = new TelemetryPoller();
         this.gallery = new MeterGallery(this::open);
+        this.filter = ObservabilityFilter.DEFAULT;
+        this.toolbar = new ObservabilityToolbar(filter, this::onFilter, this::onLive, () -> refresh(true));
         this.alertHolder = div().element();
         this.content = div().element();
-        this.filter = ObservabilityFilter.DEFAULT;
+        this.loading = emptyState().spinner(observabilityMsg().loading()).text(observabilityMsg().loading()).element();
+        this.noMetrics = noItems(observabilityMsg().noMetricsTitle(), observabilityMsg().noMetricsBody()).element();
+        this.noResults = noResults(filterMsg().noFilterResults())
+                .addFooter(emptyStateFooter()
+                        .addActions(emptyStateActions()
+                                .add(button(filterMsg().clearAllFilters()).link()
+                                        .onClick((event, button) -> clearFilters()))))
+                .element();
     }
 
     @Override
@@ -88,6 +111,7 @@ public class ObservabilityPage implements Page {
                 .add(content().add(title(1, _3xl, observabilityMsg().observability())))
                 .element();
         HTMLElement main = pageSection().ouiaId(PAGE_OBSERVABILITY).limitWidth()
+                .add(toolbar)
                 .add(alertHolder)
                 .add(content)
                 .element();
@@ -97,14 +121,16 @@ public class ObservabilityPage implements Page {
     @Override
     public void attach() {
         active = true;
-        show(emptyState().spinner(observabilityMsg().loading()).text(observabilityMsg().loading()).element());
+        loaded = false;
+        poller.busy(false);
+        filter = readUrl();
+        toolbar.filter(filter);
+        setVisible(toolbar.element(), false);
+        show(loading);
         access().then(access -> {
             if (active) {
                 switch (access) {
-                    case GRANTED -> {
-                        refresh();
-                        poller.start(this::refresh);
-                    }
+                    case GRANTED -> start();
                     case DENIED -> show(noItems(observabilityMsg().noPermissionTitle(),
                             observabilityMsg().noPermissionBody()).icon(lock()).element());
                     default -> show(noItems(observabilityMsg().unavailableTitle(),
@@ -122,38 +148,114 @@ public class ObservabilityPage implements Page {
         poller.stop();
     }
 
+    private void start() {
+        client.deployments().catch_(error -> {
+            logger.error("Unable to read deployments: %s", error);
+            return Promise.resolve(List.<String>of());
+        }).then(deployments -> {
+            if (active) {
+                toolbar.deployments(deployments);
+                if (!filter.deployment().isEmpty() && !deployments.contains(filter.deployment())) {
+                    filter = filter.withDeployment("");
+                    toolbar.filter(filter);
+                    writeUrl();
+                }
+                setVisible(toolbar.element(), true);
+                refresh(true);
+                poller.start(() -> refresh(false));
+            }
+            return null;
+        });
+    }
+
+    // ------------------------------------------------------ filter
+
+    private void onFilter(ObservabilityFilter changed) {
+        boolean scopeChanged = !changed.deployment().equals(filter.deployment()) || changed.source() != filter.source();
+        filter = changed;
+        writeUrl();
+        if (scopeChanged) {
+            loaded = false;
+            gallery.clear();
+            removeChildrenFrom(alertHolder);
+            show(loading);
+            refresh(true);
+        } else {
+            gallery.filter(filter);
+            showState();
+        }
+    }
+
+    private void clearFilters() {
+        ObservabilityFilter cleared = ObservabilityFilter.DEFAULT.withDeployment(filter.deployment());
+        toolbar.filter(cleared);
+        onFilter(cleared);
+    }
+
+    private void onLive(boolean live) {
+        poller.live(live);
+        if (live) {
+            refresh(false);
+        }
+    }
+
+    private ObservabilityFilter readUrl() {
+        URLSearchParams params = new URLSearchParams(location.search);
+        Map<String, String> query = new HashMap<>();
+        for (String name : ObservabilityFilter.PARAMETERS) {
+            if (params.has(name)) {
+                query.put(name, params.get(name));
+            }
+        }
+        return ObservabilityFilter.of(query);
+    }
+
+    /** Replaces the filter parameters in the URL and keeps all other parameters. */
+    private void writeUrl() {
+        URLSearchParams params = new URLSearchParams(location.search);
+        ObservabilityFilter.PARAMETERS.forEach(params::delete);
+        filter.toQuery().forEach(params::set);
+        String query = params.toString();
+        history.replaceState(null, "", location.pathname + (query.isEmpty() ? "" : "?" + query) + location.hash);
+    }
+
     // ------------------------------------------------------ refresh
 
-    private void refresh() {
-        if (poller.busy()) {
+    /** Reads the metrics; {@code force} drops a request in flight instead of waiting for it. */
+    private void refresh(boolean force) {
+        if (poller.busy() && !force) {
             return;
         }
         int token = ++request;
         poller.busy(true);
         client.metrics(filter).then(meters -> {
             if (active && token == request) {
+                poller.busy(false);
                 removeChildrenFrom(alertHolder);
-                render(meters);
+                loaded = true;
+                gallery.update(meters, filter);
+                showState();
             }
-            poller.busy(false);
             return null;
         }).catch_(error -> {
             if (active && token == request) {
+                poller.busy(false);
                 logger.error("Unable to read metrics: %s", error);
                 removeChildrenFrom(alertHolder);
                 alertHolder.appendChild(alert(danger, observabilityMsg().pollFailed()).inline().element());
             }
-            poller.busy(false);
             return null;
         });
     }
 
-    private void render(List<Meter> meters) {
-        gallery.update(meters, filter);
-        if (meters.isEmpty()) {
-            show(noItems(observabilityMsg().noMetricsTitle(), observabilityMsg().noMetricsBody()).element());
+    private void showState() {
+        if (!loaded) {
+            return;
+        }
+        if (!gallery.hasMeters()) {
+            show(noMetrics);
         } else if (gallery.isEmpty()) {
-            show(noResults(filterMsg().noFilterResults()).element());
+            show(noResults);
         } else {
             show(gallery.element());
         }
@@ -163,7 +265,7 @@ public class ObservabilityPage implements Page {
         // detail modal: see task 7
     }
 
-    // ------------------------------------------------------ states
+    // ------------------------------------------------------ access
 
     private enum Access {
         UNAVAILABLE, DENIED, GRANTED
@@ -176,16 +278,6 @@ public class ObservabilityPage implements Page {
         return available.then(yes -> yes
                 ? client.permitted().then(permitted -> Promise.resolve(permitted ? Access.GRANTED : Access.DENIED))
                 : Promise.resolve(Access.UNAVAILABLE));
-    }
-
-    private void showNoPermissionIfNeeded() {
-        if (content.firstElementChild == null || content.firstElementChild != gallery.element()) {
-            // keep the unavailable state if it is already shown
-            if (!content.textContent.contains(observabilityMsg().unavailableTitle())) {
-                show(noItems(observabilityMsg().noPermissionTitle(), observabilityMsg().noPermissionBody())
-                        .icon(lock()).element());
-            }
-        }
     }
 
     private void show(HTMLElement element) {

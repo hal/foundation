@@ -16,6 +16,7 @@
 package org.jboss.hal.op.observability;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jboss.hal.model.observability.Meter;
@@ -35,6 +36,9 @@ record ObservabilityFilter(String deployment, MetricSource source, String text) 
     private static final String DEPLOYMENT = "deployment";
     private static final String FILTER = "filter";
     private static final String SOURCE = "source";
+
+    /** The names of all query parameters used by the filter. */
+    static final List<String> PARAMETERS = List.of(DEPLOYMENT, SOURCE, FILTER);
 
     /** Reads the filter from query parameters; missing or unknown values fall back to the defaults. */
     static ObservabilityFilter of(Map<String, String> query) {

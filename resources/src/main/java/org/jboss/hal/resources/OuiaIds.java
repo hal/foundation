@@ -118,6 +118,7 @@ public interface OuiaIds {
     String PAGE_NOT_FOUND = "hal-op-page-not-found";
     String PAGE_OBSERVABILITY = "hal-op-page-observability";
     String PAGE_OBSERVABILITY_HEADER = "hal-op-page-observability-header";
+    String PAGE_OBSERVABILITY_TOOLBAR = "hal-op-page-observability-toolbar";
     String PAGE_RUNTIME = "hal-op-page-runtime";
     String PAGE_TASKS = "hal-op-page-tasks";
     String PAGE_TASKS_HEADER = "hal-op-page-tasks-header";

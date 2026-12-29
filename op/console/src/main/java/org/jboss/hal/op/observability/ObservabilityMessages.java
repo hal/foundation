@@ -43,6 +43,18 @@ public interface ObservabilityMessages {
     @Message("{value} {unit}/s")
     String perSecond(String value, String unit);
 
+    /** Scope select item: the metrics of the whole server, not of a single deployment. */
+    @Message("Server")
+    String server();
+
+    /** Source select item: metrics from all sources (OpenTelemetry and Micrometer). */
+    @Message("All sources")
+    String allSources();
+
+    /** Label of the switch that turns automatic metric updates on and off. */
+    @Message("Live")
+    String live();
+
     /** Shown while the first metrics are loaded. */
     @Message("Loading metrics")
     String loading();
