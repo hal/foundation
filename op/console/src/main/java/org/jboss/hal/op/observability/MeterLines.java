@@ -117,7 +117,7 @@ final class MeterLines {
         return MetricMath.means(series.readings(COUNT), series.readings(total), meter.temporality());
     }
 
-    private static String rankLabel(double rank) {
+    static String rankLabel(double rank) {
         double percent = rank * 100;
         return percent == Math.rint(percent) ? "p" + (long) percent : "p" + percent;
     }

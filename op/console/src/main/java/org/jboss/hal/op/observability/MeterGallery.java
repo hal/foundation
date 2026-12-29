@@ -115,6 +115,11 @@ final class MeterGallery implements IsElement<HTMLElement> {
         visible = 0;
     }
 
+    /** The meter of the last update with the given key, {@code null} if there is none. */
+    Meter meter(String key) {
+        return meters.stream().filter(meter -> meter.key().equals(key)).findFirst().orElse(null);
+    }
+
     /** Whether the last update contained any meter. */
     boolean hasMeters() {
         return !meters.isEmpty();

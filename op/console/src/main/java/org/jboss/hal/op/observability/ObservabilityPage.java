@@ -80,6 +80,7 @@ public class ObservabilityPage implements Page {
     private final HTMLElement noMetrics;
     private final HTMLElement noResults;
     private ObservabilityFilter filter;
+    private MeterModal modal;
     private int request;
     private boolean active;
     private boolean loaded;
@@ -146,6 +147,9 @@ public class ObservabilityPage implements Page {
         active = false;
         request++;
         poller.stop();
+        if (modal != null) {
+            modal.close();
+        }
     }
 
     private void start() {
@@ -234,6 +238,7 @@ public class ObservabilityPage implements Page {
                 removeChildrenFrom(alertHolder);
                 loaded = true;
                 gallery.update(meters, filter);
+                updateModal();
                 showState();
             }
             return null;
@@ -262,7 +267,21 @@ public class ObservabilityPage implements Page {
     }
 
     private void open(String key) {
-        // detail modal: see task 7
+        Meter meter = gallery.meter(key);
+        if (meter != null && modal == null) {
+            modal = new MeterModal(meter, () -> modal = null);
+            modal.open();
+        }
+    }
+
+    /** Forwards the latest data to the open modal; a meter that disappeared keeps its last data. */
+    private void updateModal() {
+        if (modal != null) {
+            Meter meter = gallery.meter(modal.key());
+            if (meter != null) {
+                modal.update(meter);
+            }
+        }
     }
 
     // ------------------------------------------------------ access

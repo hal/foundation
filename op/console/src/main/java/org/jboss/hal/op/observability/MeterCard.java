@@ -49,8 +49,10 @@ import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
 import static org.patternfly.chart.cartesian.ChartLine.chartLine;
 import static org.patternfly.chart.cartesian.Interpolation.stepAfter;
 import static org.patternfly.component.card.Card.card;
+import static org.patternfly.component.card.CardActions.cardActions;
 import static org.patternfly.component.card.CardBody.cardBody;
 import static org.patternfly.component.card.CardHeader.cardHeader;
+import static org.patternfly.component.card.CardSelectableActions.cardSelectableActions;
 import static org.patternfly.component.card.CardTitle.cardTitle;
 import static org.patternfly.component.label.Label.label;
 import static org.patternfly.style.Classes.util;
@@ -76,9 +78,12 @@ final class MeterCard implements IsElement<HTMLElement> {
         this.labels = List.of();
         this.root = card().compact()
                 .clickable((event, card) -> onOpen.accept(key))
-                .addHeader(cardHeader().addTitle(cardTitle()
-                        .add(span().text(meter.name()))
-                        .add(label(meter.source().id()).compact().css(util("ml-sm")))))
+                .addHeader(cardHeader()
+                        .addTitle(cardTitle()
+                                .add(span().text(meter.name()))
+                                .add(label(meter.source().id()).compact().css(util("ml-sm"))))
+                        .addActions(cardActions().noOffset()
+                                .addSelectableActions(cardSelectableActions())))
                 .addBody(cardBody()
                         .add(value = div().css(util("font-size-2xl")).element())
                         .add(chartHolder = div().style("height", SPARKLINE_HEIGHT + "px").element()))

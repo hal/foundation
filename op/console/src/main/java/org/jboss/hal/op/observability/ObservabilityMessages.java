@@ -55,6 +55,30 @@ public interface ObservabilityMessages {
     @Message("Live")
     String live();
 
+    /** Title of the detail modal tab that shows the chart of a meter. */
+    @Message("Chart")
+    String chart();
+
+    /** Title of the detail modal tab that shows the raw samples of a meter. */
+    @Message("Data")
+    String data();
+
+    /** Column header in the samples table: the time of the sample. */
+    @Message("Time")
+    String timeColumn();
+
+    /** Column header in the samples table: the statistic of the sample, e.g. count or max. */
+    @Message("Statistic")
+    String statisticColumn();
+
+    /** Column header in the samples table: the value of the sample. */
+    @Message("Value")
+    String valueColumn();
+
+    /** Column header in the samples table: the attributes (tags) of the sample. */
+    @Message("Labels")
+    String labelsColumn();
+
     /** Shown while the first metrics are loaded. */
     @Message("Loading metrics")
     String loading();
