@@ -29,6 +29,7 @@ import org.jboss.hal.op.bootstrap.Bootstrap;
 import org.jboss.hal.op.bootstrap.BootstrapError;
 import org.jboss.hal.op.endpoint.EndpointStorage;
 import org.jboss.hal.op.search.UniversalSearch;
+import org.jboss.hal.ui.navigation.spi.NavigationItemRegistry;
 import org.patternfly.component.navigation.Navigation;
 import org.treblereel.j2cl.processors.annotations.GWT3EntryPoint;
 
@@ -54,6 +55,7 @@ public class Main {
     @Inject Bootstrap bootstrap;
     @Inject EndpointStorage endpointStorage;
     @Inject Navigation navigation;
+    @Inject NavigationItemRegistry navigationItemRegistry;
     @Inject Notifications notifications;
     @Inject PlaceManager placeManager;
     @Inject ModelGraphConnection modelGraphConnection;
@@ -78,12 +80,14 @@ public class Main {
 
     private void afterBootstrap(FlowContext context) {
         logger.debug("Bootstrap completed");
-        insertFirst(document.body, skeleton(endpointStorage, placeManager, navigation));
+        insertFirst(document.body, skeleton(endpointStorage, navigation));
         String failedLocale = context.get(FAILED_LOCALE);
         if (failedLocale != null) {
             notifications.send(Notification.warning(bootstrapMsg().translationsUnavailable(),
                     bootstrapMsg().translationsUnavailableDescription(failedLocale)));
         }
+        // start evaluating the navigation items before the first place; the registry re-highlights once items arrive
+        navigationItemRegistry.start();
         placeManager.start();
         UniversalSearch.registerShortcut();
         modelGraphConnection.ping();

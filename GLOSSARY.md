@@ -102,3 +102,11 @@ _Avoid_: whitelist, safe list
 
 A generated, never-shipped locale (`en-XA`) that alters every English message visibly
 (accents, padding, brackets) to reveal untranslated or truncated text.
+
+## Navigation Item Provider
+
+A CDI bean implementing `NavigationItemProvider` that contributes one top-level item to
+the primary (masthead) navigation: its route path, label, order, and an optional
+asynchronous condition. The `NavigationItemRegistry` shows the item only while the
+condition holds, at the position given by its order. A provider controls the navigation
+item only; it does not guard the route.
