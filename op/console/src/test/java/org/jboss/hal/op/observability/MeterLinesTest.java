@@ -1,0 +1,113 @@
+/*
+ *  Copyright 2024 Red Hat
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+package org.jboss.hal.op.observability;
+
+import java.util.List;
+
+import org.jboss.hal.model.observability.MetricUnit;
+import org.jboss.hal.model.observability.Reading;
+import org.junit.jupiter.api.Test;
+
+import static org.jboss.hal.op.observability.TestSamples.meter;
+import static org.jboss.hal.op.observability.TestSamples.sample;
+import static org.jboss.hal.op.observability.TestSamples.with;
+import static org.jboss.hal.op.observability.TestSamples.withPercentiles;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MeterLinesTest {
+
+    @Test
+    void linesAreSortedByLabel() {
+        List<Line> lines = MeterLines.sparkline(meter(
+                sample("m", "micrometer", "GAUGE", "value", 1, 1, "id", "b"),
+                sample("m", "micrometer", "GAUGE", "value", 1, 2, "id", "a")));
+
+        assertEquals(List.of("id: a", "id: b"), lines.stream().map(Line::label).toList());
+    }
+
+    @Test
+    void singleSeriesWithoutAttributesIsLabelledWithMeterName() {
+        List<Line> lines = MeterLines.sparkline(meter(sample("m", "micrometer", "GAUGE", "value", 1, 1)));
+
+        assertEquals(List.of("m"), lines.stream().map(Line::label).toList());
+        assertEquals(List.of(new Reading(1, 1, -1)), lines.get(0).readings());
+    }
+
+    @Test
+    void counterSparklineIsRate() {
+        List<Line> lines = MeterLines.sparkline(meter(
+                sample("c", "micrometer", "COUNTER", "count", 1000, 10),
+                sample("c", "micrometer", "COUNTER", "count", 3000, 20)));
+
+        assertEquals(List.of(new Reading(3000, 5.0, -1)), lines.get(0).readings());
+    }
+
+    @Test
+    void distributionSparklineIsMean() {
+        List<Line> lines = MeterLines.sparkline(timer());
+
+        assertEquals(1, lines.size());
+        assertEquals(List.of(new Reading(2000, 1.5, -1)), lines.get(0).readings());
+    }
+
+    @Test
+    void distributionDetailHasMeanAndDashedMax() {
+        List<Line> lines = MeterLines.detail(timer());
+
+        assertEquals(List.of("mean", "max"), lines.stream().map(Line::label).toList());
+        assertFalse(lines.get(0).dashed());
+        assertTrue(lines.get(1).dashed());
+    }
+
+    @Test
+    void distributionDetailAddsPercentilesAndPrefixesSeries() {
+        List<Line> lines = MeterLines.detail(meter(
+                sample("t", "micrometer", "TIMER", "count", 1000, 1, "uri", "/a"),
+                withPercentiles(sample("t", "micrometer", "TIMER", "count", 2000, 2, "uri", "/a"), 0.5, 0.1, 0.99, 0.4),
+                sample("t", "micrometer", "TIMER", "count", 1000, 1, "uri", "/b")));
+
+        assertEquals(List.of("uri: /a · p50", "uri: /a · p99"), lines.stream().map(Line::label).toList());
+    }
+
+    @Test
+    void discreteGaugesAreSteps() {
+        assertTrue(MeterLines.detail(meter(with(sample("d", "micrometer", "GAUGE", "value", 1, 1), "discrete", true)))
+                .get(0).step());
+        assertFalse(MeterLines.detail(meter(sample("d", "micrometer", "GAUGE", "value", 1, 1))).get(0).step());
+    }
+
+    @Test
+    void ratioMetersUseRatioUnit() {
+        assertTrue(MeterLines.ratio(meter(sample("process.cpu.usage", "micrometer", "GAUGE", "value", 1, 0.1))));
+        assertEquals(MetricUnit.Category.RATIO,
+                MeterLines.displayUnit(meter(sample("process.cpu.usage", "micrometer", "GAUGE", "value", 1, 0.1)))
+                        .category());
+        assertEquals(MetricUnit.Category.BYTES, MeterLines.displayUnit(meter(
+                with(sample("jvm.memory.used", "micrometer", "GAUGE", "value", 1, 1), "unit", "bytes"))).category());
+    }
+
+    private static org.jboss.hal.model.observability.Meter timer() {
+        return meter(
+                sample("t", "micrometer", "TIMER", "count", 1000, 4),
+                with(sample("t", "micrometer", "TIMER", "total", 1000, 10), "unit", "seconds"),
+                with(sample("t", "micrometer", "TIMER", "max", 1000, 3), "unit", "seconds"),
+                sample("t", "micrometer", "TIMER", "count", 2000, 6),
+                with(sample("t", "micrometer", "TIMER", "total", 2000, 13), "unit", "seconds"),
+                with(sample("t", "micrometer", "TIMER", "max", 2000, 2), "unit", "seconds"));
+    }
+}
