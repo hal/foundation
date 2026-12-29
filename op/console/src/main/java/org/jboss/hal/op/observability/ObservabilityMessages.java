@@ -35,10 +35,6 @@ public interface ObservabilityMessages {
     @Message("{count, plural, one {# series} other {# series}}")
     String series(int count);
 
-    /** Unit of unitless counter rates, as in "0.59 events/s". */
-    @Message("events")
-    String events();
-
     /** A rate per second. {value} is the formatted number, {unit} the unit, e.g. "0.59 events/s". */
     @Message("{value} {unit}/s")
     String perSecond(String value, String unit);
@@ -82,6 +78,14 @@ public interface ObservabilityMessages {
     /** Shown while the first metrics are loaded. */
     @Message("Loading metrics")
     String loading();
+
+    /** Title of the error state if the first metrics or the access check could not be read. */
+    @Message("Reading metrics failed")
+    String loadFailedTitle();
+
+    /** Body of the error state if the first metrics could not be read. The page keeps trying. */
+    @Message("The metrics could not be read. The page tries again every few seconds.")
+    String loadFailedBody();
 
     /** Title of the empty state if the page is not available. */
     @Message("Observability not available")

@@ -30,7 +30,7 @@ class ObservabilityMessagesTest {
 
     @Test
     void ratePerSecond() {
-        assertEquals("0.59 events/s", observabilityMsg().perSecond("0.59", observabilityMsg().events()));
+        assertEquals("0.59 threads/s", observabilityMsg().perSecond("0.59", "threads"));
         assertEquals("12 MiB/s", observabilityMsg().perSecond("12", "MiB"));
     }
 

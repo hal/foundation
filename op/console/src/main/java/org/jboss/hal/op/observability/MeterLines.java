@@ -42,6 +42,7 @@ final class MeterLines {
     private static final String SUM = "sum";
     private static final String TOTAL = "total";
     private static final String VALUE = "value";
+    private static final List<String> COUNTER_STATISTICS = List.of(COUNT, SUM, TOTAL);
 
     /** One line per series: gauge value, counter rate or distribution mean. Histograms have no lines. */
     static List<Line> sparkline(Meter meter) {
@@ -107,8 +108,12 @@ final class MeterLines {
         return series.discrete() || !series.statistics().contains(VALUE) && series.statistics().contains(ACTIVE);
     }
 
+    /** Micrometer counters report {@code count}, monotonic OpenTelemetry sums {@code sum}. */
     private static List<Reading> counterRates(Meter meter, Series series) {
-        String statistic = series.statistics().contains(COUNT) ? COUNT : VALUE;
+        String statistic = COUNTER_STATISTICS.stream()
+                .filter(series.statistics()::contains)
+                .findFirst()
+                .orElse(VALUE);
         return MetricMath.rates(series.readings(statistic), meter.temporality());
     }
 

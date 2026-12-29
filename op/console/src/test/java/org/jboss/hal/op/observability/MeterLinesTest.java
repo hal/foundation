@@ -17,6 +17,7 @@ package org.jboss.hal.op.observability;
 
 import java.util.List;
 
+import org.jboss.hal.dmr.ModelNode;
 import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Reading;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,21 @@ class MeterLinesTest {
                 sample("c", "micrometer", "COUNTER", "count", 3000, 20)));
 
         assertEquals(List.of(new Reading(3000, 5.0, -1)), lines.get(0).readings());
+    }
+
+    @Test
+    void openTelemetrySumCounterSparklineIsRate() {
+        // monotonic OTel sums arrive as COUNTER with statistic "sum"
+        ModelNode first = with(sample("c", "opentelemetry", "COUNTER", "sum", 1000, 10), "temporality", "CUMULATIVE");
+        ModelNode second = with(sample("c", "opentelemetry", "COUNTER", "sum", 3000, 20), "temporality", "CUMULATIVE");
+        first.get("start-time").set(500L);
+        second.get("start-time").set(500L);
+
+        List<Line> lines = MeterLines.sparkline(meter(first, second));
+
+        assertEquals(1, lines.get(0).readings().size());
+        assertEquals(3000, lines.get(0).readings().get(0).time());
+        assertEquals(5.0, lines.get(0).readings().get(0).value());
     }
 
     @Test

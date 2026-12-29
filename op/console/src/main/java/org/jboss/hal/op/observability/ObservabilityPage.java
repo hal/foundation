@@ -45,6 +45,7 @@ import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_OBSERVABILITY;
 import static org.jboss.hal.resources.OuiaIds.PAGE_OBSERVABILITY_HEADER;
+import static org.jboss.hal.ui.brick.EmptyStateBricks.error;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noItems;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.noResults;
 import static org.jboss.hal.ui.filter.FilterMessages.filterMsg;
@@ -79,6 +80,7 @@ public class ObservabilityPage implements Page {
     private final HTMLElement loading;
     private final HTMLElement noMetrics;
     private final HTMLElement noResults;
+    private final HTMLElement loadFailed;
     private ObservabilityFilter filter;
     private MeterModal modal;
     private int request;
@@ -97,6 +99,7 @@ public class ObservabilityPage implements Page {
         this.alertHolder = div().element();
         this.content = div().element();
         this.loading = emptyState().spinner(observabilityMsg().loading()).text(observabilityMsg().loading()).element();
+        this.loadFailed = error(observabilityMsg().loadFailedTitle(), observabilityMsg().loadFailedBody()).element();
         this.noMetrics = noItems(observabilityMsg().noMetricsTitle(), observabilityMsg().noMetricsBody()).element();
         this.noResults = noResults(filterMsg().noFilterResults())
                 .addFooter(emptyStateFooter()
@@ -137,6 +140,12 @@ public class ObservabilityPage implements Page {
                     default -> show(noItems(observabilityMsg().unavailableTitle(),
                             observabilityMsg().unavailableBody()).icon(ban()).element());
                 }
+            }
+            return null;
+        }).catch_(error -> {
+            logger.error("Unable to check access to %s: %s", TelemetryClient.SUBSYSTEM, error);
+            if (active) {
+                show(loadFailed);
             }
             return null;
         });
@@ -220,7 +229,8 @@ public class ObservabilityPage implements Page {
         ObservabilityFilter.PARAMETERS.forEach(params::delete);
         filter.toQuery().forEach(params::set);
         String query = params.toString();
-        history.replaceState(null, "", location.pathname + (query.isEmpty() ? "" : "?" + query) + location.hash);
+        // keep the router's state (the route): the router ignores popstate events without state
+        history.replaceState(history.state, "", location.pathname + (query.isEmpty() ? "" : "?" + query) + location.hash);
     }
 
     // ------------------------------------------------------ refresh
@@ -247,7 +257,11 @@ public class ObservabilityPage implements Page {
                 poller.busy(false);
                 logger.error("Unable to read metrics: %s", error);
                 removeChildrenFrom(alertHolder);
-                alertHolder.appendChild(alert(danger, observabilityMsg().pollFailed()).inline().element());
+                if (loaded) {
+                    alertHolder.appendChild(alert(danger, observabilityMsg().pollFailed()).inline().element());
+                } else {
+                    show(loadFailed);
+                }
             }
             return null;
         });
