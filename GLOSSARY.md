@@ -110,3 +110,28 @@ the primary (masthead) navigation: its route path, label, order, and an optional
 asynchronous condition. The `NavigationItemRegistry` shows the item only while the
 condition holds, at the position given by its order. A provider controls the navigation
 item only; it does not guard the route.
+
+## Observability
+
+The halOP page that shows the telemetry of a standalone server, read from the
+`local-observability` subsystem with `read-telemetry`. Only metrics for now; traces follow.
+
+## Signal
+
+The kind of telemetry `read-telemetry` returns: `metrics` or `traces`.
+
+## Meter
+
+One instrument of a metric source, identified by name, source (Micrometer or OpenTelemetry),
+meter type (gauge, counter, timer, distribution summary) and temporality. A meter has one
+or more series and is shown as one card.
+
+## Series
+
+The readings of one attribute (tag) set of a meter over time, kept apart per statistic.
+A meter without attributes has exactly one series.
+
+## Statistic
+
+What a metric sample measures for its meter: `value`, `count`, `sum`, `total`, `max` or
+`active`. Statistic names are DMR values and never translated.

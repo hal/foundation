@@ -252,8 +252,9 @@ updated in place every 5 s.
   its `target/cazador-server`; start with `--stability=preview` and the `-Dotel.*.exporter=none` flags from the README.
   Allowed origin `http://localhost:1234` is already configured for the Vite dev server.
 - The field names and enum values in "What the experiment does" are the contract `MetricSample` targets.
-- *Builder's call:* capture a few real `read-telemetry` replies (Micrometer, OTel, a timer, a distribution with
-  buckets, a counter across a reset if obtainable) as JSON/DMR fixtures for the model unit tests.
+- Tests build samples with the `Samples` test helper instead of captured reply fixtures: `ModelNode.fromBase64`
+  needs the browser's `atob`, so DMR replies can't be decoded in JVM tests. The helper covers Micrometer and OTel
+  samples, timers, distributions with buckets and percentiles, and counters across a reset.
 
 ## Traces (follow-up sub-issue)
 
