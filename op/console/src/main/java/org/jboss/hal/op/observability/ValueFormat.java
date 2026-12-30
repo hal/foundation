@@ -65,6 +65,14 @@ final class ValueFormat {
         };
     }
 
+    /** Formats a duration in milliseconds, e.g. "850 µs", "12.5 ms", "1.2 s". */
+    static String millis(double millis) {
+        if (!Double.isFinite(millis)) {
+            return NO_VALUE;
+        }
+        return seconds(millis / MILLIS_PER_SECOND);
+    }
+
     /** Up to two fraction digits; values below one keep three significant digits instead of rounding to 0. */
     static String number(double value) {
         if (value != 0 && Math.abs(value) < 1) {
