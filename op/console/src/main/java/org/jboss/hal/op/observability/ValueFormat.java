@@ -31,6 +31,7 @@ final class ValueFormat {
     private static final String PER_SECOND = "/s";
     private static final String SPACES = " \u00A0\u202F";
     private static final int MAX_FRACTION_DIGITS = 2;
+    private static final int MAX_COMPACT_FRACTION_DIGITS = 1;
     private static final int MAX_PERCENT_FRACTION_DIGITS = 1;
     private static final int SMALL_SIGNIFICANT_DIGITS = 3;
     private static final double MINUTE = 60;
@@ -76,6 +77,9 @@ final class ValueFormat {
 
         /** Up to two fraction digits; values below one keep three significant digits instead of rounding to 0. */
         String number(double value);
+
+        /** Up to one fraction digit, used for the compact minute/hour/day form of a duration, e.g. "12.9". */
+        String compactNumber(double value);
 
         /** Bytes in a human-readable unit, e.g. "78 MB". */
         String bytes(long bytes);
@@ -182,11 +186,11 @@ final class ValueFormat {
     private static Parts largestUnit(double seconds, Primitives primitives) {
         double abs = Math.abs(seconds);
         if (abs >= DAY) {
-            return Parts.of(primitives.number(seconds / DAY), "d");
+            return Parts.of(primitives.compactNumber(seconds / DAY), "d");
         } else if (abs >= HOUR) {
-            return Parts.of(primitives.number(seconds / HOUR), "h");
+            return Parts.of(primitives.compactNumber(seconds / HOUR), "h");
         }
-        return Parts.of(primitives.number(seconds / MINUTE), "min");
+        return Parts.of(primitives.compactNumber(seconds / MINUTE), "min");
     }
 
     /** Splits a localized "<number> <unit>" text at its last (non-breaking) space. */
@@ -212,6 +216,11 @@ final class ValueFormat {
                         .format(value);
             }
             return numberFormat(numberFormatOptions().maximumFractionDigits(MAX_FRACTION_DIGITS)).format(value);
+        }
+
+        @Override
+        public String compactNumber(double value) {
+            return numberFormat(numberFormatOptions().maximumFractionDigits(MAX_COMPACT_FRACTION_DIGITS)).format(value);
         }
 
         @Override

@@ -34,6 +34,12 @@ class ValueFormatTest {
         }
 
         @Override
+        public String compactNumber(double value) {
+            double rounded = Math.round(value * 10) / 10.0;
+            return rounded == Math.rint(rounded) ? String.valueOf((long) rounded) : String.valueOf(rounded);
+        }
+
+        @Override
         public String bytes(long bytes) {
             return bytes <= 0 ? "0" : Math.round(bytes / 1024.0) + NBSP + "kB";
         }
@@ -72,6 +78,12 @@ class ValueFormatTest {
         assertParts("12.5", "min", "12.5 min", ValueFormat.parts(750, MetricUnit.of("s"), FAKE));
         assertParts("2", "h", "2 h", ValueFormat.parts(7200, MetricUnit.of("seconds"), FAKE));
         assertParts("1.5", "d", "1.5 d", ValueFormat.parts(129_600_000, MetricUnit.of("ms"), FAKE));
+    }
+
+    @Test
+    void longDurationsRoundToOneFractionDigit() {
+        // 775 / 60 = 12.91666...: the compact form keeps at most one fraction digit, not two
+        assertParts("12.9", "min", "12.9 min", ValueFormat.parts(775, MetricUnit.of("s"), FAKE));
     }
 
     @Test

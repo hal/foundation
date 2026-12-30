@@ -149,6 +149,16 @@ class MeterLinesTest {
         assertEquals(0, MeterLines.sparklineDomain(List.of(line(Double.NaN))).length);
     }
 
+    @Test
+    void sparklineDomainIgnoresNaNMixedWithFiniteValues() {
+        assertArrayEquals(new double[]{9, 21}, MeterLines.sparklineDomain(List.of(line(Double.NaN, 10, 20))), 1e-9);
+    }
+
+    @Test
+    void sparklineDomainPadsAllNegativeRange() {
+        assertArrayEquals(new double[]{-32, -8}, MeterLines.sparklineDomain(List.of(line(-10, -20), line(-30))), 1e-9);
+    }
+
     private static Line line(double... values) {
         List<Reading> readings = new ArrayList<>();
         for (int i = 0; i < values.length; i++) {
