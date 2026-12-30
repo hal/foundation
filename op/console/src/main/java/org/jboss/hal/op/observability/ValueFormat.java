@@ -34,6 +34,8 @@ final class ValueFormat {
     private static final int MAX_PERCENT_FRACTION_DIGITS = 1;
     private static final int SMALL_SIGNIFICANT_DIGITS = 3;
     private static final double MINUTE = 60;
+    private static final double HOUR = 3600;
+    private static final double DAY = 86_400;
     private static final double MILLI = 0.001;
     private static final double MILLIS_PER_SECOND = 1000;
     private static final double MICROS_PER_SECOND = 1_000_000;
@@ -89,12 +91,12 @@ final class ValueFormat {
 
     /** Formats a value in its unit, e.g. "78 MB", "12.5 ms", "10%", "17 threads". */
     static String format(double value, MetricUnit unit) {
-        return parts(value, unit).joined();
+        return parts(value, unit, INTL, false).joined();
     }
 
     /** Formats a rate per second, e.g. "12 MB/s", "3 threads/s", or "0.59/s" if the unit is unknown. */
     static String rate(double perSecond, MetricUnit unit) {
-        return rateParts(perSecond, unit).joined();
+        return rateParts(perSecond, unit, INTL, false).joined();
     }
 
     /** Formats a duration in milliseconds, e.g. "850 µs", "12.5 ms", "1.2 s". */
@@ -102,7 +104,7 @@ final class ValueFormat {
         if (!Double.isFinite(millis)) {
             return NO_VALUE;
         }
-        return seconds(millis / MILLIS_PER_SECOND, INTL).joined();
+        return seconds(millis / MILLIS_PER_SECOND, INTL, false).joined();
     }
 
     /** Up to two fraction digits; values below one keep three significant digits instead of rounding to 0. */
@@ -112,36 +114,47 @@ final class ValueFormat {
 
     // ------------------------------------------------------ parts
 
-    /** Like {@link #format(double, MetricUnit)}, but number and unit separately. */
+    /**
+     * Like {@link #format(double, MetricUnit)}, but number and unit separately. Durations of one minute or longer are
+     * compact, e.g. "12.9" and "min" instead of "12 minutes, 55 seconds".
+     */
     static Parts parts(double value, MetricUnit unit) {
         return parts(value, unit, INTL);
     }
 
-    /** Like {@link #rate(double, MetricUnit)}, but number and unit separately. */
+    /** Like {@link #rate(double, MetricUnit)}, but number and unit separately, with compact durations. */
     static Parts rateParts(double perSecond, MetricUnit unit) {
         return rateParts(perSecond, unit, INTL);
     }
 
     static Parts parts(double value, MetricUnit unit, Primitives primitives) {
+        return parts(value, unit, primitives, true);
+    }
+
+    static Parts rateParts(double perSecond, MetricUnit unit, Primitives primitives) {
+        return rateParts(perSecond, unit, primitives, true);
+    }
+
+    static Parts parts(double value, MetricUnit unit, Primitives primitives, boolean compact) {
         if (!Double.isFinite(value)) {
             return Parts.of(NO_VALUE);
         }
         double base = value * unit.factor();
         return switch (unit.category()) {
             case BYTES -> split(primitives.bytes(Math.round(base)));
-            case DURATION -> seconds(base, primitives);
+            case DURATION -> seconds(base, primitives, compact);
             case RATIO -> Parts.of(primitives.percent(value));
             case COUNT, OTHER -> Parts.of(primitives.number(base), unit.label());
             default -> Parts.of(primitives.number(base));
         };
     }
 
-    static Parts rateParts(double perSecond, MetricUnit unit, Primitives primitives) {
+    static Parts rateParts(double perSecond, MetricUnit unit, Primitives primitives, boolean compact) {
         if (!Double.isFinite(perSecond)) {
             return Parts.of(NO_VALUE);
         }
         return switch (unit.category()) {
-            case BYTES, DURATION -> parts(perSecond, unit, primitives).perSecond();
+            case BYTES, DURATION -> parts(perSecond, unit, primitives, compact).perSecond();
             case COUNT, OTHER -> Parts.of(primitives.number(perSecond * unit.factor()),
                     observabilityMsg().perSecondUnit(unit.label()));
             // the server sends no unit for Micrometer counts: don't claim "events", they might be bytes
@@ -151,16 +164,29 @@ final class ValueFormat {
 
     // ------------------------------------------------------ internal
 
-    private static Parts seconds(double seconds, Primitives primitives) {
+    private static Parts seconds(double seconds, Primitives primitives, boolean compact) {
         double abs = Math.abs(seconds);
         if (abs >= MINUTE) {
-            return Parts.of(primitives.duration(Math.round(seconds * MILLIS_PER_SECOND)));
+            return compact
+                    ? largestUnit(seconds, primitives)
+                    : Parts.of(primitives.duration(Math.round(seconds * MILLIS_PER_SECOND)));
         } else if (abs >= 1 || abs == 0) {
             return Parts.of(primitives.number(seconds), "s");
         } else if (abs >= MILLI) {
             return Parts.of(primitives.number(seconds * MILLIS_PER_SECOND), "ms");
         }
         return Parts.of(primitives.number(seconds * MICROS_PER_SECOND), "µs");
+    }
+
+    /** A duration of one minute or longer in its largest unit (min, h, d), e.g. "12.9 min". */
+    private static Parts largestUnit(double seconds, Primitives primitives) {
+        double abs = Math.abs(seconds);
+        if (abs >= DAY) {
+            return Parts.of(primitives.number(seconds / DAY), "d");
+        } else if (abs >= HOUR) {
+            return Parts.of(primitives.number(seconds / HOUR), "h");
+        }
+        return Parts.of(primitives.number(seconds / MINUTE), "min");
     }
 
     /** Splits a localized "<number> <unit>" text at its last (non-breaking) space. */

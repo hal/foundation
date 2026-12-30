@@ -65,8 +65,19 @@ class ValueFormatTest {
         assertParts("850", "µs", "850 µs", ValueFormat.parts(0.85, MetricUnit.of("ms"), FAKE));
         assertParts("2", "s", "2 s", ValueFormat.parts(2, MetricUnit.of("seconds"), FAKE));
         assertParts("0", "s", "0 s", ValueFormat.parts(0, MetricUnit.of("s"), FAKE));
+    }
+
+    @Test
+    void longDurationsAreCompactInParts() {
+        assertParts("12.5", "min", "12.5 min", ValueFormat.parts(750, MetricUnit.of("s"), FAKE));
+        assertParts("2", "h", "2 h", ValueFormat.parts(7200, MetricUnit.of("seconds"), FAKE));
+        assertParts("1.5", "d", "1.5 d", ValueFormat.parts(129_600_000, MetricUnit.of("ms"), FAKE));
+    }
+
+    @Test
+    void longDurationsAreWordsWhenJoined() {
         assertParts("1 minute, 16 seconds", "", "1 minute, 16 seconds",
-                ValueFormat.parts(76, MetricUnit.of("s"), FAKE));
+                ValueFormat.parts(76, MetricUnit.of("s"), FAKE, false));
     }
 
     @Test
@@ -100,8 +111,9 @@ class ValueFormatTest {
         assertParts("12.5", "ms/s", "12.5 ms/s", ValueFormat.rateParts(12.5, MetricUnit.of("ms"), FAKE));
         assertParts("0.59", "threads/s", "0.59 threads/s", ValueFormat.rateParts(0.59, MetricUnit.of("threads"), FAKE));
         assertParts("0.59", "/s", "0.59/s", ValueFormat.rateParts(0.59, MetricUnit.of(null), FAKE));
+        assertParts("1.5", "min/s", "1.5 min/s", ValueFormat.rateParts(90, MetricUnit.of("s"), FAKE));
         assertParts("1 minute, 16 seconds", "/s", "1 minute, 16 seconds/s",
-                ValueFormat.rateParts(76, MetricUnit.of("s"), FAKE));
+                ValueFormat.rateParts(76, MetricUnit.of("s"), FAKE, false));
     }
 
     private static void assertParts(String number, String unit, String joined, Parts parts) {

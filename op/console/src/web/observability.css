@@ -60,3 +60,9 @@
     white-space: nowrap;
     transform: translateY(-50%);
 }
+
+.hal-c-meter-card__chart {
+    box-sizing: content-box;
+    border: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+    border-radius: var(--pf-t--global--border--radius--small);
+}

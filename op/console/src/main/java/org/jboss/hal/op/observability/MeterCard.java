@@ -29,9 +29,10 @@ import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Series;
 import org.jboss.hal.op.observability.ValueFormat.Parts;
 import org.patternfly.chart.Data;
+import org.patternfly.chart.cartesian.Chart;
+import org.patternfly.chart.cartesian.ChartArea;
 import org.patternfly.chart.cartesian.ChartBar;
 import org.patternfly.chart.cartesian.ChartGroup;
-import org.patternfly.chart.cartesian.ChartLine;
 
 import elemental2.dom.HTMLElement;
 
@@ -43,11 +44,13 @@ import static org.jboss.hal.op.observability.ObservabilityMessages.observability
 import static org.patternfly.chart.ChartThemeColor.multiUnordered;
 import static org.patternfly.chart.Data.data;
 import static org.patternfly.chart.Padding.padding;
+import static org.patternfly.chart.cartesian.Chart.chart;
+import static org.patternfly.chart.cartesian.ChartArea.chartArea;
+import static org.patternfly.chart.cartesian.ChartAxis.chartAxis;
 import static org.patternfly.chart.cartesian.ChartBar.chartBar;
 import static org.patternfly.chart.cartesian.ChartContainer.chartContainer;
 import static org.patternfly.chart.cartesian.ChartContainerType.voronoi;
 import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
-import static org.patternfly.chart.cartesian.ChartLine.chartLine;
 import static org.patternfly.chart.cartesian.Interpolation.stepAfter;
 import static org.patternfly.component.card.Card.card;
 import static org.patternfly.component.card.CardActions.cardActions;
@@ -56,8 +59,8 @@ import static org.patternfly.component.card.CardHeader.cardHeader;
 import static org.patternfly.component.card.CardSelectableActions.cardSelectableActions;
 import static org.patternfly.component.card.CardTitle.cardTitle;
 import static org.patternfly.component.label.Label.label;
-import static org.patternfly.layout.split.Split.split;
-import static org.patternfly.layout.split.SplitItem.splitItem;
+import static org.patternfly.layout.grid.Grid.grid;
+import static org.patternfly.layout.grid.GridItem.gridItem;
 import static org.patternfly.style.Classes.util;
 
 /**
@@ -67,21 +70,23 @@ import static org.patternfly.style.Classes.util;
 final class MeterCard implements IsElement<HTMLElement> {
 
     private static final int SPARKLINE_HEIGHT = 80;
-    private static final int SPARKLINE_WIDTH = 200;
     private static final int SPARKLINE_PADDING = 4;
+    private static final int VALUE_COLUMNS = 5;
+    private static final int CHART_COLUMNS = 7;
+    private static final String NBSP = "\u00A0";
 
     private final String key;
     private final HTMLElement root;
     private final HTMLElement number;
     private final HTMLElement unit;
     private final HTMLElement chartHolder;
-    private final Map<String, ChartLine> lines;
+    private final Map<String, ChartArea> areas;
     private ChartBar bar;
     private List<String> labels;
 
     MeterCard(Meter meter, Consumer<String> onOpen) {
         this.key = meter.key();
-        this.lines = new LinkedHashMap<>();
+        this.areas = new LinkedHashMap<>();
         this.labels = List.of();
         this.root = card().compact()
                 .clickable((event, card) -> onOpen.accept(key))
@@ -92,12 +97,13 @@ final class MeterCard implements IsElement<HTMLElement> {
                         .addActions(cardActions().noOffset()
                                 .addSelectableActions(cardSelectableActions())))
                 .addBody(cardBody()
-                        .add(split().gutter()
-                                .addItem(splitItem()
-                                        .add(number = div().css(util("font-size-2xl"), util("text-nowrap")).element())
-                                        .add(unit = div().css(util("text-nowrap")).element()))
-                                .addItem(splitItem().fill()
-                                        .add(chartHolder = div().style("height", SPARKLINE_HEIGHT + "px").element()))))
+                        .add(grid().gutter()
+                                .addItem(gridItem().span(VALUE_COLUMNS).css(util("min-width"))
+                                        .add(number = div().css(util("font-size-2xl"), util("text-truncate")).element())
+                                        .add(unit = div().css(util("text-truncate")).element()))
+                                .addItem(gridItem().span(CHART_COLUMNS).css(util("min-width"))
+                                        .add(chartHolder = div().css("hal-c-meter-card__chart")
+                                                .style("height", SPARKLINE_HEIGHT + "px").element()))))
                 .element();
         update(meter);
     }
@@ -120,64 +126,69 @@ final class MeterCard implements IsElement<HTMLElement> {
             parts = seriesCount > 1 ? seriesParts(seriesCount) : Parts.of(ValueFormat.number(totalCount(meter)));
         } else {
             List<Line> sparkline = MeterLines.sparkline(meter);
-            updateLines(meter, kind, sparkline);
+            updateAreas(meter, kind, sparkline);
             parts = seriesCount > 1 ? seriesParts(seriesCount) : current(meter, kind, sparkline);
         }
         number.textContent = parts.number();
-        unit.textContent = parts.unit();
+        number.title = parts.number();
+        // keep the unit line when there's no unit, so that all cards have the same height
+        unit.textContent = parts.unit().isEmpty() ? NBSP : parts.unit();
+        unit.title = parts.unit();
     }
 
-    // ------------------------------------------------------ lines
+    // ------------------------------------------------------ areas
 
-    private void updateLines(Meter meter, ChartKind kind, List<Line> sparkline) {
+    private void updateAreas(Meter meter, ChartKind kind, List<Line> sparkline) {
         List<String> newLabels = sparkline.stream().map(Line::label).collect(toList());
         if (!newLabels.equals(labels) || bar != null) {
-            rebuildLines(meter, kind, sparkline);
+            rebuildAreas(meter, kind, sparkline);
             labels = newLabels;
         }
         for (Line line : sparkline) {
-            ChartLine chartLine = lines.get(line.label());
-            if (chartLine != null) {
-                chartLine.data(line.readings().stream()
+            ChartArea area = areas.get(line.label());
+            if (area != null) {
+                area.data(line.readings().stream()
                         .map(reading -> data((double) reading.time(), reading.value(), line.label()))
                         .toArray(Data[]::new));
             }
         }
     }
 
-    private void rebuildLines(Meter meter, ChartKind kind, List<Line> sparkline) {
-        lines.clear();
+    private void rebuildAreas(Meter meter, ChartKind kind, List<Line> sparkline) {
+        areas.clear();
         bar = null;
-        ChartGroup group = sparklineGroup(meter.name())
+        ChartGroup group = chartGroup();
+        for (Line line : sparkline) {
+            ChartArea area = chartArea().name(line.label());
+            if (line.step()) {
+                area.interpolation(stepAfter);
+            }
+            areas.put(line.label(), area);
+            group.addArea(area);
+        }
+        Chart chart = sparkline(meter.name())
                 .addContainer(chartContainer(voronoi)
                         .labels(data -> data.name() + ": " + pointText(meter, kind, data.y()))
-                        .constrainToVisibleArea());
-        for (Line line : sparkline) {
-            ChartLine chartLine = chartLine().name(line.label());
-            if (line.step()) {
-                chartLine.interpolation(stepAfter);
-            }
-            lines.put(line.label(), chartLine);
-            group.addLine(chartLine);
-        }
+                        .constrainToVisibleArea())
+                .addGroup(group);
         removeChildrenFrom(chartHolder);
-        chartHolder.appendChild(group.element());
+        chartHolder.appendChild(chart.element());
     }
 
     // ------------------------------------------------------ bars
 
     private void updateBars(Meter meter) {
         if (bar == null) {
-            lines.clear();
+            areas.clear();
             labels = List.of();
             bar = chartBar();
-            ChartGroup group = sparklineGroup(meter.name())
+            Chart chart = sparkline(meter.name())
                     .addContainer(chartContainer(voronoi)
                             .labels(data -> data.xAsString() + ": " + ValueFormat.number(data.y()))
                             .constrainToVisibleArea())
                     .addBar(bar);
             removeChildrenFrom(chartHolder);
-            chartHolder.appendChild(group.element());
+            chartHolder.appendChild(chart.element());
         }
         List<Bucket> buckets = MetricMath.fit(MetricMath.merge(meter.series().stream()
                 .map(Series::latestBuckets).collect(toList())), MetricMath.MAX_BARS);
@@ -202,13 +213,18 @@ final class MeterCard implements IsElement<HTMLElement> {
 
     // ------------------------------------------------------ helper
 
-    private static ChartGroup sparklineGroup(String name) {
-        return chartGroup()
+    /**
+     * A chart without width (it adapts to the width of its column) with faint horizontal grid lines, but without axis
+     * lines, ticks and tick labels, so that even a flat series reads as a chart.
+     */
+    private static Chart sparkline(String name) {
+        return chart()
                 .ariaTitle(name)
                 .padding(padding(SPARKLINE_PADDING))
                 .height(SPARKLINE_HEIGHT)
-                .width(SPARKLINE_WIDTH)
-                .themeColor(multiUnordered);
+                .themeColor(multiUnordered)
+                .addAxis(chartAxis().hideAxis())
+                .addAxis(chartAxis().dependentAxis().showGrid().hideAxis());
     }
 
     private static Parts seriesParts(int count) {
