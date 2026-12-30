@@ -39,8 +39,8 @@ class MetricUnitTest {
         assertEquals(1e-9, MetricUnit.of("nanoseconds").factor());
         assertEquals(new MetricUnit(COUNT, "thread", 1), MetricUnit.of("{thread}"));
         assertEquals(new MetricUnit(COUNT, "threads", 1), MetricUnit.of("threads"));
-        assertEquals(UNITLESS, MetricUnit.of("1").category());
-        assertEquals(UNITLESS, MetricUnit.of("").category());
+        assertEquals(new MetricUnit(UNITLESS, "1", 1), MetricUnit.of("1"));
+        assertEquals(new MetricUnit(UNITLESS, "", 1), MetricUnit.of(""));
         assertEquals(UNITLESS, MetricUnit.of(null).category());
         assertEquals(new MetricUnit(OTHER, "requests/min", 1), MetricUnit.of("requests/min"));
     }

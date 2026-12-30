@@ -62,7 +62,7 @@ class ChartPlanTest {
             // micrometer
             new Row("jvm.threads.live", TelemetryFixtures::jvmThreadsLive, GAUGE, Category.COUNT, "value", false),
             new Row("process.cpu.usage", TelemetryFixtures::processCpuUsage, GAUGE, Category.RATIO, "value", false),
-            new Row("cpu_process_cpu_load", TelemetryFixtures::cpuProcessCpuLoad, GAUGE, Category.UNITLESS, "value", false),
+            new Row("cpu_process_cpu_load", TelemetryFixtures::cpuProcessCpuLoad, GAUGE, Category.RATIO, "value", false),
             new Row("cpu_system_load_average", TelemetryFixtures::cpuSystemLoadAverage, GAUGE, Category.UNITLESS, "value",
                     false),
             new Row("jvm.memory.max", TelemetryFixtures::jvmMemoryMax, GAUGE, Category.BYTES, "value", false),
@@ -72,7 +72,7 @@ class ChartPlanTest {
             new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count", false),
             new Row("jvm.gc.pause", TelemetryFixtures::jvmGcPause, DISTRIBUTION, Category.DURATION, "total", false),
             // opentelemetry
-            new Row("jvm.cpu.recent_utilization", TelemetryFixtures::jvmCpuRecentUtilization, GAUGE, Category.UNITLESS,
+            new Row("jvm.cpu.recent_utilization", TelemetryFixtures::jvmCpuRecentUtilization, GAUGE, Category.RATIO,
                     "value", false),
             new Row("jvm.thread.count", TelemetryFixtures::jvmThreadCount, GAUGE, Category.COUNT, "value", true),
             new Row("jvm.memory.limit", TelemetryFixtures::jvmMemoryLimit, GAUGE, Category.BYTES, "value", true),
@@ -125,6 +125,34 @@ class ChartPlanTest {
         assertEquals(Category.RATIO, ChartPlan.of(meter(
                 with(sample("system.cpu.usage", "micrometer", "GAUGE", "value", 1, 0.1), "unit", "seconds")))
                 .unit().category());
+    }
+
+    @Test
+    void unitOneIsRatioOnlyForOpenTelemetry() {
+        assertEquals(Category.RATIO, ChartPlan.of(meter(
+                with(sample("x.utilization", "opentelemetry", "GAUGE", "value", 1, 0.5), "unit", "1"))).unit().category());
+        assertEquals(Category.UNITLESS, ChartPlan.of(meter(
+                with(sample("x", "micrometer", "GAUGE", "value", 1, 0.5), "unit", "1"))).unit().category());
+    }
+
+    @Test
+    void samplesOfRatioMetersAreRatios() {
+        Meter meter = TelemetryFixtures.processCpuUsage();
+        assertEquals(Category.RATIO, ChartPlan.of(meter).unit(meter.series().get(0).samples().get(0)).category());
+    }
+
+    @Test
+    void samplesOfOtherMetersKeepTheirUnit() {
+        Meter meter = TelemetryFixtures.jvmGcPause();
+        ChartPlan plan = ChartPlan.of(meter);
+        List<Category> categories = meter.series().get(0).samples().stream()
+                .map(sample -> plan.unit(sample).category())
+                .distinct()
+                .sorted()
+                .toList();
+
+        // count has no unit, total and max are seconds
+        assertEquals(List.of(Category.DURATION, Category.UNITLESS), categories);
     }
 
     // ------------------------------------------------------ rule 4: statistic
