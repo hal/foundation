@@ -97,6 +97,7 @@ public interface OuiaIds {
     String NAV_DASHBOARD = "hal-op-nav-dashboard";
     String NAV_DEPLOYMENTS = "hal-op-nav-deployments";
     String NAV_MODEL_BROWSER = "hal-op-nav-model-browser";
+    String NAV_OBSERVABILITY = "hal-op-nav-observability";
     String NAV_MODEL_CATALOG = "hal-op-nav-model-catalog";
     String NAV_RUNTIME = "hal-op-nav-runtime";
     String NAV_TASKS = "hal-op-nav-tasks";
@@ -115,6 +116,9 @@ public interface OuiaIds {
     String PAGE_MODEL_BROWSER = "hal-op-page-model-browser";
     String PAGE_NO_DATA = "hal-op-page-no-data";
     String PAGE_NOT_FOUND = "hal-op-page-not-found";
+    String PAGE_OBSERVABILITY = "hal-op-page-observability";
+    String PAGE_OBSERVABILITY_HEADER = "hal-op-page-observability-header";
+    String PAGE_OBSERVABILITY_TOOLBAR = "hal-op-page-observability-toolbar";
     String PAGE_RUNTIME = "hal-op-page-runtime";
     String PAGE_TASKS = "hal-op-page-tasks";
     String PAGE_TASKS_HEADER = "hal-op-page-tasks-header";

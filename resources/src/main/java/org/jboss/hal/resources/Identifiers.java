@@ -86,6 +86,7 @@ public interface Identifiers {
     String NAV_DASHBOARD = "/";
     String NAV_DEPLOYMENTS = "/deployments";
     String NAV_MODEL_BROWSER = "/model-browser";
+    String NAV_OBSERVABILITY = "/observability";
     String NAV_MODEL_CATALOG = "/model-catalog";
     String NAV_RUNTIME = "/runtime";
     String NAV_TASKS = "/tasks";
