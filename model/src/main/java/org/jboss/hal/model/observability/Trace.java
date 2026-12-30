@@ -18,8 +18,11 @@ package org.jboss.hal.model.observability;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One trace: the spans of a single {@code trace-id}, grouped into a tree. Built only by {@link Traces#of(List)}.
@@ -44,20 +47,44 @@ public final class Trace {
     private final long start;
     private final double duration;
 
-    Trace(String traceId, List<Span> spans) {
+    Trace(String traceId, List<Span> rawSpans) {
         this.traceId = traceId;
 
-        Map<String, Span> byId = new HashMap<>();
-        for (Span span : spans) {
-            byId.put(span.spanId(), span);
+        Classification classification = classify(rawSpans);
+        this.topLevel = classification.naturalTop();
+        this.childrenById = classification.children();
+        this.complete = topLevel.size() == 1;
+        this.hasError = classification.hasError();
+        this.start = classification.start();
+        this.root = topLevel.isEmpty()
+                ? classification.dedupedSpans().stream().min(BY_START).orElseThrow()
+                : topLevel.get(0);
+        this.duration = Math.max(classification.latestEnd() - start, root.duration());
+
+        Layout layout = layout(classification.dedupedSpans());
+        this.spans = layout.order();
+        this.depthById = layout.depths();
+        this.offsetById = layout.offsets();
+        this.widthById = layout.widths();
+    }
+
+    /**
+     * Groups the (de-duplicated, first span per ID wins) spans into top-level spans (no parent, or parent not present
+     * in this trace) and a children-by-parent-ID map, and collects the error/start/end aggregates in the same pass.
+     */
+    private static Classification classify(List<Span> rawSpans) {
+        Map<String, Span> byId = new LinkedHashMap<>();
+        for (Span span : rawSpans) {
+            byId.putIfAbsent(span.spanId(), span);
         }
+        List<Span> dedupedSpans = List.copyOf(byId.values());
 
         List<Span> top = new ArrayList<>();
         Map<String, List<Span>> children = new HashMap<>();
         boolean error = false;
         long earliestStart = Long.MAX_VALUE;
         double latestEnd = Double.NEGATIVE_INFINITY;
-        for (Span span : spans) {
+        for (Span span : dedupedSpans) {
             String parentId = span.parentSpanId();
             if (parentId.isEmpty() || !byId.containsKey(parentId)) {
                 top.add(span);
@@ -75,30 +102,49 @@ public final class Trace {
             sortedChildren.put(parentId, List.copyOf(list));
         });
 
-        this.topLevel = List.copyOf(top);
-        this.childrenById = Map.copyOf(sortedChildren);
-        this.root = topLevel.get(0);
-        this.complete = topLevel.size() == 1;
-        this.hasError = error;
-        this.start = earliestStart;
-        this.duration = Math.max(latestEnd - start, root.duration());
+        return new Classification(dedupedSpans, List.copyOf(top), Map.copyOf(sortedChildren), error, earliestStart,
+                latestEnd);
+    }
 
-        List<Span> order = new ArrayList<>(spans.size());
+    /**
+     * Walks the tree depth-first from the natural top-level spans to compute the traversal order, depths and clamped
+     * layout. A span is never visited twice, which also protects against a parent cycle: any span not reached from a
+     * top-level span (because it sits in a cycle with no natural top-level span of its own) is walked afterward, in
+     * start order, as an additional traversal root.
+     */
+    private Layout layout(List<Span> dedupedSpans) {
+        double total = Math.max(duration, MIN_LAYOUT_MS);
+        List<Span> order = new ArrayList<>(dedupedSpans.size());
         Map<String, Integer> depths = new HashMap<>();
         Map<String, Double> offsets = new HashMap<>();
         Map<String, Double> widths = new HashMap<>();
-        double total = Math.max(duration, MIN_LAYOUT_MS);
+        Set<String> visited = new HashSet<>();
+
         for (Span span : topLevel) {
-            walk(span, 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, total, order, depths, offsets, widths);
+            walk(span, 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, total, visited, order, depths, offsets,
+                    widths);
         }
-        this.spans = List.copyOf(order);
-        this.depthById = Map.copyOf(depths);
-        this.offsetById = Map.copyOf(offsets);
-        this.widthById = Map.copyOf(widths);
+        List<Span> unvisited = new ArrayList<>();
+        for (Span span : dedupedSpans) {
+            if (!visited.contains(span.spanId())) {
+                unvisited.add(span);
+            }
+        }
+        unvisited.sort(BY_START);
+        for (Span span : unvisited) {
+            walk(span, 0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, total, visited, order, depths, offsets,
+                    widths);
+        }
+
+        return new Layout(List.copyOf(order), Map.copyOf(depths), Map.copyOf(offsets), Map.copyOf(widths));
     }
 
-    private void walk(Span span, int depth, double lowerBound, double upperBound, double total, List<Span> order,
-            Map<String, Integer> depths, Map<String, Double> offsets, Map<String, Double> widths) {
+    private void walk(Span span, int depth, double lowerBound, double upperBound, double total, Set<String> visited,
+            List<Span> order, Map<String, Integer> depths, Map<String, Double> offsets, Map<String, Double> widths) {
+        if (!visited.add(span.spanId())) {
+            // already walked: a parent cycle led back here
+            return;
+        }
         double clampedStart = clamp(span.timestamp(), lowerBound, upperBound);
         double clampedEnd = clamp(span.end(), clampedStart, upperBound);
 
@@ -108,7 +154,7 @@ public final class Trace {
         widths.put(span.spanId(), (clampedEnd - clampedStart) / total);
 
         for (Span child : children(span)) {
-            walk(child, depth + 1, clampedStart, clampedEnd, total, order, depths, offsets, widths);
+            walk(child, depth + 1, clampedStart, clampedEnd, total, visited, order, depths, offsets, widths);
         }
     }
 
@@ -180,4 +226,11 @@ public final class Trace {
     public double width(Span span) {
         return widthById.getOrDefault(span.spanId(), 0.0);
     }
+
+    /** First-span-wins de-duplication by span ID, plus the natural top-level/children classification. */
+    private record Classification(List<Span> dedupedSpans, List<Span> naturalTop, Map<String, List<Span>> children,
+            boolean hasError, long start, double latestEnd) {}
+
+    private record Layout(List<Span> order, Map<String, Integer> depths, Map<String, Double> offsets,
+            Map<String, Double> widths) {}
 }

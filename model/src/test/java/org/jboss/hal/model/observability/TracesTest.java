@@ -16,6 +16,8 @@
 package org.jboss.hal.model.observability;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -138,5 +140,39 @@ class TracesTest {
 
         assertEquals(1, traces.size());
         assertEquals("t", traces.get(0).traceId());
+    }
+
+    @Test
+    void selfParentSpanIsIncompleteWithoutCrash() {
+        Span self = span("t", "x", "x", "x", 1000, 10, "OK");
+
+        Trace trace = Traces.of(List.of(self)).get(0);
+
+        assertEquals(List.of("x"), trace.spans().stream().map(Span::spanId).toList());
+        assertEquals(1, trace.spanCount());
+        assertFalse(trace.complete());
+    }
+
+    @Test
+    void twoSpanCycleKeepsBothSpansAndIsIncomplete() {
+        Span a = span("t", "a", "b", "a", 1000, 10, "OK");
+        Span b = span("t", "b", "a", "b", 1001, 10, "OK");
+
+        Trace trace = Traces.of(List.of(a, b)).get(0);
+
+        assertEquals(Set.of("a", "b"), trace.spans().stream().map(Span::spanId).collect(Collectors.toSet()));
+        assertEquals(2, trace.spanCount());
+        assertFalse(trace.complete());
+    }
+
+    @Test
+    void duplicateSpanIdsKeepFirstAndAvoidStackOverflow() {
+        Span p = span("t", "x", null, "P", 1000, 10, "OK");
+        Span q = span("t", "x", "x", "Q", 1001, 10, "OK");
+
+        Trace trace = Traces.of(List.of(p, q)).get(0);
+
+        assertEquals(1, trace.spanCount());
+        assertEquals("P", trace.name());
     }
 }
