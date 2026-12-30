@@ -44,6 +44,7 @@ import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.halModifier;
+import static org.patternfly.component.SelectionMode.single;
 import static org.patternfly.component.list.DescriptionList.descriptionList;
 import static org.patternfly.component.list.DescriptionListDescription.descriptionListDescription;
 import static org.patternfly.component.list.DescriptionListGroup.descriptionListGroup;
@@ -56,7 +57,6 @@ import static org.patternfly.component.table.Th.th;
 import static org.patternfly.component.table.Thead.thead;
 import static org.patternfly.component.table.TitleCell.titleCell;
 import static org.patternfly.component.table.Tr.tr;
-import static org.patternfly.component.SelectionMode.single;
 import static org.patternfly.style.Classes.util;
 import static org.patternfly.style.Width.width40;
 

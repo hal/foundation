@@ -11,6 +11,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Add an SPI for top-level navigation items (`org.jboss.hal.ui.navigation.spi`): pages contribute ordered navigation items that are shown only while an asynchronous condition holds ([#565](https://github.com/hal/foundation/issues/565))
 - Add the Observability page for standalone servers with the `local-observability` subsystem: live cards with sparklines per meter, filters for scope, source and name that persist in the URL, and a detail modal with chart and raw samples ([#568](https://github.com/hal/foundation/issues/568))
+- Add a Traces tab to the Observability page: a live list of a deployment's recent traces and a drawer with a waterfall and span details ([#569](https://github.com/hal/foundation/issues/569))
 
 ## [0.6.8] - 2026-12-11
 

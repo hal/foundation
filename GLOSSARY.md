@@ -114,7 +114,7 @@ item only; it does not guard the route.
 ## Observability
 
 The halOP page that shows the telemetry of a standalone server, read from the
-`local-observability` subsystem with `read-telemetry`. Only metrics for now; traces follow.
+`local-observability` subsystem with `read-telemetry`.
 
 ## Signal
 
@@ -135,3 +135,17 @@ A meter without attributes has exactly one series.
 
 What a metric sample measures for its meter: `value`, `count`, `sum`, `total`, `max` or
 `active`. Statistic names are DMR values and never translated.
+
+## Trace
+
+One request through a deployment, made of spans that share a trace ID. Only OpenTelemetry
+produces traces, and only for instrumented deployments.
+
+## Span
+
+One timed step of a trace, with a name, start time, duration, status and attributes, and
+an optional parent span.
+
+## Waterfall
+
+The drawing of a trace's spans as a tree with timing bars positioned on a shared time axis.
