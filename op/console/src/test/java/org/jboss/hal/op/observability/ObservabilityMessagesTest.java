@@ -38,4 +38,15 @@ class ObservabilityMessagesTest {
     void pollFailed() {
         assertEquals("Reading metrics failed. The last values are shown.", observabilityMsg().pollFailed());
     }
+
+    @Test
+    void spanCount() {
+        assertEquals("1 span", observabilityMsg().spanCount(1));
+        assertEquals("14 spans", observabilityMsg().spanCount(14));
+    }
+
+    @Test
+    void tracesPollFailed() {
+        assertEquals("Reading traces failed. The last traces are shown.", observabilityMsg().tracesPollFailed());
+    }
 }
