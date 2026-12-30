@@ -24,7 +24,8 @@ import java.util.Set;
  * display text is up to the UI.
  *
  * @param category the category of the unit
- * @param label    the count noun for {@link Category#COUNT} or the verbatim unit for {@link Category#OTHER}, empty otherwise
+ * @param label    the count noun for {@link Category#COUNT}, the verbatim unit for {@link Category#OTHER},
+ *                 {@value #DIMENSIONLESS} for the dimensionless unit, empty otherwise
  * @param factor   the factor to convert a value into the base unit of its category (bytes, seconds), 1 otherwise
  */
 public record MetricUnit(Category category, String label, double factor) {
@@ -34,6 +35,8 @@ public record MetricUnit(Category category, String label, double factor) {
         BYTES, DURATION, RATIO, COUNT, UNITLESS, OTHER
     }
 
+    /** The dimensionless unit of OpenTelemetry, used for ratios like {@code jvm.cpu.recent_utilization}. */
+    public static final String DIMENSIONLESS = "1";
     private static final Set<String> BYTES_UNITS = Set.of("bytes", "By");
     private static final Map<String, Double> DURATION_FACTORS = Map.ofEntries(
             Map.entry("s", 1.0), Map.entry("seconds", 1.0),
@@ -43,10 +46,16 @@ public record MetricUnit(Category category, String label, double factor) {
     private static final Set<String> COUNT_NOUNS = Set.of("threads", "classes", "buffers");
     private static final MetricUnit RATIO_UNIT = new MetricUnit(Category.RATIO, "", 1);
 
-    /** Normalises a unit as reported by the server. {@code null} and empty units are {@link Category#UNITLESS}. */
+    /**
+     * Normalises a unit as reported by the server. {@code null}, empty and dimensionless ({@value #DIMENSIONLESS}) units
+     * are {@link Category#UNITLESS}; whether a dimensionless value is a ratio is up to the UI.
+     */
     public static MetricUnit of(String raw) {
-        if (raw == null || raw.isEmpty() || "1".equals(raw)) {
+        if (raw == null || raw.isEmpty()) {
             return new MetricUnit(Category.UNITLESS, "", 1);
+        }
+        if (DIMENSIONLESS.equals(raw)) {
+            return new MetricUnit(Category.UNITLESS, DIMENSIONLESS, 1);
         }
         if (BYTES_UNITS.contains(raw)) {
             return new MetricUnit(Category.BYTES, "", 1);

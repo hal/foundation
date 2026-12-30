@@ -20,6 +20,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MetricSample;
+import org.jboss.hal.model.observability.MetricSource;
 import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Series;
 
@@ -38,10 +40,16 @@ import org.jboss.hal.model.observability.Series;
  *     {@code TIMER} and {@code DISTRIBUTION_SUMMARY} → {@link ChartKind#DISTRIBUTION} (mean);
  *     {@code GAUGE}, {@code UNDEFINED} and unknown types → {@link ChartKind#GAUGE} (current value).
  *     Examples: {@code jvm.threads.started}, {@code jvm.gc.pause}, {@code jvm.threads.live}.</li>
- *     <li><strong>Ratio names → {@linkplain MetricUnit#ratio() ratio unit}.</strong> Meters in {@link #RATIOS} are values
- *     between 0 and 1 and displayed as percentage. Micrometer reports them without a unit, so only the name tells. The
- *     list wins over the reported unit; all other meters use the reported unit.
- *     Example: {@code process.cpu.usage}.</li>
+ *     <li><strong>Ratios → {@linkplain MetricUnit#ratio() ratio unit}.</strong> Values between 0 and 1, displayed as
+ *     percentage:
+ *     <ul>
+ *         <li>OpenTelemetry meters with the dimensionless unit {@value MetricUnit#DIMENSIONLESS} (semantic conventions use
+ *         it for ratios such as utilizations). Example: {@code jvm.cpu.recent_utilization}.</li>
+ *         <li>Meters in {@link #RATIOS}. Micrometer reports them without a unit, so only the name tells; the list wins
+ *         over the reported unit. Example: {@code process.cpu.usage}.</li>
+ *     </ul>
+ *     All other meters use the reported unit. In the data table, every sample of a ratio meter is a ratio; samples of
+ *     other meters keep their own unit ({@link #unit(MetricSample)}), e.g. a timer's {@code count} has none.</li>
  * </ol>
  *
  * <h2>Series rules</h2>
@@ -70,8 +78,8 @@ import org.jboss.hal.model.observability.Series;
 record ChartPlan(ChartKind kind, MetricUnit unit) {
 
     /** Meters whose values are ratios between 0 and 1 (rule 3). */
-    static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "jvm.gc.overhead",
-            "jvm.memory.usage.after.gc");
+    static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "cpu_process_cpu_load",
+            "jvm.gc.overhead", "jvm.memory.usage.after.gc");
 
     static final String ACTIVE = "active";
     static final String COUNT = "count";
@@ -88,6 +96,11 @@ record ChartPlan(ChartKind kind, MetricUnit unit) {
     /** Whether values are rates per second. */
     boolean rate() {
         return kind == ChartKind.COUNTER;
+    }
+
+    /** Rule 3 for a single sample in the data table. */
+    MetricUnit unit(MetricSample sample) {
+        return unit.category() == MetricUnit.Category.RATIO ? unit : MetricUnit.of(sample.unit());
     }
 
     /** Rule 4: the statistic plotted for a series, empty for histograms or series without statistics. */
@@ -138,6 +151,8 @@ record ChartPlan(ChartKind kind, MetricUnit unit) {
 
     /** Rule 3. */
     private static MetricUnit unit(Meter meter) {
-        return RATIOS.contains(meter.name()) ? MetricUnit.ratio() : meter.unit();
+        boolean dimensionless = meter.source() == MetricSource.OPENTELEMETRY
+                && MetricUnit.DIMENSIONLESS.equals(meter.unit().label());
+        return dimensionless || RATIOS.contains(meter.name()) ? MetricUnit.ratio() : meter.unit();
     }
 }

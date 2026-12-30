@@ -22,7 +22,6 @@ import java.util.List;
 import org.jboss.elemento.Id;
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricSample;
-import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Series;
 import org.patternfly.component.modal.Modal;
 
@@ -133,7 +132,7 @@ final class MeterModal {
 
     private static String value(ChartPlan plan, MetricSample sample) {
         return sample.hasValue() && plan.defined(sample.value())
-                ? ValueFormat.format(sample.value(), MetricUnit.of(sample.unit()))
+                ? ValueFormat.format(sample.value(), plan.unit(sample))
                 : NO_VALUE;
     }
 }

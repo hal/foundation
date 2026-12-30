@@ -133,7 +133,7 @@ final class MeterCard implements IsElement<HTMLElement> {
         } else {
             List<Line> sparkline = MeterLines.sparkline(meter);
             updateAreas(meter, plan, sparkline);
-            parts = seriesCount > 1 ? seriesParts(seriesCount) : current(meter, plan, sparkline);
+            parts = seriesCount > 1 ? seriesParts(seriesCount) : current(plan, sparkline);
         }
         number.textContent = parts.number();
         number.title = parts.number();
@@ -240,9 +240,9 @@ final class MeterCard implements IsElement<HTMLElement> {
         return Parts.of(ValueFormat.number(count), observabilityMsg().seriesLabel(count));
     }
 
-    private static Parts current(Meter meter, ChartPlan plan, List<Line> sparkline) {
+    private static Parts current(ChartPlan plan, List<Line> sparkline) {
         if (sparkline.isEmpty()) {
-            return ValueFormat.parts(Double.NaN, meter.unit());
+            return ValueFormat.parts(Double.NaN, plan.unit());
         }
         OptionalDouble latest = MetricMath.latest(sparkline.get(0).readings());
         return pointParts(plan, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
