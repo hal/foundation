@@ -124,16 +124,16 @@ final class MeterCard implements IsElement<HTMLElement> {
     }
 
     void update(Meter meter) {
-        ChartKind kind = ChartKind.of(meter);
+        ChartPlan plan = ChartPlan.of(meter);
         int seriesCount = meter.series().size();
         Parts parts;
-        if (kind == ChartKind.HISTOGRAM) {
+        if (plan.kind() == ChartKind.HISTOGRAM) {
             updateBars(meter);
             parts = seriesCount > 1 ? seriesParts(seriesCount) : Parts.of(ValueFormat.number(totalCount(meter)));
         } else {
             List<Line> sparkline = MeterLines.sparkline(meter);
-            updateAreas(meter, kind, sparkline);
-            parts = seriesCount > 1 ? seriesParts(seriesCount) : current(meter, kind, sparkline);
+            updateAreas(meter, plan, sparkline);
+            parts = seriesCount > 1 ? seriesParts(seriesCount) : current(meter, plan, sparkline);
         }
         number.textContent = parts.number();
         number.title = parts.number();
@@ -144,10 +144,10 @@ final class MeterCard implements IsElement<HTMLElement> {
 
     // ------------------------------------------------------ areas
 
-    private void updateAreas(Meter meter, ChartKind kind, List<Line> sparkline) {
+    private void updateAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
         List<String> newLabels = sparkline.stream().map(Line::label).collect(toList());
         if (!newLabels.equals(labels) || bar != null) {
-            rebuildAreas(meter, kind, sparkline);
+            rebuildAreas(meter, plan, sparkline);
             labels = newLabels;
         }
         double[] domain = MeterLines.sparklineDomain(sparkline);
@@ -162,7 +162,7 @@ final class MeterCard implements IsElement<HTMLElement> {
         }
     }
 
-    private void rebuildAreas(Meter meter, ChartKind kind, List<Line> sparkline) {
+    private void rebuildAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
         areas.clear();
         bar = null;
         ChartGroup group = chartGroup();
@@ -176,7 +176,7 @@ final class MeterCard implements IsElement<HTMLElement> {
         }
         areaChart = sparkline(meter.name())
                 .addContainer(chartContainer(voronoi)
-                        .labels(data -> data.name() + ": " + pointText(meter, kind, data.y()))
+                        .labels(data -> data.name() + ": " + pointText(plan, data.y()))
                         .constrainToVisibleArea())
                 .addGroup(group);
         removeChildrenFrom(chartHolder);
@@ -240,21 +240,19 @@ final class MeterCard implements IsElement<HTMLElement> {
         return Parts.of(ValueFormat.number(count), observabilityMsg().seriesLabel(count));
     }
 
-    private static Parts current(Meter meter, ChartKind kind, List<Line> sparkline) {
+    private static Parts current(Meter meter, ChartPlan plan, List<Line> sparkline) {
         if (sparkline.isEmpty()) {
             return ValueFormat.parts(Double.NaN, meter.unit());
         }
         OptionalDouble latest = MetricMath.latest(sparkline.get(0).readings());
-        return pointParts(meter, kind, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
+        return pointParts(plan, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
     }
 
-    static String pointText(Meter meter, ChartKind kind, double value) {
-        return pointParts(meter, kind, value).joined();
+    static String pointText(ChartPlan plan, double value) {
+        return pointParts(plan, value).joined();
     }
 
-    private static Parts pointParts(Meter meter, ChartKind kind, double value) {
-        return kind == ChartKind.COUNTER
-                ? ValueFormat.rateParts(value, MeterLines.displayUnit(meter))
-                : ValueFormat.parts(value, MeterLines.displayUnit(meter));
+    private static Parts pointParts(ChartPlan plan, double value) {
+        return plan.rate() ? ValueFormat.rateParts(value, plan.unit()) : ValueFormat.parts(value, plan.unit());
     }
 }

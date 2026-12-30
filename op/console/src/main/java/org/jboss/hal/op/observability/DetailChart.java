@@ -102,23 +102,23 @@ final class DetailChart implements IsElement<HTMLElement> {
     }
 
     void update(Meter meter) {
-        ChartKind kind = ChartKind.of(meter);
-        if (kind == ChartKind.HISTOGRAM) {
+        ChartPlan plan = ChartPlan.of(meter);
+        if (plan.kind() == ChartKind.HISTOGRAM) {
             updateBars(meter);
             percentiles.textContent = percentileText(meter);
             setVisible(percentiles, !percentiles.textContent.isEmpty());
         } else {
-            updateLines(meter, kind, MeterLines.detail(meter));
+            updateLines(meter, plan, MeterLines.detail(meter));
             setVisible(percentiles, false);
         }
     }
 
     // ------------------------------------------------------ lines
 
-    private void updateLines(Meter meter, ChartKind kind, List<Line> detail) {
+    private void updateLines(Meter meter, ChartPlan plan, List<Line> detail) {
         List<String> newLabels = detail.stream().map(Line::label).collect(toList());
         if (!newLabels.equals(labels) || bar != null) {
-            rebuildLines(meter, kind, detail);
+            rebuildLines(meter, plan, detail);
             labels = newLabels;
         }
         for (Line line : detail) {
@@ -131,7 +131,7 @@ final class DetailChart implements IsElement<HTMLElement> {
         }
     }
 
-    private void rebuildLines(Meter meter, ChartKind kind, List<Line> detail) {
+    private void rebuildLines(Meter meter, ChartPlan plan, List<Line> detail) {
         lines.clear();
         bar = null;
         boolean legend = detail.size() > 1;
@@ -140,16 +140,16 @@ final class DetailChart implements IsElement<HTMLElement> {
                 .voronoiDimension(x)
                 .mouseFollowTooltips();
         if (legend) {
-            container.labels(data -> MeterCard.pointText(meter, kind, data.y()))
+            container.labels(data -> MeterCard.pointText(plan, data.y()))
                     .legendTooltip(data -> time(data.xAsNumber()));
         } else {
-            container.labels(data -> time(data.xAsNumber()) + ": " + MeterCard.pointText(meter, kind, data.y()));
+            container.labels(data -> time(data.xAsNumber()) + ": " + MeterCard.pointText(plan, data.y()));
         }
         Chart chart = baseChart(meter, legend)
                 .addContainer(container)
                 .addAxis(chartAxis().fixLabelOverlap().tickFormat(tick -> time(tick.asNumber())))
                 .addAxis(chartAxis().dependentAxis().showGrid()
-                        .tickFormat(tick -> MeterCard.pointText(meter, kind, tick.asNumber())));
+                        .tickFormat(tick -> MeterCard.pointText(plan, tick.asNumber())));
         if (legend) {
             chart.legendData(detail.stream()
                             .map(line -> line.dashed()

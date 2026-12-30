@@ -15,10 +15,7 @@
  */
 package org.jboss.hal.op.observability;
 
-import org.jboss.hal.model.observability.Meter;
-import org.jboss.hal.model.observability.Series;
-
-/** How a meter is charted. */
+/** How a meter is charted. Decided by {@link ChartPlan}. */
 enum ChartKind {
 
     /** Current values as lines. */
@@ -28,25 +25,5 @@ enum ChartKind {
     /** Mean, maximum and percentiles of a timer or distribution summary. */
     DISTRIBUTION,
     /** Bars of the latest bucket counts. */
-    HISTOGRAM;
-
-    static ChartKind of(Meter meter) {
-        if (hasBoundedBuckets(meter)) {
-            return HISTOGRAM;
-        }
-        return switch (meter.type()) {
-            case COUNTER -> COUNTER;
-            case TIMER, DISTRIBUTION_SUMMARY -> DISTRIBUTION;
-            default -> GAUGE;
-        };
-    }
-
-    private static boolean hasBoundedBuckets(Meter meter) {
-        for (Series series : meter.series()) {
-            if (series.latestBuckets().stream().anyMatch(bucket -> bucket.lower() != null || bucket.upper() != null)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    HISTOGRAM
 }

@@ -1,0 +1,170 @@
+/*
+ *  Copyright 2024 Red Hat
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+package org.jboss.hal.op.observability;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MetricUnit.Category;
+import org.jboss.hal.model.observability.Series;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
+import static org.jboss.hal.op.observability.ChartKind.COUNTER;
+import static org.jboss.hal.op.observability.ChartKind.DISTRIBUTION;
+import static org.jboss.hal.op.observability.ChartKind.GAUGE;
+import static org.jboss.hal.op.observability.ChartKind.HISTOGRAM;
+import static org.jboss.hal.op.observability.TestSamples.meter;
+import static org.jboss.hal.op.observability.TestSamples.sample;
+import static org.jboss.hal.op.observability.TestSamples.with;
+import static org.jboss.hal.op.observability.TestSamples.withBuckets;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.DynamicTest.dynamicTest;
+
+/**
+ * Specification of {@link ChartPlan}: one row per meter taken from a real {@code read-telemetry} result, plus edge cases for
+ * the precedence between rules. A new rule adds rows here.
+ */
+class ChartPlanTest {
+
+    /**
+     * @param name      the meter name, used as test name
+     * @param meter     the meter under test
+     * @param kind      expected chart kind (rules 1 and 2)
+     * @param unit      expected category of the display unit (rule 3)
+     * @param statistic expected statistic of the first series (rule 4), {@code null} for none
+     * @param step      expected step interpolation of the first series (rule 5)
+     */
+    private record Row(String name, Supplier<Meter> meter, ChartKind kind, Category unit, String statistic,
+            boolean step) {}
+
+    private static final List<Row> ROWS = List.of(
+            // micrometer
+            new Row("jvm.threads.live", TelemetryFixtures::jvmThreadsLive, GAUGE, Category.COUNT, "value", false),
+            new Row("process.cpu.usage", TelemetryFixtures::processCpuUsage, GAUGE, Category.RATIO, "value", false),
+            new Row("cpu_process_cpu_load", TelemetryFixtures::cpuProcessCpuLoad, GAUGE, Category.UNITLESS, "value", false),
+            new Row("cpu_system_load_average", TelemetryFixtures::cpuSystemLoadAverage, GAUGE, Category.UNITLESS, "value",
+                    false),
+            new Row("jvm.memory.max", TelemetryFixtures::jvmMemoryMax, GAUGE, Category.BYTES, "value", false),
+            new Row("jvm.threads.states", TelemetryFixtures::jvmThreadsStates, GAUGE, Category.COUNT, "value", false),
+            new Row("system.cpu.count", TelemetryFixtures::systemCpuCount, GAUGE, Category.UNITLESS, "value", false),
+            new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false),
+            new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count", false),
+            new Row("jvm.gc.pause", TelemetryFixtures::jvmGcPause, DISTRIBUTION, Category.DURATION, "total", false),
+            // opentelemetry
+            new Row("jvm.cpu.recent_utilization", TelemetryFixtures::jvmCpuRecentUtilization, GAUGE, Category.UNITLESS,
+                    "value", false),
+            new Row("jvm.thread.count", TelemetryFixtures::jvmThreadCount, GAUGE, Category.COUNT, "value", true),
+            new Row("jvm.memory.limit", TelemetryFixtures::jvmMemoryLimit, GAUGE, Category.BYTES, "value", true),
+            new Row("jvm.cpu.time", TelemetryFixtures::jvmCpuTime, COUNTER, Category.DURATION, "sum", false),
+            new Row("otel.sdk.metric_reader.collection.duration", TelemetryFixtures::otelCollectionDuration,
+                    DISTRIBUTION, Category.DURATION, "sum", false),
+            new Row("jvm.gc.duration", TelemetryFixtures::jvmGcDuration, HISTOGRAM, Category.DURATION, null, false));
+
+    @TestFactory
+    Stream<DynamicTest> realMeters() {
+        return ROWS.stream().map(row -> dynamicTest(row.name(), () -> {
+            Meter meter = row.meter().get();
+            ChartPlan plan = ChartPlan.of(meter);
+            Series first = meter.series().get(0);
+            assertAll(
+                    () -> assertEquals(row.kind(), plan.kind(), "kind"),
+                    () -> assertEquals(row.unit(), plan.unit().category(), "unit"),
+                    () -> assertEquals(Optional.ofNullable(row.statistic()), plan.statistic(first), "statistic"),
+                    () -> assertEquals(row.step(), plan.step(first), "step"));
+        }));
+    }
+
+    // ------------------------------------------------------ rule 1: bounded buckets
+
+    @Test
+    void boundedBucketsWinOverType() {
+        assertEquals(HISTOGRAM, ChartPlan.of(meter(withBuckets(
+                sample("x", "micrometer", "TIMER", "count", 1, 31),
+                new double[]{0.01}, new long[]{29, 2}))).kind());
+    }
+
+    @Test
+    void unboundedBucketIsNoHistogram() {
+        assertEquals(DISTRIBUTION, ChartPlan.of(meter(withBuckets(
+                sample("x", "opentelemetry", "DISTRIBUTION_SUMMARY", "count", 1, 5),
+                new double[]{}, new long[]{5}))).kind());
+    }
+
+    // ------------------------------------------------------ rule 2: meter type
+
+    @Test
+    void unknownTypeIsGauge() {
+        assertEquals(GAUGE, ChartPlan.of(meter(sample("x", "micrometer", "OTHER", "value", 1, 5))).kind());
+    }
+
+    // ------------------------------------------------------ rule 3: ratios
+
+    @Test
+    void ratioNameWinsOverReportedUnit() {
+        assertEquals(Category.RATIO, ChartPlan.of(meter(
+                with(sample("system.cpu.usage", "micrometer", "GAUGE", "value", 1, 0.1), "unit", "seconds")))
+                .unit().category());
+    }
+
+    // ------------------------------------------------------ rule 4: statistic
+
+    @Test
+    void gaugeFallsBackToActiveThenFirstStatistic() {
+        assertEquals(Optional.of("active"), statistic("GAUGE", "active"));
+        assertEquals(Optional.of("foo"), statistic("GAUGE", "foo"));
+    }
+
+    @Test
+    void counterPrefersCountThenSumThenTotalThenValue() {
+        assertEquals(Optional.of("total"), statistic("COUNTER", "total"));
+        assertEquals(Optional.of("value"), statistic("COUNTER", "value"));
+        assertEquals(Optional.of("value"), statistic("COUNTER", "foo"));
+    }
+
+    @Test
+    void distributionUsesSumOrTotal() {
+        assertEquals(Optional.of("total"), statistic("TIMER", "count"));
+    }
+
+    // ------------------------------------------------------ rule 5: step
+
+    @Test
+    void activeOnlyGaugeIsStep() {
+        Meter meter = meter(sample("g", "micrometer", "GAUGE", "active", 1, 1));
+        assertTrue(ChartPlan.of(meter).step(meter.series().get(0)));
+    }
+
+    @Test
+    void stepOnlyAppliesToGauges() {
+        Meter meter = meter(with(sample("c", "opentelemetry", "COUNTER", "sum", 1, 1), "discrete", true));
+        assertFalse(ChartPlan.of(meter).step(meter.series().get(0)));
+    }
+
+    // ------------------------------------------------------ helpers
+
+    private static Optional<String> statistic(String type, String statistic) {
+        Meter meter = meter(sample("m", "micrometer", type, statistic, 1, 1));
+        return ChartPlan.of(meter).statistic(meter.series().get(0));
+    }
+}
