@@ -18,31 +18,22 @@ package org.jboss.hal.op.observability;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricMath;
-import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Reading;
 import org.jboss.hal.model.observability.Series;
 
 /**
- * Builds the lines plotted for a meter. Labels of statistics ({@code mean}, {@code max}, {@code p99}) are notation and not
+ * Computes the lines plotted for a meter, following its {@link ChartPlan}. Labels of statistics ({@code mean}, {@code max}, {@code p99}) are notation and not
  * translated.
  */
 final class MeterLines {
 
-    private static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "jvm.gc.overhead",
-            "jvm.memory.usage.after.gc");
-    private static final String ACTIVE = "active";
-    private static final String COUNT = "count";
     private static final String MAX = "max";
     private static final String MEAN = "mean";
     private static final String SEPARATOR = " · ";
-    private static final String SUM = "sum";
-    private static final String TOTAL = "total";
-    private static final String VALUE = "value";
-    private static final List<String> COUNTER_STATISTICS = List.of(COUNT, SUM, TOTAL);
     private static final double DOMAIN_PADDING_FACTOR = 0.1;
     private static final double FLAT_DOMAIN_FACTOR = 0.5;
 
@@ -75,32 +66,20 @@ final class MeterLines {
 
     /** One line per series: gauge value, counter rate or distribution mean. Histograms have no lines. */
     static List<Line> sparkline(Meter meter) {
-        ChartKind kind = ChartKind.of(meter);
-        List<Line> lines = new ArrayList<>();
-        for (Series series : meter.series()) {
-            String label = series.label().isEmpty() ? meter.name() : series.label();
-            switch (kind) {
-                case GAUGE -> lines.add(new Line(label, gaugeReadings(series), false, isStep(series)));
-                case COUNTER -> lines.add(new Line(label, counterRates(meter, series), false, false));
-                case DISTRIBUTION -> lines.add(new Line(label, means(meter, series), false, false));
-                default -> {
-                    // histograms are drawn as bars
-                }
-            }
-        }
-        return lines;
+        return sparkline(meter, ChartPlan.of(meter));
     }
 
     /** Like {@link #sparkline(Meter)}; distributions get mean, dashed maximum and percentiles per series. */
     static List<Line> detail(Meter meter) {
-        if (ChartKind.of(meter) != ChartKind.DISTRIBUTION) {
-            return sparkline(meter);
+        ChartPlan plan = ChartPlan.of(meter);
+        if (plan.kind() != ChartKind.DISTRIBUTION) {
+            return sparkline(meter, plan);
         }
         boolean prefix = meter.series().size() > 1;
         List<Line> lines = new ArrayList<>();
         for (Series series : meter.series()) {
             String tag = prefix ? series.label() + SEPARATOR : "";
-            List<Reading> means = means(meter, series);
+            List<Reading> means = readings(meter, plan, series);
             if (!means.isEmpty()) {
                 lines.add(new Line(tag + MEAN, means, false, false));
             }
@@ -115,40 +94,31 @@ final class MeterLines {
         return lines;
     }
 
-    static boolean ratio(Meter meter) {
-        return RATIOS.contains(meter.name());
-    }
-
-    static MetricUnit displayUnit(Meter meter) {
-        return ratio(meter) ? MetricUnit.ratio() : meter.unit();
-    }
-
-    private static List<Reading> gaugeReadings(Series series) {
-        if (series.statistics().contains(VALUE)) {
-            return series.readings(VALUE);
+    private static List<Line> sparkline(Meter meter, ChartPlan plan) {
+        if (plan.kind() == ChartKind.HISTOGRAM) {
+            // histograms are drawn as bars
+            return List.of();
         }
-        if (series.statistics().contains(ACTIVE)) {
-            return series.readings(ACTIVE);
+        List<Line> lines = new ArrayList<>();
+        for (Series series : meter.series()) {
+            String label = series.label().isEmpty() ? meter.name() : series.label();
+            lines.add(new Line(label, readings(meter, plan, series), false, plan.step(series)));
         }
-        return series.statistics().isEmpty() ? List.of() : series.readings(series.statistics().iterator().next());
+        return lines;
     }
 
-    private static boolean isStep(Series series) {
-        return series.discrete() || !series.statistics().contains(VALUE) && series.statistics().contains(ACTIVE);
-    }
-
-    /** Micrometer counters report {@code count}, monotonic OpenTelemetry sums {@code sum}. */
-    private static List<Reading> counterRates(Meter meter, Series series) {
-        String statistic = COUNTER_STATISTICS.stream()
-                .filter(series.statistics()::contains)
-                .findFirst()
-                .orElse(VALUE);
-        return MetricMath.rates(series.readings(statistic), meter.temporality());
-    }
-
-    private static List<Reading> means(Meter meter, Series series) {
-        String total = series.statistics().contains(SUM) ? SUM : TOTAL;
-        return MetricMath.means(series.readings(COUNT), series.readings(total), meter.temporality());
+    /** The readings of the plotted statistic: as is (gauge), as rate (counter) or divided by count (distribution). */
+    private static List<Reading> readings(Meter meter, ChartPlan plan, Series series) {
+        Optional<String> statistic = plan.statistic(series);
+        if (statistic.isEmpty()) {
+            return List.of();
+        }
+        return switch (plan.kind()) {
+            case COUNTER -> MetricMath.rates(series.readings(statistic.get()), meter.temporality());
+            case DISTRIBUTION -> MetricMath.means(series.readings(ChartPlan.COUNT), series.readings(statistic.get()),
+                    meter.temporality());
+            default -> series.readings(statistic.get());
+        };
     }
 
     static String rankLabel(double rank) {

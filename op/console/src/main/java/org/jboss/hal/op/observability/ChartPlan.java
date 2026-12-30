@@ -1,0 +1,131 @@
+/*
+ *  Copyright 2024 Red Hat
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+package org.jboss.hal.op.observability;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MetricUnit;
+import org.jboss.hal.model.observability.Series;
+
+/**
+ * How a meter is charted. This is the <strong>single place</strong> that decides it: card, detail chart and modal read the
+ * plan and make no decisions of their own. {@link #of(Meter)} applies the rules below in this order; a new rule gets a
+ * number, a Javadoc entry here and a row in {@code ChartPlanTest}.
+ *
+ * <h2>Meter rules</h2>
+ * <ol>
+ *     <li><strong>Bounded buckets → {@link ChartKind#HISTOGRAM}.</strong> If any series has a bucket with a lower or upper
+ *     bound, the meter is drawn as bars of the latest bucket counts, whatever its type. A single unbounded bucket (as
+ *     OpenTelemetry reports for summaries without boundaries) doesn't count.
+ *     Example: {@code jvm.gc.duration} (OpenTelemetry).</li>
+ *     <li><strong>Meter type → kind.</strong> {@code COUNTER} → {@link ChartKind#COUNTER} (rate per second);
+ *     {@code TIMER} and {@code DISTRIBUTION_SUMMARY} → {@link ChartKind#DISTRIBUTION} (mean);
+ *     {@code GAUGE}, {@code UNDEFINED} and unknown types → {@link ChartKind#GAUGE} (current value).
+ *     Examples: {@code jvm.threads.started}, {@code jvm.gc.pause}, {@code jvm.threads.live}.</li>
+ *     <li><strong>Ratio names → {@linkplain MetricUnit#ratio() ratio unit}.</strong> Meters in {@link #RATIOS} are values
+ *     between 0 and 1 and displayed as percentage. Micrometer reports them without a unit, so only the name tells. The
+ *     list wins over the reported unit; all other meters use the reported unit.
+ *     Example: {@code process.cpu.usage}.</li>
+ * </ol>
+ *
+ * <h2>Series rules</h2>
+ * <ol start="4">
+ *     <li><strong>Plotted statistic</strong> ({@link #statistic(Series)}):
+ *     <ul>
+ *         <li>gauge: {@code value}, else {@code active}, else the first statistic;</li>
+ *         <li>counter: {@code count} (Micrometer), else {@code sum} (OpenTelemetry), else {@code total}, else
+ *         {@code value}; plotted as rate;</li>
+ *         <li>distribution: {@code sum} (OpenTelemetry) or else {@code total} (Micrometer); plotted as mean, divided by
+ *         {@code count};</li>
+ *         <li>histogram: none.</li>
+ *     </ul></li>
+ *     <li><strong>Step interpolation</strong> ({@link #step(Series)}): gauges that are discrete, or that report
+ *     {@code active} but no {@code value}. Their values jump instead of changing continuously. Rates and means are never
+ *     steps. Example: {@code jvm.thread.count} (OpenTelemetry, discrete).</li>
+ * </ol>
+ *
+ * @param kind the chart kind
+ * @param unit the unit to display values in
+ */
+record ChartPlan(ChartKind kind, MetricUnit unit) {
+
+    /** Meters whose values are ratios between 0 and 1 (rule 3). */
+    static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "jvm.gc.overhead",
+            "jvm.memory.usage.after.gc");
+
+    static final String ACTIVE = "active";
+    static final String COUNT = "count";
+    static final String SUM = "sum";
+    static final String TOTAL = "total";
+    static final String VALUE = "value";
+    private static final List<String> COUNTER_STATISTICS = List.of(COUNT, SUM, TOTAL);
+
+    /** Applies the rules to a meter. */
+    static ChartPlan of(Meter meter) {
+        return new ChartPlan(kind(meter), unit(meter));
+    }
+
+    /** Whether values are rates per second. */
+    boolean rate() {
+        return kind == ChartKind.COUNTER;
+    }
+
+    /** Rule 4: the statistic plotted for a series, empty for histograms or series without statistics. */
+    Optional<String> statistic(Series series) {
+        Set<String> statistics = series.statistics();
+        return switch (kind) {
+            case GAUGE -> statistics.contains(VALUE) ? Optional.of(VALUE)
+                    : statistics.contains(ACTIVE) ? Optional.of(ACTIVE)
+                    : statistics.stream().findFirst();
+            case COUNTER -> Optional.of(COUNTER_STATISTICS.stream().filter(statistics::contains).findFirst().orElse(VALUE));
+            case DISTRIBUTION -> Optional.of(statistics.contains(SUM) ? SUM : TOTAL);
+            case HISTOGRAM -> Optional.empty();
+        };
+    }
+
+    /** Rule 5: whether a series is drawn with step interpolation. */
+    boolean step(Series series) {
+        return kind == ChartKind.GAUGE
+                && (series.discrete() || !series.statistics().contains(VALUE) && series.statistics().contains(ACTIVE));
+    }
+
+    // ------------------------------------------------------ meter rules
+
+    /** Rules 1 and 2. */
+    private static ChartKind kind(Meter meter) {
+        if (hasBoundedBuckets(meter)) {
+            return ChartKind.HISTOGRAM;
+        }
+        return switch (meter.type()) {
+            case COUNTER -> ChartKind.COUNTER;
+            case TIMER, DISTRIBUTION_SUMMARY -> ChartKind.DISTRIBUTION;
+            default -> ChartKind.GAUGE;
+        };
+    }
+
+    private static boolean hasBoundedBuckets(Meter meter) {
+        return meter.series().stream().anyMatch(series -> series.latestBuckets().stream()
+                .anyMatch(bucket -> bucket.lower() != null || bucket.upper() != null));
+    }
+
+    /** Rule 3. */
+    private static MetricUnit unit(Meter meter) {
+        return RATIOS.contains(meter.name()) ? MetricUnit.ratio() : meter.unit();
+    }
+}

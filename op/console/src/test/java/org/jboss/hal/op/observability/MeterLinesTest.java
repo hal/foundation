@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jboss.hal.dmr.ModelNode;
-import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Reading;
 import org.junit.jupiter.api.Test;
 
@@ -107,16 +106,6 @@ class MeterLinesTest {
         assertTrue(MeterLines.detail(meter(with(sample("d", "micrometer", "GAUGE", "value", 1, 1), "discrete", true)))
                 .get(0).step());
         assertFalse(MeterLines.detail(meter(sample("d", "micrometer", "GAUGE", "value", 1, 1))).get(0).step());
-    }
-
-    @Test
-    void ratioMetersUseRatioUnit() {
-        assertTrue(MeterLines.ratio(meter(sample("process.cpu.usage", "micrometer", "GAUGE", "value", 1, 0.1))));
-        assertEquals(MetricUnit.Category.RATIO,
-                MeterLines.displayUnit(meter(sample("process.cpu.usage", "micrometer", "GAUGE", "value", 1, 0.1)))
-                        .category());
-        assertEquals(MetricUnit.Category.BYTES, MeterLines.displayUnit(meter(
-                with(sample("jvm.memory.used", "micrometer", "GAUGE", "value", 1, 1), "unit", "bytes"))).category());
     }
 
     private static org.jboss.hal.model.observability.Meter timer() {
