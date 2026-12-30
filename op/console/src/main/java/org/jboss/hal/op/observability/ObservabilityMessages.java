@@ -117,7 +117,7 @@ public interface ObservabilityMessages {
 
     // Traces messages
 
-    /** Section title for the traces page. */
+    /** Title of the detail modal tab that shows the metrics section. */
     @Message("Metrics")
     String metrics();
 
@@ -202,7 +202,8 @@ public interface ObservabilityMessages {
     String noTraces();
 
     /** Body of the empty state if no traces have been captured. */
-    @Message("The deployment has no traces from the last 15 minutes. It needs OpenTelemetry enabled and has to receive requests.")
+    @Message("The deployment has no traces from the last 15 minutes. "
+            + "It needs OpenTelemetry enabled and has to receive requests.")
     String noTracesBody();
 
     /** Inline alert if a traces refresh failed. */
