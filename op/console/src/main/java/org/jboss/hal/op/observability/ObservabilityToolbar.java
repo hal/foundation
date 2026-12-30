@@ -26,9 +26,11 @@ import org.patternfly.component.menu.MenuList;
 import org.patternfly.component.menu.SingleSelect;
 import org.patternfly.component.switch_.Switch;
 import org.patternfly.component.textinputgroup.SearchInputGroup;
+import org.patternfly.component.toolbar.ToolbarItem;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
 import static org.jboss.hal.resources.OuiaIds.PAGE_OBSERVABILITY_TOOLBAR;
 import static org.jboss.hal.resources.OuiaIds.SEARCH_FILTER;
@@ -62,6 +64,7 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
     private final SingleSelect scope;
     private final MenuList scopeList;
     private final SingleSelect source;
+    private final ToolbarItem sourceItem;
     private final SearchInputGroup search;
     private final HTMLElement root;
     private ObservabilityFilter filter;
@@ -97,11 +100,12 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
                 .label(observabilityMsg().live())
                 .onChange((event, component, value) -> onLive.accept(value));
 
+        sourceItem = toolbarItem().add(source);
         root = toolbar().ouiaId(PAGE_OBSERVABILITY_TOOLBAR)
                 .addContent(toolbarContent()
                         .addGroup(toolbarGroup(filterGroup)
                                 .addItem(toolbarItem().add(scope))
-                                .addItem(toolbarItem().add(source))
+                                .addItem(sourceItem)
                                 .addItem(toolbarItem().css(modifier("search-filter")).add(search)))
                         .addGroup(toolbarGroup(actionGroup).css(modifier("align-end"))
                                 .addItem(toolbarItem().add(live))
@@ -125,7 +129,10 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
         scope.select(filter.deployment().isEmpty() ? SERVER : filter.deployment(), false);
     }
 
-    /** Shows {@code filter} without firing the filter callback. */
+    /**
+     * Shows {@code filter} without firing the filter callback. The source select is shown on the metrics tab only and the
+     * search placeholder follows the tab.
+     */
     void filter(ObservabilityFilter filter) {
         this.filter = filter;
         if (scopeList.contains(filter.deployment())) {
@@ -137,6 +144,9 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
         if (!search.value().equals(filter.text())) {
             search.value(filter.text(), false);
         }
+        boolean metrics = filter.view() == ObservabilityView.METRICS;
+        setVisible(sourceItem.element(), metrics);
+        search.placeholder(metrics ? filterMsg().filterByName() : observabilityMsg().filterTraces());
     }
 
     private void change(ObservabilityFilter changed) {
