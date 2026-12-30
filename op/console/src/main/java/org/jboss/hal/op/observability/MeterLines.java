@@ -25,9 +25,11 @@ import org.jboss.hal.model.observability.MetricMath;
 import org.jboss.hal.model.observability.Reading;
 import org.jboss.hal.model.observability.Series;
 
+import static java.util.stream.Collectors.toList;
+
 /**
- * Computes the lines plotted for a meter, following its {@link ChartPlan}. Labels of statistics ({@code mean}, {@code max}, {@code p99}) are notation and not
- * translated.
+ * Computes the lines plotted for a meter, following its {@link ChartPlan}. Labels of statistics ({@code mean},
+ * {@code max}, {@code p99}) are notation and not translated.
  */
 final class MeterLines {
 
@@ -120,7 +122,9 @@ final class MeterLines {
             case COUNTER -> MetricMath.rates(series.readings(statistic.get()), meter.temporality());
             case DISTRIBUTION -> MetricMath.means(series.readings(ChartPlan.COUNT), series.readings(statistic.get()),
                     meter.temporality());
-            default -> series.readings(statistic.get()).stream().filter(reading -> plan.defined(reading.value())).toList();
+            default -> series.readings(statistic.get()).stream()
+                    .filter(reading -> plan.defined(reading.value()))
+                    .collect(toList());
         };
     }
 
