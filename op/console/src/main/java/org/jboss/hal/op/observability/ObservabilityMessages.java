@@ -117,7 +117,7 @@ public interface ObservabilityMessages {
 
     // Traces messages
 
-    /** Title of the detail modal tab that shows the metrics section. */
+    /** Title of the metrics tab of the observability page. */
     @Message("Metrics")
     String metrics();
 
@@ -125,9 +125,13 @@ public interface ObservabilityMessages {
     @Message("Traces")
     String traces();
 
-    /** Detail view title for a single trace. */
+    /** Column header in the traces list and ARIA label of the waterfall table: the name of a trace. */
     @Message("Trace")
     String trace();
+
+    /** Shown instead of the name of a trace that has none. */
+    @Message("Unnamed trace")
+    String unnamedTrace();
 
     /** Column header in traces list: when the trace started. */
     @Message("Started")
@@ -153,6 +157,10 @@ public interface ObservabilityMessages {
     @Message("Error")
     String statusError();
 
+    /** Status shown in the span details: the instrumentation did not set a status (OTel {@code UNSET}/{@code UNDEFINED}). */
+    @Message("Unset")
+    String statusUnset();
+
     /** Label for incomplete traces that are missing some spans. */
     @Message("Incomplete")
     String incomplete();
@@ -173,15 +181,7 @@ public interface ObservabilityMessages {
     @Message("Parent span ID")
     String parentSpanId();
 
-    /** Column header or detail field: the trace ID that groups all spans of a request. */
-    @Message("Trace ID")
-    String traceId();
-
-    /** Column header or detail field: the attributes (tags) of a span. */
-    @Message("Attributes")
-    String attributes();
-
-    /** Shown instead of a value on a card whose span count varies. */
+    /** Shown in the span detail drawer header, next to the deployment, start time and duration. */
     @Message("{count, plural, one {# span} other {# spans}}")
     String spanCount(int count);
 

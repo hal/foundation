@@ -256,7 +256,7 @@ final class TracesView implements IsElement<HTMLElement> {
         list.select(openTraceId);
         list.compact(true);
         removeChildrenFrom(panelHead);
-        panelHead.appendChild(title(2, lg, trace.name()).element());
+        panelHead.appendChild(title(2, lg, TraceList.displayName(trace)).element());
         panelHead.appendChild(content(small).text(String.join(SEPARATOR, filter.deployment(),
                 DetailChart.time(trace.start()), ValueFormat.millis(trace.duration()),
                 observabilityMsg().spanCount(trace.spanCount()))).element());
