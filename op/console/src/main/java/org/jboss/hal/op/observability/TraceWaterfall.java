@@ -37,6 +37,7 @@ import org.patternfly.core.Aria;
 
 import elemental2.dom.HTMLElement;
 import elemental2.dom.MutationRecord;
+import elemental2.dom.ScrollIntoViewOptions;
 
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
@@ -72,6 +73,7 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
     private static final String TIMING_COLUMN = "timing";
     private static final String ERROR = "error";
     private static final String MIN_BAR_WIDTH = "2px";
+    private static final String NEAREST = "nearest";
     private static final double PERCENT = 100;
     /** Spans ending after this fraction of the trace show their duration before the bar instead of after it. */
     private static final double DURATION_BEFORE_THRESHOLD = 0.8;
@@ -97,6 +99,7 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
                 .onSingleSelect((event, tr, isSelected) -> {
                     if (isSelected) {
                         select(tr);
+                        scrollDetailsIntoView();
                     }
                 });
         this.details = div().css(util("mt-md")).element();
@@ -164,7 +167,8 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
         if (!children.isEmpty()) {
             // prepended after the children were built: every parent row comes before its descendants
             parentRows.add(0, tr);
-            // PFJ inserts each child row directly after its parent row, which reverses the order: add them reversed
+            // PFJ inserts each child row directly after its parent row, which reverses the order: add them reversed.
+            // https://github.com/patternfly-java/patternfly-java/issues/660 - revisit (drop the reversal) once PFJ fixes this.
             for (int i = children.size() - 1; i >= 0; i--) {
                 tr.addChild(children.get(i));
             }
@@ -229,6 +233,13 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
         details.appendChild(details(span).element());
     }
 
+    /** Brings the details into view after a user selects a span; a large waterfall can push them far below the fold. */
+    private void scrollDetailsIntoView() {
+        ScrollIntoViewOptions options = ScrollIntoViewOptions.create();
+        options.setBlock(NEAREST);
+        details.scrollIntoView(options);
+    }
+
     private DescriptionList details(Span span) {
         DescriptionList dl = descriptionList()
                 .addItem(group(observabilityMsg().span(), span.name()))
@@ -253,6 +264,10 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
     }
 
     private static String status(SpanStatus status) {
-        return status == SpanStatus.ERROR ? observabilityMsg().statusError() : observabilityMsg().statusOk();
+        return switch (status) {
+            case ERROR -> observabilityMsg().statusError();
+            case OK -> observabilityMsg().statusOk();
+            case UNSET, UNDEFINED -> observabilityMsg().statusUnset();
+        };
     }
 }
