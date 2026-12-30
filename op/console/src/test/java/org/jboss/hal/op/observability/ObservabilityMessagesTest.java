@@ -23,15 +23,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ObservabilityMessagesTest {
 
     @Test
-    void series() {
-        assertEquals("1 series", observabilityMsg().series(1));
-        assertEquals("6 series", observabilityMsg().series(6));
+    void seriesLabel() {
+        assertEquals("series", observabilityMsg().seriesLabel(1));
+        assertEquals("series", observabilityMsg().seriesLabel(6));
     }
 
     @Test
     void ratePerSecond() {
-        assertEquals("0.59 threads/s", observabilityMsg().perSecond("0.59", "threads"));
-        assertEquals("12 MiB/s", observabilityMsg().perSecond("12", "MiB"));
+        assertEquals("threads/s", observabilityMsg().perSecondUnit("threads"));
+        assertEquals("MiB/s", observabilityMsg().perSecondUnit("MiB"));
     }
 
     @Test

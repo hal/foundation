@@ -27,6 +27,7 @@ import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricMath;
 import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Series;
+import org.jboss.hal.op.observability.ValueFormat.Parts;
 import org.patternfly.chart.Data;
 import org.patternfly.chart.cartesian.ChartBar;
 import org.patternfly.chart.cartesian.ChartGroup;
@@ -55,18 +56,24 @@ import static org.patternfly.component.card.CardHeader.cardHeader;
 import static org.patternfly.component.card.CardSelectableActions.cardSelectableActions;
 import static org.patternfly.component.card.CardTitle.cardTitle;
 import static org.patternfly.component.label.Label.label;
+import static org.patternfly.layout.split.Split.split;
+import static org.patternfly.layout.split.SplitItem.splitItem;
 import static org.patternfly.style.Classes.util;
 
-/** A card showing the name, source, current value and a sparkline of one meter. Updated in place. */
+/**
+ * A card showing the name, source, current value and a sparkline of one meter. Updated in place. The body follows the
+ * PatternFly "sparkline in card" layout: the number in large font with its unit below on the left, the chart on the right.
+ */
 final class MeterCard implements IsElement<HTMLElement> {
 
     private static final int SPARKLINE_HEIGHT = 80;
-    private static final int SPARKLINE_WIDTH = 300;
+    private static final int SPARKLINE_WIDTH = 200;
     private static final int SPARKLINE_PADDING = 4;
 
     private final String key;
     private final HTMLElement root;
-    private final HTMLElement value;
+    private final HTMLElement number;
+    private final HTMLElement unit;
     private final HTMLElement chartHolder;
     private final Map<String, ChartLine> lines;
     private ChartBar bar;
@@ -85,8 +92,12 @@ final class MeterCard implements IsElement<HTMLElement> {
                         .addActions(cardActions().noOffset()
                                 .addSelectableActions(cardSelectableActions())))
                 .addBody(cardBody()
-                        .add(value = div().css(util("font-size-2xl")).element())
-                        .add(chartHolder = div().style("height", SPARKLINE_HEIGHT + "px").element()))
+                        .add(split().gutter()
+                                .addItem(splitItem()
+                                        .add(number = div().css(util("font-size-2xl"), util("text-nowrap")).element())
+                                        .add(unit = div().css(util("text-nowrap")).element()))
+                                .addItem(splitItem().fill()
+                                        .add(chartHolder = div().style("height", SPARKLINE_HEIGHT + "px").element()))))
                 .element();
         update(meter);
     }
@@ -102,18 +113,18 @@ final class MeterCard implements IsElement<HTMLElement> {
 
     void update(Meter meter) {
         ChartKind kind = ChartKind.of(meter);
+        int seriesCount = meter.series().size();
+        Parts parts;
         if (kind == ChartKind.HISTOGRAM) {
             updateBars(meter);
-            value.textContent = meter.series().size() > 1
-                    ? observabilityMsg().series(meter.series().size())
-                    : ValueFormat.number(totalCount(meter));
+            parts = seriesCount > 1 ? seriesParts(seriesCount) : Parts.of(ValueFormat.number(totalCount(meter)));
         } else {
             List<Line> sparkline = MeterLines.sparkline(meter);
             updateLines(meter, kind, sparkline);
-            value.textContent = meter.series().size() > 1
-                    ? observabilityMsg().series(meter.series().size())
-                    : current(meter, kind, sparkline);
+            parts = seriesCount > 1 ? seriesParts(seriesCount) : current(meter, kind, sparkline);
         }
+        number.textContent = parts.number();
+        unit.textContent = parts.unit();
     }
 
     // ------------------------------------------------------ lines
@@ -200,17 +211,25 @@ final class MeterCard implements IsElement<HTMLElement> {
                 .themeColor(multiUnordered);
     }
 
-    private static String current(Meter meter, ChartKind kind, List<Line> sparkline) {
+    private static Parts seriesParts(int count) {
+        return Parts.of(ValueFormat.number(count), observabilityMsg().seriesLabel(count));
+    }
+
+    private static Parts current(Meter meter, ChartKind kind, List<Line> sparkline) {
         if (sparkline.isEmpty()) {
-            return ValueFormat.format(Double.NaN, meter.unit());
+            return ValueFormat.parts(Double.NaN, meter.unit());
         }
         OptionalDouble latest = MetricMath.latest(sparkline.get(0).readings());
-        return pointText(meter, kind, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
+        return pointParts(meter, kind, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
     }
 
     static String pointText(Meter meter, ChartKind kind, double value) {
+        return pointParts(meter, kind, value).joined();
+    }
+
+    private static Parts pointParts(Meter meter, ChartKind kind, double value) {
         return kind == ChartKind.COUNTER
-                ? ValueFormat.rate(value, MeterLines.displayUnit(meter))
-                : ValueFormat.format(value, MeterLines.displayUnit(meter));
+                ? ValueFormat.rateParts(value, MeterLines.displayUnit(meter))
+                : ValueFormat.parts(value, MeterLines.displayUnit(meter));
     }
 }

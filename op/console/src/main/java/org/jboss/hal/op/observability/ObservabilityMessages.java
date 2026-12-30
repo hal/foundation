@@ -31,13 +31,13 @@ public interface ObservabilityMessages {
     @Message("Observability")
     String observability();
 
-    /** Shown instead of a value on a card whose meter has several series. */
-    @Message("{count, plural, one {# series} other {# series}}")
-    String series(int count);
+    /** Shown below the number of series on a card whose meter has several series, e.g. "3" "series". */
+    @Message("{count, plural, one {series} other {series}}")
+    String seriesLabel(int count);
 
-    /** A rate per second. {value} is the formatted number, {unit} the unit, e.g. "0.59 events/s". */
-    @Message("{value} {unit}/s")
-    String perSecond(String value, String unit);
+    /** The unit of a rate per second, shown after the formatted number, e.g. "events/s". */
+    @Message("{unit}/s")
+    String perSecondUnit(String unit);
 
     /** Scope select item: the metrics of the whole server, not of a single deployment. */
     @Message("Server")
