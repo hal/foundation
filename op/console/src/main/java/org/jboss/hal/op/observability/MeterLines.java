@@ -107,7 +107,10 @@ final class MeterLines {
         return lines;
     }
 
-    /** The readings of the plotted statistic: as is (gauge), as rate (counter) or divided by count (distribution). */
+    /**
+     * The readings of the plotted statistic: as is without undefined values (gauge), as rate (counter) or divided by count
+     * (distribution).
+     */
     private static List<Reading> readings(Meter meter, ChartPlan plan, Series series) {
         Optional<String> statistic = plan.statistic(series);
         if (statistic.isEmpty()) {
@@ -117,7 +120,7 @@ final class MeterLines {
             case COUNTER -> MetricMath.rates(series.readings(statistic.get()), meter.temporality());
             case DISTRIBUTION -> MetricMath.means(series.readings(ChartPlan.COUNT), series.readings(statistic.get()),
                     meter.temporality());
-            default -> series.readings(statistic.get());
+            default -> series.readings(statistic.get()).stream().filter(reading -> plan.defined(reading.value())).toList();
         };
     }
 
