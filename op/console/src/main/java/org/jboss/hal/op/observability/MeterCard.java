@@ -42,6 +42,7 @@ import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.span;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
+import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.patternfly.chart.ChartThemeColor.multiUnordered;
 import static org.patternfly.chart.Data.data;
 import static org.patternfly.chart.Padding.padding;
@@ -74,7 +75,10 @@ final class MeterCard implements IsElement<HTMLElement> {
     private static final int SPARKLINE_PADDING = 4;
     private static final int VALUE_COLUMNS = 5;
     private static final int CHART_COLUMNS = 7;
+    private static final String METER_CARD = "meter-card";
     private static final String NBSP = "\u00A0";
+    /** Shown while a sparkline has no finite values yet, instead of keeping the previous (now stale) y-domain. */
+    private static final Range DEFAULT_DOMAIN = Range.y(-1, 1);
 
     private final String key;
     private final HTMLElement root;
@@ -104,7 +108,7 @@ final class MeterCard implements IsElement<HTMLElement> {
                                         .add(number = div().css(util("font-size-2xl"), util("text-truncate")).element())
                                         .add(unit = div().css(util("text-truncate")).element()))
                                 .addItem(gridItem().span(CHART_COLUMNS).css(util("min-width"))
-                                        .add(chartHolder = div().css("hal-c-meter-card__chart")
+                                        .add(chartHolder = div().css(halComponent(METER_CARD, "chart"))
                                                 .style("height", SPARKLINE_HEIGHT + "px").element()))))
                 .element();
         update(meter);
@@ -147,9 +151,7 @@ final class MeterCard implements IsElement<HTMLElement> {
             labels = newLabels;
         }
         double[] domain = MeterLines.sparklineDomain(sparkline);
-        if (domain.length == 2) {
-            areaChart.domain(Range.y(domain[0], domain[1]));
-        }
+        areaChart.domain(domain.length == 2 ? Range.y(domain[0], domain[1]) : DEFAULT_DOMAIN);
         for (Line line : sparkline) {
             ChartArea area = areas.get(line.label());
             if (area != null) {
