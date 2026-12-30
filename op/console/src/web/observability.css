@@ -1,0 +1,68 @@
+/**
+ *  Copyright 2024 Red Hat
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+.hal-c-trace-waterfall {
+    --hal-c-trace-waterfall__track--Height: var(--pf-t--global--spacer--md);
+    --hal-c-trace-waterfall__scale--Height: var(--pf-t--global--spacer--lg);
+}
+
+.hal-c-trace-waterfall__scale {
+    position: relative;
+    height: var(--hal-c-trace-waterfall__scale--Height);
+    border-block-end: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+}
+
+.hal-c-trace-waterfall__tick {
+    position: absolute;
+    inset-block-start: 0;
+    font-size: var(--pf-t--global--font--size--body--sm);
+    font-weight: var(--pf-t--global--font--weight--body--default);
+    color: var(--pf-t--global--text--color--subtle);
+    white-space: nowrap;
+}
+
+.hal-c-trace-waterfall__track {
+    position: relative;
+    height: var(--hal-c-trace-waterfall__track--Height);
+}
+
+.hal-c-trace-waterfall__bar {
+    position: absolute;
+    inset-block: 0;
+    border-radius: var(--pf-t--global--border--radius--small);
+    background-color: var(--pf-t--global--color--brand--default);
+
+    &.hal-m-error {
+        background-color: var(--pf-t--global--color--status--danger--default);
+    }
+}
+
+.hal-c-trace-waterfall__duration {
+    position: absolute;
+    inset-block-start: 50%;
+    padding-inline: var(--pf-t--global--spacer--xs);
+    font-size: var(--pf-t--global--font--size--body--sm);
+    line-height: 1;
+    color: var(--pf-t--global--text--color--subtle);
+    white-space: nowrap;
+    transform: translateY(-50%);
+}
+
+.hal-c-meter-card__chart {
+    box-sizing: content-box;
+    border: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+    border-radius: var(--pf-t--global--border--radius--small);
+}

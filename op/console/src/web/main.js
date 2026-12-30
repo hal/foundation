@@ -38,6 +38,7 @@ import "./finder.css";
 import "./jndi.css";
 import "./model-browser.css";
 import "./model-catalog.css";
+import "./observability.css";
 import "./pick-list.css";
 import "./record-table.css";
 import "./resource.css";

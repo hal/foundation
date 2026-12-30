@@ -31,13 +31,13 @@ public interface ObservabilityMessages {
     @Message("Observability")
     String observability();
 
-    /** Shown instead of a value on a card whose meter has several series. */
-    @Message("{count, plural, one {# series} other {# series}}")
-    String series(int count);
+    /** Shown below the number of series on a card whose meter has several series, e.g. "3" "series". */
+    @Message("{count, plural, one {series} other {series}}")
+    String seriesLabel(int count);
 
-    /** A rate per second. {value} is the formatted number, {unit} the unit, e.g. "0.59 events/s". */
-    @Message("{value} {unit}/s")
-    String perSecond(String value, String unit);
+    /** The unit of a rate per second, shown after the formatted number, e.g. "events/s". */
+    @Message("{unit}/s")
+    String perSecondUnit(String unit);
 
     /** Scope select item: the metrics of the whole server, not of a single deployment. */
     @Message("Server")
@@ -114,4 +114,99 @@ public interface ObservabilityMessages {
     /** Body of the empty state if the server returned no metrics. */
     @Message("No metrics have been captured for this scope yet.")
     String noMetricsBody();
+
+    // Traces messages
+
+    /** Title of the metrics tab of the observability page. */
+    @Message("Metrics")
+    String metrics();
+
+    /** Section title for the traces page. */
+    @Message("Traces")
+    String traces();
+
+    /** Column header in the traces list and ARIA label of the waterfall table: the name of a trace. */
+    @Message("Trace")
+    String trace();
+
+    /** Shown instead of the name of a trace that has none. */
+    @Message("Unnamed trace")
+    String unnamedTrace();
+
+    /** Column header in traces list: when the trace started. */
+    @Message("Started")
+    String started();
+
+    /** Column header in traces list: how long the trace took. */
+    @Message("Duration")
+    String duration();
+
+    /** Label and column header: the number of spans in a trace. */
+    @Message("Spans")
+    String spans();
+
+    /** Column header in traces list and span list: the status of a span. */
+    @Message("Status")
+    String status();
+
+    /** Status badge: span completed successfully. */
+    @Message("OK")
+    String statusOk();
+
+    /** Status badge: span encountered an error. */
+    @Message("Error")
+    String statusError();
+
+    /** Status shown in the span details: the instrumentation did not set a status (OTel {@code UNSET}/{@code UNDEFINED}). */
+    @Message("Unset")
+    String statusUnset();
+
+    /** Label for incomplete traces that are missing some spans. */
+    @Message("Incomplete")
+    String incomplete();
+
+    /** Description of incomplete traces: some spans were cut off by the limit or the 15-minute window. */
+    @Message("Some spans of this trace are missing, e.g. cut off by the limit or the 15-minute window.")
+    String incompleteDescription();
+
+    /** Detail view title for a single span within a trace. */
+    @Message("Span")
+    String span();
+
+    /** Column header or detail field: the unique ID of a span. */
+    @Message("Span ID")
+    String spanId();
+
+    /** Column header or detail field: the parent span ID, if the span is a child. */
+    @Message("Parent span ID")
+    String parentSpanId();
+
+    /** Shown in the span detail drawer header, next to the deployment, start time and duration. */
+    @Message("{count, plural, one {# span} other {# spans}}")
+    String spanCount(int count);
+
+    /** Placeholder in traces filter input. */
+    @Message("Filter by trace name")
+    String filterTraces();
+
+    /** Title of the empty state if traces are not yet available, e.g. the deployment hasn't received requests. */
+    @Message("Traces come from deployments")
+    String tracesNeedDeployment();
+
+    /** Body of the empty state if the user needs to select a deployment to see its traces. */
+    @Message("Select a deployment in the scope selector to see its recent traces.")
+    String tracesNeedDeploymentBody();
+
+    /** Title of the empty state if no traces are available. */
+    @Message("No traces")
+    String noTraces();
+
+    /** Body of the empty state if no traces have been captured. */
+    @Message("The deployment has no traces from the last 15 minutes. "
+            + "It needs OpenTelemetry enabled and has to receive requests.")
+    String noTracesBody();
+
+    /** Inline alert if a traces refresh failed. */
+    @Message("Reading traces failed. The last traces are shown.")
+    String tracesPollFailed();
 }

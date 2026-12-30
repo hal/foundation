@@ -15,6 +15,7 @@
  */
 package org.jboss.hal.op.observability;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jboss.hal.dmr.ModelNode;
@@ -26,6 +27,7 @@ import static org.jboss.hal.op.observability.TestSamples.meter;
 import static org.jboss.hal.op.observability.TestSamples.sample;
 import static org.jboss.hal.op.observability.TestSamples.with;
 import static org.jboss.hal.op.observability.TestSamples.withPercentiles;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -125,5 +127,43 @@ class MeterLinesTest {
                 sample("t", "micrometer", "TIMER", "count", 2000, 6),
                 with(sample("t", "micrometer", "TIMER", "total", 2000, 13), "unit", "seconds"),
                 with(sample("t", "micrometer", "TIMER", "max", 2000, 2), "unit", "seconds"));
+    }
+
+    @Test
+    void sparklineDomainPadsTheRange() {
+        double[] domain = MeterLines.sparklineDomain(List.of(line(10, 20), line(30)));
+
+        assertArrayEquals(new double[]{8, 32}, domain, 1e-9);
+    }
+
+    @Test
+    void sparklineDomainCentresFlatSeries() {
+        assertArrayEquals(new double[]{5, 15}, MeterLines.sparklineDomain(List.of(line(10, 10))), 1e-9);
+        assertArrayEquals(new double[]{-15, -5}, MeterLines.sparklineDomain(List.of(line(-10))), 1e-9);
+        assertArrayEquals(new double[]{-1, 1}, MeterLines.sparklineDomain(List.of(line(0, 0))), 1e-9);
+    }
+
+    @Test
+    void sparklineDomainIsEmptyWithoutData() {
+        assertEquals(0, MeterLines.sparklineDomain(List.of()).length);
+        assertEquals(0, MeterLines.sparklineDomain(List.of(line(Double.NaN))).length);
+    }
+
+    @Test
+    void sparklineDomainIgnoresNaNMixedWithFiniteValues() {
+        assertArrayEquals(new double[]{9, 21}, MeterLines.sparklineDomain(List.of(line(Double.NaN, 10, 20))), 1e-9);
+    }
+
+    @Test
+    void sparklineDomainPadsAllNegativeRange() {
+        assertArrayEquals(new double[]{-32, -8}, MeterLines.sparklineDomain(List.of(line(-10, -20), line(-30))), 1e-9);
+    }
+
+    private static Line line(double... values) {
+        List<Reading> readings = new ArrayList<>();
+        for (int i = 0; i < values.length; i++) {
+            readings.add(new Reading(i, values[i], -1));
+        }
+        return new Line("l", readings, false, false);
     }
 }

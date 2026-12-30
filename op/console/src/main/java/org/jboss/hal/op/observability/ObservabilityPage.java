@@ -32,6 +32,7 @@ import org.jboss.hal.env.Environment;
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.resources.Identifiers;
 import org.jboss.hal.ui.navigation.spi.NavigationConditions;
+import org.patternfly.component.tabs.Tabs;
 
 import elemental2.dom.HTMLElement;
 import elemental2.dom.URLSearchParams;
@@ -57,12 +58,19 @@ import static org.patternfly.component.emptystate.EmptyState.emptyState;
 import static org.patternfly.component.emptystate.EmptyStateActions.emptyStateActions;
 import static org.patternfly.component.emptystate.EmptyStateFooter.emptyStateFooter;
 import static org.patternfly.component.page.PageSection.pageSection;
+import static org.patternfly.component.tabs.Tab.tab;
+import static org.patternfly.component.tabs.TabContent.tabContent;
+import static org.patternfly.component.tabs.Tabs.tabs;
 import static org.patternfly.component.title.Title.title;
 import static org.patternfly.icon.IconSets.fas.ban;
 import static org.patternfly.icon.IconSets.fas.lock;
+import static org.patternfly.style.Classes.util;
 import static org.patternfly.style.Size._3xl;
 
-/** Shows one live card per metric meter of the local-observability subsystem. Standalone servers only. */
+/**
+ * Shows the telemetry of the local-observability subsystem in two tabs: one live card per metric meter and the recent traces
+ * of a deployment. Only the visible tab polls. Standalone servers only.
+ */
 @Dependent
 @Route(Identifiers.NAV_OBSERVABILITY)
 public class ObservabilityPage implements Page {
@@ -75,6 +83,9 @@ public class ObservabilityPage implements Page {
     private final TelemetryPoller poller;
     private final MeterGallery gallery;
     private final ObservabilityToolbar toolbar;
+    private final TracesView tracesView;
+    private final Tabs tabs;
+    private final HTMLElement pageState;
     private final HTMLElement alertHolder;
     private final HTMLElement content;
     private final HTMLElement loading;
@@ -95,9 +106,21 @@ public class ObservabilityPage implements Page {
         this.poller = new TelemetryPoller();
         this.gallery = new MeterGallery(this::open);
         this.filter = ObservabilityFilter.DEFAULT;
-        this.toolbar = new ObservabilityToolbar(filter, this::onFilter, this::onLive, () -> refresh(true));
+        this.toolbar = new ObservabilityToolbar(filter, this::onFilter, this::onLive, this::onRefresh);
+        this.tracesView = new TracesView(client, this::clearFilters);
+        this.pageState = div().element();
         this.alertHolder = div().element();
         this.content = div().element();
+        this.tabs = tabs()
+                .addItem(tab(ObservabilityView.METRICS.id(), observabilityMsg().metrics())
+                        .addContent(tabContent().css(util("pt-md")).add(alertHolder).add(content)))
+                .addItem(tab(ObservabilityView.TRACES.id(), observabilityMsg().traces())
+                        .addContent(tabContent().css(util("pt-md")).add(tracesView)))
+                .onSelect((event, tab, selected) -> {
+                    if (selected) {
+                        onView(ObservabilityView.of(tab.identifier()));
+                    }
+                });
         this.loading = emptyState().spinner(observabilityMsg().loading()).text(observabilityMsg().loading()).element();
         this.loadFailed = error(observabilityMsg().loadFailedTitle(), observabilityMsg().loadFailedBody()).element();
         this.noMetrics = noItems(observabilityMsg().noMetricsTitle(), observabilityMsg().noMetricsBody()).element();
@@ -116,8 +139,8 @@ public class ObservabilityPage implements Page {
                 .element();
         HTMLElement main = pageSection().ouiaId(PAGE_OBSERVABILITY).limitWidth()
                 .add(toolbar)
-                .add(alertHolder)
-                .add(content)
+                .add(pageState)
+                .add(tabs)
                 .element();
         return List.of(header, main);
     }
@@ -129,15 +152,20 @@ public class ObservabilityPage implements Page {
         poller.busy(false);
         filter = readUrl();
         toolbar.filter(filter);
+        // the tabs select the initial tab when they are attached to the DOM
+        tabs.initialSelection(filter.view().id());
+        tabs.select(filter.view().id(), false);
         setVisible(toolbar.element(), false);
+        setVisible(tabs.element(), false);
         show(loading);
+        showPage(emptyState().spinner(observabilityMsg().loading()).text(observabilityMsg().loading()).element());
         access().then(access -> {
             if (active) {
                 switch (access) {
                     case GRANTED -> start();
-                    case DENIED -> show(noItems(observabilityMsg().noPermissionTitle(),
+                    case DENIED -> showPage(noItems(observabilityMsg().noPermissionTitle(),
                             observabilityMsg().noPermissionBody()).icon(lock()).element());
-                    default -> show(noItems(observabilityMsg().unavailableTitle(),
+                    default -> showPage(noItems(observabilityMsg().unavailableTitle(),
                             observabilityMsg().unavailableBody()).icon(ban()).element());
                 }
             }
@@ -145,7 +173,7 @@ public class ObservabilityPage implements Page {
         }).catch_(error -> {
             logger.error("Unable to check access to %s: %s", TelemetryClient.SUBSYSTEM, error);
             if (active) {
-                show(loadFailed);
+                showPage(error(observabilityMsg().loadFailedTitle(), observabilityMsg().loadFailedBody()).element());
             }
             return null;
         });
@@ -154,8 +182,8 @@ public class ObservabilityPage implements Page {
     @Override
     public void detach() {
         active = false;
-        request++;
-        poller.stop();
+        stopMetrics();
+        tracesView.stop();
         if (modal != null) {
             modal.close();
         }
@@ -174,11 +202,50 @@ public class ObservabilityPage implements Page {
                     writeUrl();
                 }
                 setVisible(toolbar.element(), true);
-                refresh(true);
-                poller.start(() -> refresh(false));
+                removeChildrenFrom(pageState);
+                setVisible(tabs.element(), true);
+                if (filter.view() == ObservabilityView.TRACES) {
+                    tracesView.start(filter);
+                } else {
+                    startMetrics();
+                }
             }
             return null;
         });
+    }
+
+    // ------------------------------------------------------ tabs
+
+    /** Switches the tab: clears the name filter, stops the hidden tab and refreshes the visible one immediately. */
+    private void onView(ObservabilityView view) {
+        if (!active || view == filter.view()) {
+            return;
+        }
+        filter = filter.withView(view);
+        toolbar.filter(filter);
+        writeUrl();
+        if (view == ObservabilityView.TRACES) {
+            stopMetrics();
+            tracesView.start(filter);
+        } else {
+            tracesView.stop();
+            startMetrics();
+        }
+    }
+
+    /** Shows the last metrics, reads them now and then every 5 seconds. */
+    private void startMetrics() {
+        gallery.filter(filter);
+        showState();
+        refresh(true);
+        poller.start(() -> refresh(false));
+    }
+
+    /** Stops polling the metrics and drops a request in flight. */
+    private void stopMetrics() {
+        request++;
+        poller.stop();
+        poller.busy(false);
     }
 
     // ------------------------------------------------------ filter
@@ -187,11 +254,14 @@ public class ObservabilityPage implements Page {
         boolean scopeChanged = !changed.deployment().equals(filter.deployment()) || changed.source() != filter.source();
         filter = changed;
         writeUrl();
-        if (scopeChanged) {
-            loaded = false;
-            gallery.clear();
-            removeChildrenFrom(alertHolder);
-            show(loading);
+        if (filter.view() == ObservabilityView.TRACES) {
+            if (scopeChanged) {
+                // the hidden metrics reload when their tab becomes visible
+                resetMetrics();
+            }
+            tracesView.filter(filter);
+        } else if (scopeChanged) {
+            resetMetrics();
             refresh(true);
         } else {
             gallery.filter(filter);
@@ -199,16 +269,36 @@ public class ObservabilityPage implements Page {
         }
     }
 
+    private void resetMetrics() {
+        loaded = false;
+        gallery.clear();
+        removeChildrenFrom(alertHolder);
+        show(loading);
+    }
+
+    /** Clears the name filter (and the source on the metrics tab); keeps the scope and the tab. */
     private void clearFilters() {
-        ObservabilityFilter cleared = ObservabilityFilter.DEFAULT.withDeployment(filter.deployment());
+        ObservabilityFilter cleared = filter.view() == ObservabilityView.METRICS
+                ? ObservabilityFilter.DEFAULT.withDeployment(filter.deployment())
+                : filter.withText("");
         toolbar.filter(cleared);
         onFilter(cleared);
     }
 
+    /** Both tabs keep the live state; only the visible tab refreshes. */
     private void onLive(boolean live) {
         poller.live(live);
-        if (live) {
+        tracesView.live(live);
+        if (live && active && filter.view() == ObservabilityView.METRICS) {
             refresh(false);
+        }
+    }
+
+    private void onRefresh() {
+        if (filter.view() == ObservabilityView.TRACES) {
+            tracesView.refresh();
+        } else {
+            refresh(true);
         }
     }
 
@@ -313,6 +403,13 @@ public class ObservabilityPage implements Page {
                 : Promise.resolve(Access.UNAVAILABLE));
     }
 
+    /** Shows a state that replaces the toolbar and the tabs (loading, no access, unavailable). */
+    private void showPage(HTMLElement element) {
+        removeChildrenFrom(pageState);
+        pageState.appendChild(element);
+    }
+
+    /** Shows a state of the metrics tab. */
     private void show(HTMLElement element) {
         if (content.firstElementChild != element) {
             removeChildrenFrom(content);
