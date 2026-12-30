@@ -58,6 +58,10 @@ import org.jboss.hal.model.observability.Series;
  *     <li><strong>Step interpolation</strong> ({@link #step(Series)}): gauges that are discrete, or that report
  *     {@code active} but no {@code value}. Their values jump instead of changing continuously. Rates and means are never
  *     steps. Example: {@code jvm.thread.count} (OpenTelemetry, discrete).</li>
+ *     <li><strong>Undefined values</strong> ({@link #defined(double)}): negative values of byte gauges. Micrometer reports
+ *     {@code -1} for memory pools without a maximum; such readings are not plotted and shown as missing in the data table.
+ *     A series made only of undefined readings has no line. Example: {@code jvm.memory.max} for
+ *     {@code G1 Eden Space} (Micrometer).</li>
  * </ol>
  *
  * @param kind the chart kind
@@ -103,6 +107,14 @@ record ChartPlan(ChartKind kind, MetricUnit unit) {
     boolean step(Series series) {
         return kind == ChartKind.GAUGE
                 && (series.discrete() || !series.statistics().contains(VALUE) && series.statistics().contains(ACTIVE));
+    }
+
+    /**
+     * Rule 6: whether a value is defined. Negative values of byte gauges are undefined: Micrometer reports {@code -1}
+     * for memory pools without a maximum.
+     */
+    boolean defined(double value) {
+        return !(kind == ChartKind.GAUGE && unit.category() == MetricUnit.Category.BYTES && value < 0);
     }
 
     // ------------------------------------------------------ meter rules

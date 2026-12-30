@@ -109,6 +109,7 @@ final class MeterModal {
     private record Row(MetricSample sample, String labels) {}
 
     private void showData() {
+        ChartPlan plan = ChartPlan.of(meter);
         List<Row> rows = new ArrayList<>();
         for (Series series : meter.series()) {
             series.samples().forEach(sample -> rows.add(new Row(sample, series.label())));
@@ -125,12 +126,14 @@ final class MeterModal {
                         .addItem(td(observabilityMsg().timeColumn()).text(DetailChart.time(row.sample().timestamp())))
                         // statistics are DMR values, not translated
                         .addItem(td(observabilityMsg().statisticColumn()).text(row.sample().statistic()))
-                        .addItem(td(observabilityMsg().valueColumn()).text(value(row.sample())))
+                        .addItem(td(observabilityMsg().valueColumn()).text(value(plan, row.sample())))
                         .addItem(td(observabilityMsg().labelsColumn()).text(row.labels()))))
                 .element());
     }
 
-    private static String value(MetricSample sample) {
-        return sample.hasValue() ? ValueFormat.format(sample.value(), MetricUnit.of(sample.unit())) : NO_VALUE;
+    private static String value(ChartPlan plan, MetricSample sample) {
+        return sample.hasValue() && plan.defined(sample.value())
+                ? ValueFormat.format(sample.value(), MetricUnit.of(sample.unit()))
+                : NO_VALUE;
     }
 }

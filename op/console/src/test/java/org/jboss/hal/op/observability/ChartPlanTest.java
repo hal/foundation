@@ -161,6 +161,26 @@ class ChartPlanTest {
         assertFalse(ChartPlan.of(meter).step(meter.series().get(0)));
     }
 
+    // ------------------------------------------------------ rule 6: undefined values
+
+    @Test
+    void negativeBytesOfGaugesAreUndefined() {
+        ChartPlan plan = ChartPlan.of(TelemetryFixtures.jvmMemoryMax());
+
+        assertFalse(plan.defined(-1));
+        assertTrue(plan.defined(0));
+        assertTrue(plan.defined(536_870_912));
+    }
+
+    @Test
+    void negativeValuesOfOtherUnitsAndKindsStayDefined() {
+        // a negative count gauge is unusual, but not the "no maximum" convention
+        assertTrue(ChartPlan.of(meter(with(sample("g", "micrometer", "GAUGE", "value", 1, -1), "unit", "threads")))
+                .defined(-1));
+        assertTrue(ChartPlan.of(meter(with(sample("c", "micrometer", "COUNTER", "count", 1, -1), "unit", "bytes")))
+                .defined(-1));
+    }
+
     // ------------------------------------------------------ helpers
 
     private static Optional<String> statistic(String type, String statistic) {

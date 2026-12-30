@@ -51,6 +51,17 @@ class MeterLinesTest {
     }
 
     @Test
+    void undefinedMaximaAreDropped() {
+        List<Line> lines = MeterLines.sparkline(TelemetryFixtures.jvmMemoryMax());
+
+        assertEquals(List.of("area: heap · id: G1 Eden Space", "area: heap · id: G1 Old Gen",
+                "area: nonheap · id: Metaspace"), lines.stream().map(Line::label).toList());
+        assertEquals(List.of(), lines.get(0).readings());
+        assertEquals(2, lines.get(1).readings().size());
+        assertEquals(List.of(), lines.get(2).readings());
+    }
+
+    @Test
     void counterSparklineIsRate() {
         List<Line> lines = MeterLines.sparkline(meter(
                 sample("c", "micrometer", "COUNTER", "count", 1000, 10),
