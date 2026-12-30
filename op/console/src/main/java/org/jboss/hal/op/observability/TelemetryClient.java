@@ -30,6 +30,9 @@ import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.Meters;
 import org.jboss.hal.model.observability.MetricSample;
 import org.jboss.hal.model.observability.MetricSource;
+import org.jboss.hal.model.observability.Span;
+import org.jboss.hal.model.observability.Trace;
+import org.jboss.hal.model.observability.Traces;
 
 import elemental2.promise.Promise;
 
@@ -50,7 +53,9 @@ public class TelemetryClient {
     private static final String SAMPLES = "samples";
     private static final String SIGNAL = "signal";
     private static final String SOURCE = "source";
+    private static final String TRACES = "traces";
     private static final int MAX_SAMPLES = 8192;
+    private static final int MAX_SPANS = 1000;
 
     private final Dispatcher dispatcher;
     private final MetadataRepository metadataRepository;
@@ -91,6 +96,22 @@ public class TelemetryClient {
         return dispatcher.execute(builder.build(), false).then(result -> {
             List<MetricSample> samples = result.get(SAMPLES).asList().stream().map(MetricSample::new).collect(toList());
             return Promise.resolve(Meters.of(samples));
+        });
+    }
+
+    /**
+     * Reads the recent trace spans for the deployment of the filter and groups them into traces. The caller guarantees a
+     * non-empty {@link ObservabilityFilter#deployment()}.
+     */
+    Promise<List<Trace>> traces(ObservabilityFilter filter) {
+        Operation operation = new Operation.Builder(TEMPLATE.resolve(), READ_TELEMETRY)
+                .param(SIGNAL, TRACES)
+                .param(DEPLOYMENT, filter.deployment())
+                .param(LIMIT, MAX_SPANS)
+                .build();
+        return dispatcher.execute(operation, false).then(result -> {
+            List<Span> spans = result.get(SAMPLES).asList().stream().map(Span::new).collect(toList());
+            return Promise.resolve(Traces.of(spans));
         });
     }
 }
