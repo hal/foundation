@@ -29,6 +29,7 @@ import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Series;
 import org.jboss.hal.op.observability.ValueFormat.Parts;
 import org.patternfly.chart.Data;
+import org.patternfly.chart.Range;
 import org.patternfly.chart.cartesian.Chart;
 import org.patternfly.chart.cartesian.ChartArea;
 import org.patternfly.chart.cartesian.ChartBar;
@@ -81,6 +82,7 @@ final class MeterCard implements IsElement<HTMLElement> {
     private final HTMLElement unit;
     private final HTMLElement chartHolder;
     private final Map<String, ChartArea> areas;
+    private Chart areaChart;
     private ChartBar bar;
     private List<String> labels;
 
@@ -144,6 +146,10 @@ final class MeterCard implements IsElement<HTMLElement> {
             rebuildAreas(meter, kind, sparkline);
             labels = newLabels;
         }
+        double[] domain = MeterLines.sparklineDomain(sparkline);
+        if (domain.length == 2) {
+            areaChart.domain(Range.y(domain[0], domain[1]));
+        }
         for (Line line : sparkline) {
             ChartArea area = areas.get(line.label());
             if (area != null) {
@@ -166,13 +172,13 @@ final class MeterCard implements IsElement<HTMLElement> {
             areas.put(line.label(), area);
             group.addArea(area);
         }
-        Chart chart = sparkline(meter.name())
+        areaChart = sparkline(meter.name())
                 .addContainer(chartContainer(voronoi)
                         .labels(data -> data.name() + ": " + pointText(meter, kind, data.y()))
                         .constrainToVisibleArea())
                 .addGroup(group);
         removeChildrenFrom(chartHolder);
-        chartHolder.appendChild(chart.element());
+        chartHolder.appendChild(areaChart.element());
     }
 
     // ------------------------------------------------------ bars
@@ -180,6 +186,7 @@ final class MeterCard implements IsElement<HTMLElement> {
     private void updateBars(Meter meter) {
         if (bar == null) {
             areas.clear();
+            areaChart = null;
             labels = List.of();
             bar = chartBar();
             Chart chart = sparkline(meter.name())

@@ -43,6 +43,35 @@ final class MeterLines {
     private static final String TOTAL = "total";
     private static final String VALUE = "value";
     private static final List<String> COUNTER_STATISTICS = List.of(COUNT, SUM, TOTAL);
+    private static final double DOMAIN_PADDING_FACTOR = 0.1;
+    private static final double FLAT_DOMAIN_FACTOR = 0.5;
+
+    /**
+     * The y-domain of a sparkline: the range of all values padded by 10% of the range, so that peaks don't touch the
+     * frame. A flat series is centred: ± half its value, or ± 1 for zero.
+     *
+     * @return {@code [min, max]}, or an empty array if there are no finite values
+     */
+    static double[] sparklineDomain(List<Line> lines) {
+        double min = Double.POSITIVE_INFINITY;
+        double max = Double.NEGATIVE_INFINITY;
+        for (Line line : lines) {
+            for (Reading reading : line.readings()) {
+                if (Double.isFinite(reading.value())) {
+                    min = Math.min(min, reading.value());
+                    max = Math.max(max, reading.value());
+                }
+            }
+        }
+        if (min > max) {
+            return new double[0];
+        } else if (min == max) {
+            double delta = min == 0 ? 1 : Math.abs(min) * FLAT_DOMAIN_FACTOR;
+            return new double[]{min - delta, max + delta};
+        }
+        double padding = (max - min) * DOMAIN_PADDING_FACTOR;
+        return new double[]{min - padding, max + padding};
+    }
 
     /** One line per series: gauge value, counter rate or distribution mean. Histograms have no lines. */
     static List<Line> sparkline(Meter meter) {
