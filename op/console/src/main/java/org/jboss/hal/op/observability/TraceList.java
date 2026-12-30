@@ -66,6 +66,7 @@ final class TraceList implements IsElement<HTMLElement> {
     private final Tbody tbody;
     private final Tr head;
     private List<Trace> traces;
+    private TraceListSignature signature;
     private String selected;
     private boolean compact;
     private int visible;
@@ -97,9 +98,18 @@ final class TraceList implements IsElement<HTMLElement> {
         return table.element();
     }
 
-    /** Re-renders the rows of the traces matching {@code filter} (in the given order) and keeps the selection. */
+    /**
+     * Re-renders the rows of the traces matching {@code filter} (in the given order) and keeps the selection. Skips the
+     * rebuild when the previous render already showed the same traces (same ID and span count, in the same order) under
+     * the same filter text, so an idle poll doesn't drop focus, hover or an in-flight click on a row.
+     */
     void update(List<Trace> traces, ObservabilityFilter filter) {
         this.traces = traces;
+        TraceListSignature newSignature = TraceListSignature.of(traces, filter);
+        if (newSignature.equals(signature)) {
+            return;
+        }
+        signature = newSignature;
         tbody.clear();
         visible = 0;
         for (Trace trace : traces) {
@@ -154,12 +164,17 @@ final class TraceList implements IsElement<HTMLElement> {
 
     private Td nameTd(Trace trace) {
         // trace names are data: never translated
-        Td td = td(NAME, observabilityMsg().trace()).add(span().text(trace.name()));
+        Td td = td(NAME, observabilityMsg().trace()).add(span().text(displayName(trace)));
         if (!trace.complete()) {
             Label label = label(observabilityMsg().incomplete()).compact().status(warning).css(util("ml-sm"));
             td.add(label).add(tooltip(label.element(), observabilityMsg().incompleteDescription()));
         }
         return td;
+    }
+
+    /** The trace's name, or a fallback if the root span (and therefore the trace) has none. */
+    static String displayName(Trace trace) {
+        return trace.name().isEmpty() ? observabilityMsg().unnamedTrace() : trace.name();
     }
 
     private static Td statusTd(Trace trace) {
