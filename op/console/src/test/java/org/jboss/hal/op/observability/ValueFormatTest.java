@@ -74,6 +74,14 @@ class ValueFormatTest {
     }
 
     @Test
+    void openTelemetryCountNounsArePlural() {
+        assertParts("73", "threads", "73 threads", ValueFormat.parts(73, MetricUnit.of("{thread}"), FAKE));
+        assertParts("1", "thread", "1 thread", ValueFormat.parts(1, MetricUnit.of("{thread}"), FAKE));
+        assertParts("3", "threads", "3 threads", ValueFormat.parts(3, MetricUnit.of("threads"), FAKE));
+        assertParts("0.59", "threads/s", "0.59 threads/s", ValueFormat.rateParts(0.59, MetricUnit.of("{thread}"), FAKE));
+    }
+
+    @Test
     void longDurationsAreCompactInParts() {
         assertParts("12.5", "min", "12.5 min", ValueFormat.parts(750, MetricUnit.of("s"), FAKE));
         assertParts("2", "h", "2 h", ValueFormat.parts(7200, MetricUnit.of("seconds"), FAKE));
