@@ -33,10 +33,12 @@ import org.jboss.hal.model.observability.Series;
  *
  * <h2>Meter rules</h2>
  * <ol>
- *     <li><strong>Bounded buckets → {@link ChartKind#HISTOGRAM}.</strong> If any series has a bucket with a lower or upper
- *     bound, the meter is drawn as bars of the latest bucket counts, whatever its type. A single unbounded bucket (as
- *     OpenTelemetry reports for summaries without boundaries) doesn't count.
- *     Example: {@code jvm.gc.duration} (OpenTelemetry).</li>
+ *     <li><strong>Bounded buckets → {@linkplain #histogram() bars}.</strong> If any series has a bucket with a lower or
+ *     upper bound, the detail chart shows bars of the recordings within the window
+ *     ({@link org.jboss.hal.model.observability.MetricMath#recentBuckets(List, org.jboss.hal.model.observability.Temporality)
+ *     recent bucket counts}). Cumulative counts cover the time since server start and barely change, so they stay in
+ *     the data table. The card keeps the trend of rule 2. A single unbounded bucket (as OpenTelemetry reports for
+ *     summaries without boundaries) doesn't count. Example: {@code jvm.gc.duration} (OpenTelemetry).</li>
  *     <li><strong>Meter type → kind.</strong> {@code COUNTER} → {@link ChartKind#COUNTER} (rate per second);
  *     {@code TIMER} and {@code DISTRIBUTION_SUMMARY} → {@link ChartKind#DISTRIBUTION} (mean);
  *     {@code GAUGE}, {@code UNDEFINED} and unknown types → {@link ChartKind#GAUGE} (current value).
@@ -61,8 +63,7 @@ import org.jboss.hal.model.observability.Series;
  *         <li>counter: {@code count} (Micrometer), else {@code sum} (OpenTelemetry), else {@code total}, else
  *         {@code value}; plotted as rate;</li>
  *         <li>distribution: {@code sum} (OpenTelemetry) or else {@code total} (Micrometer); plotted as mean, divided by
- *         {@code count};</li>
- *         <li>histogram: none.</li>
+ *         {@code count}.</li>
  *     </ul></li>
  *     <li><strong>Step interpolation</strong> ({@link #step(Series)}): gauges that are discrete, or that report
  *     {@code active} but no {@code value}. Their values jump instead of changing continuously. Rates and means are never
@@ -94,13 +95,14 @@ import org.jboss.hal.model.observability.Series;
  *     {@code jvm.memory.limit} (OpenTelemetry).</li>
  * </ol>
  *
- * @param kind     the chart kind
- * @param unit     the unit to display values in
- * @param stacked  whether the series are stacked
- * @param constant whether the meter is shown without a chart on its card
- * @param limit    where the limit of the meter is, {@code null} if it has none
+ * @param kind      the chart kind
+ * @param unit      the unit to display values in
+ * @param histogram whether the detail chart shows bucket bars
+ * @param stacked   whether the series are stacked
+ * @param constant  whether the meter is shown without a chart on its card
+ * @param limit     where the limit of the meter is, {@code null} if it has none
  */
-record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean constant, Limit limit) {
+record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean stacked, boolean constant, Limit limit) {
 
     /**
      * Where the limit of a meter is (rule 9).
@@ -151,7 +153,7 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
     static ChartPlan of(Meter meter) {
         ChartKind kind = kind(meter);
         MetricUnit unit = unit(meter);
-        return new ChartPlan(kind, unit, stacked(meter, kind, unit), CONSTANTS.contains(meter.name()),
+        return new ChartPlan(kind, unit, hasBoundedBuckets(meter), stacked(meter, kind, unit), CONSTANTS.contains(meter.name()),
                 LIMITS.get(new UsedMeter(meter.name(), meter.source())));
     }
 
@@ -165,7 +167,7 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
         return unit.category() == MetricUnit.Category.RATIO ? unit : MetricUnit.of(sample.unit());
     }
 
-    /** Rule 4: the statistic plotted for a series, empty for histograms or series without statistics. */
+    /** Rule 4: the statistic plotted for a series, empty for gauge series without statistics. */
     Optional<String> statistic(Series series) {
         Set<String> statistics = series.statistics();
         return switch (kind) {
@@ -174,7 +176,6 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
                     : statistics.stream().findFirst();
             case COUNTER -> Optional.of(COUNTER_STATISTICS.stream().filter(statistics::contains).findFirst().orElse(VALUE));
             case DISTRIBUTION -> Optional.of(statistics.contains(SUM) ? SUM : TOTAL);
-            case HISTOGRAM -> Optional.empty();
         };
     }
 
@@ -194,11 +195,8 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
 
     // ------------------------------------------------------ meter rules
 
-    /** Rules 1 and 2. */
+    /** Rule 2. */
     private static ChartKind kind(Meter meter) {
-        if (hasBoundedBuckets(meter)) {
-            return ChartKind.HISTOGRAM;
-        }
         return switch (meter.type()) {
             case COUNTER -> ChartKind.COUNTER;
             case TIMER, DISTRIBUTION_SUMMARY -> ChartKind.DISTRIBUTION;
@@ -206,6 +204,7 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
         };
     }
 
+    /** Rule 1. */
     private static boolean hasBoundedBuckets(Meter meter) {
         return meter.series().stream().anyMatch(series -> series.latestBuckets().stream()
                 .anyMatch(bucket -> bucket.lower() != null || bucket.upper() != null));

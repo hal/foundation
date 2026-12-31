@@ -90,6 +90,18 @@ public interface ObservabilityMessages {
     @Message("{value} of {limit}")
     String valueOfLimit(String value, String limit);
 
+    /** Caption of histogram bars: the recordings within the window. */
+    @Message("Recordings between {from} and {to}")
+    String recordingsBetween(String from, String to);
+
+    /** Caption of histogram bars without recordings within the window. */
+    @Message("No recordings between {from} and {to}")
+    String noRecordingsBetween(String from, String to);
+
+    /** Caption of histogram bars after the first poll, when there is no window yet. */
+    @Message("Recordings after {time} appear with the next poll")
+    String recordingsAfter(String time);
+
     /** Shown while the first metrics are loaded. */
     @Message("Loading metrics")
     String loading();

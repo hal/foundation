@@ -22,17 +22,13 @@ import java.util.OptionalDouble;
 import java.util.function.Consumer;
 
 import org.jboss.elemento.IsElement;
-import org.jboss.hal.model.observability.Bucket;
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricMath;
-import org.jboss.hal.model.observability.MetricUnit;
-import org.jboss.hal.model.observability.Series;
 import org.jboss.hal.op.observability.ValueFormat.Parts;
 import org.patternfly.chart.Data;
 import org.patternfly.chart.Range;
 import org.patternfly.chart.cartesian.Chart;
 import org.patternfly.chart.cartesian.ChartArea;
-import org.patternfly.chart.cartesian.ChartBar;
 import org.patternfly.chart.cartesian.ChartGroup;
 import org.patternfly.chart.cartesian.ChartStack;
 
@@ -50,7 +46,6 @@ import static org.patternfly.chart.Padding.padding;
 import static org.patternfly.chart.cartesian.Chart.chart;
 import static org.patternfly.chart.cartesian.ChartArea.chartArea;
 import static org.patternfly.chart.cartesian.ChartAxis.chartAxis;
-import static org.patternfly.chart.cartesian.ChartBar.chartBar;
 import static org.patternfly.chart.cartesian.ChartContainer.chartContainer;
 import static org.patternfly.chart.cartesian.ChartContainerType.voronoi;
 import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
@@ -89,7 +84,6 @@ final class MeterCard implements IsElement<HTMLElement> {
     private final HTMLElement chartHolder;
     private final Map<String, ChartArea> areas;
     private Chart areaChart;
-    private ChartBar bar;
     private List<String> labels;
 
     MeterCard(Meter meter, Consumer<String> onOpen) {
@@ -128,17 +122,11 @@ final class MeterCard implements IsElement<HTMLElement> {
     void update(Meter meter) {
         ChartPlan plan = ChartPlan.of(meter);
         int seriesCount = meter.series().size();
-        Parts parts;
-        if (plan.kind() == ChartKind.HISTOGRAM) {
-            updateBars(meter);
-            parts = seriesCount > 1 ? seriesParts(seriesCount) : Parts.of(ValueFormat.number(totalCount(meter)));
-        } else {
-            List<Line> sparkline = MeterLines.sparkline(meter);
-            updateAreas(meter, plan, sparkline);
-            parts = plan.stacked() ? total(plan, sparkline)
-                    : seriesCount > 1 ? seriesParts(seriesCount)
-                    : current(plan, sparkline);
-        }
+        List<Line> sparkline = MeterLines.sparkline(meter);
+        updateAreas(meter, plan, sparkline);
+        Parts parts = plan.stacked() ? total(plan, sparkline)
+                : seriesCount > 1 ? seriesParts(seriesCount)
+                : current(plan, sparkline);
         // keep the space of the chart, so that all cards have the same height
         chartHolder.style.visibility = plan.constant() ? "hidden" : "";
         number.textContent = parts.number();
@@ -152,7 +140,7 @@ final class MeterCard implements IsElement<HTMLElement> {
 
     private void updateAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
         List<String> newLabels = sparkline.stream().map(Line::label).collect(toList());
-        if (!newLabels.equals(labels) || bar != null) {
+        if (!newLabels.equals(labels)) {
             rebuildAreas(meter, plan, sparkline);
             labels = newLabels;
         }
@@ -170,7 +158,6 @@ final class MeterCard implements IsElement<HTMLElement> {
 
     private void rebuildAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
         areas.clear();
-        bar = null;
         for (Line line : sparkline) {
             ChartArea area = chartArea().name(line.label());
             if (line.step()) {
@@ -196,41 +183,6 @@ final class MeterCard implements IsElement<HTMLElement> {
     }
 
     // ------------------------------------------------------ bars
-
-    private void updateBars(Meter meter) {
-        if (bar == null) {
-            areas.clear();
-            areaChart = null;
-            labels = List.of();
-            bar = chartBar();
-            Chart chart = sparkline(meter.name())
-                    .addContainer(chartContainer(voronoi)
-                            .labels(data -> data.xAsString() + ": " + ValueFormat.number(data.y()))
-                            .constrainToVisibleArea())
-                    .addBar(bar);
-            removeChildrenFrom(chartHolder);
-            chartHolder.appendChild(chart.element());
-        }
-        List<Bucket> buckets = MetricMath.fit(MetricMath.merge(meter.series().stream()
-                .map(Series::latestBuckets).collect(toList())), MetricMath.MAX_BARS);
-        MetricUnit unit = MetricUnit.of(meter.series().get(0).bucketUnit());
-        bar.data(buckets.stream().map(bucket -> data(range(bucket, unit), bucket.count())).toArray(Data[]::new));
-    }
-
-    static String range(Bucket bucket, MetricUnit unit) {
-        String lower = bucket.lower() != null ? ValueFormat.format(bucket.lower(), unit) : "";
-        String upper = bucket.upper() != null ? ValueFormat.format(bucket.upper(), unit) : "";
-        if (bucket.lower() == null) {
-            return "≤ " + upper;
-        } else if (bucket.upper() == null) {
-            return "> " + lower;
-        }
-        return lower + " – " + upper;
-    }
-
-    private static long totalCount(Meter meter) {
-        return meter.series().stream().flatMap(series -> series.latestBuckets().stream()).mapToLong(Bucket::count).sum();
-    }
 
     // ------------------------------------------------------ helper
 

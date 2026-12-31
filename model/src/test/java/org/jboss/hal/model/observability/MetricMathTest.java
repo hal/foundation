@@ -27,6 +27,8 @@ import static org.jboss.hal.model.observability.MetricMath.latest;
 import static org.jboss.hal.model.observability.MetricMath.means;
 import static org.jboss.hal.model.observability.MetricMath.merge;
 import static org.jboss.hal.model.observability.MetricMath.rates;
+import static org.jboss.hal.model.observability.MetricMath.recentBuckets;
+import static org.jboss.hal.model.observability.Samples.sample;
 import static org.jboss.hal.model.observability.Temporality.CUMULATIVE;
 import static org.jboss.hal.model.observability.Temporality.DELTA;
 import static org.jboss.hal.model.observability.Temporality.UNDEFINED;
@@ -140,5 +142,74 @@ class MetricMathTest {
     void latestValue() {
         assertEquals(OptionalDouble.of(2), latest(List.of(new Reading(1, 1, 0), new Reading(2, 2, 0))));
         assertEquals(OptionalDouble.empty(), latest(List.of()));
+    }
+
+    // ------------------------------------------------------ recent buckets
+
+    private static final double[] BOUNDS = {0.01, 0.1};
+
+    @Test
+    void cumulativeRecentBucketsAreTheIncreaseOverTheWindow() {
+        List<MetricSample> samples = List.of(
+                cumulative(3000, 1000, 15, 3, 1),
+                cumulative(1000, 1000, 10, 2, 1),
+                sample("x", "opentelemetry", "DISTRIBUTION_SUMMARY", "sum", 2000, 4.2),
+                cumulative(2000, 1000, 12, 2, 1));
+
+        assertEquals(List.of(new Bucket(null, 0.01, 5), new Bucket(0.01, 0.1, 1), new Bucket(0.1, null, 0)),
+                recentBuckets(samples, CUMULATIVE));
+    }
+
+    @Test
+    void recentBucketsSkipIntervalsAcrossResets() {
+        List<MetricSample> restarted = List.of(
+                cumulative(1000, 1000, 10, 2, 1),
+                cumulative(2000, 1500, 1, 0, 0),
+                cumulative(3000, 1500, 3, 1, 0));
+        List<MetricSample> decreasing = List.of(
+                cumulative(1000, -1, 10, 2, 1),
+                cumulative(2000, -1, 4, 2, 1),
+                cumulative(3000, -1, 6, 2, 1));
+
+        assertEquals(List.of(new Bucket(null, 0.01, 2), new Bucket(0.01, 0.1, 1), new Bucket(0.1, null, 0)),
+                recentBuckets(restarted, CUMULATIVE));
+        assertEquals(List.of(new Bucket(null, 0.01, 2), new Bucket(0.01, 0.1, 0), new Bucket(0.1, null, 0)),
+                recentBuckets(decreasing, UNDEFINED));
+    }
+
+    @Test
+    void recentBucketsSkipIntervalsWithOtherBounds() {
+        List<MetricSample> samples = List.of(
+                cumulative(1000, 1000, 10, 2, 1),
+                sample("x", "micrometer", "TIMER", "count", 2000, 20)
+                        .withTemporality("CUMULATIVE", 1000).withBuckets(new double[]{0.5}, new long[]{19, 1}),
+                cumulative(3000, 1000, 14, 2, 1));
+
+        assertEquals(List.of(new Bucket(null, 0.01, 0), new Bucket(0.01, 0.1, 0), new Bucket(0.1, null, 0)),
+                recentBuckets(samples, CUMULATIVE));
+    }
+
+    @Test
+    void deltaRecentBucketsAreTheSum() {
+        List<MetricSample> samples = List.of(
+                sample("x", "opentelemetry", "DISTRIBUTION_SUMMARY", "count", 1000, 3)
+                        .withTemporality("DELTA", 0).withBuckets(BOUNDS, new long[]{1, 2, 0}),
+                sample("x", "opentelemetry", "DISTRIBUTION_SUMMARY", "count", 2000, 7)
+                        .withTemporality("DELTA", 1000).withBuckets(BOUNDS, new long[]{3, 4, 0}));
+
+        assertEquals(List.of(new Bucket(null, 0.01, 4), new Bucket(0.01, 0.1, 6), new Bucket(0.1, null, 0)),
+                recentBuckets(samples, DELTA));
+    }
+
+    @Test
+    void singleCumulativeSampleHasNoRecentRecordings() {
+        assertEquals(List.of(new Bucket(null, 0.01, 0), new Bucket(0.01, 0.1, 0), new Bucket(0.1, null, 0)),
+                recentBuckets(List.of(cumulative(1000, 1000, 10, 2, 1)), CUMULATIVE));
+        assertEquals(List.of(), recentBuckets(List.of(), CUMULATIVE));
+    }
+
+    private static MetricSample cumulative(long timestamp, long startTime, long... counts) {
+        return sample("x", "opentelemetry", "DISTRIBUTION_SUMMARY", "count", timestamp, 0)
+                .withTemporality("CUMULATIVE", startTime).withBuckets(BOUNDS, counts);
     }
 }
