@@ -34,6 +34,7 @@ import org.patternfly.chart.cartesian.Chart;
 import org.patternfly.chart.cartesian.ChartArea;
 import org.patternfly.chart.cartesian.ChartBar;
 import org.patternfly.chart.cartesian.ChartGroup;
+import org.patternfly.chart.cartesian.ChartStack;
 
 import elemental2.dom.HTMLElement;
 
@@ -53,6 +54,7 @@ import static org.patternfly.chart.cartesian.ChartBar.chartBar;
 import static org.patternfly.chart.cartesian.ChartContainer.chartContainer;
 import static org.patternfly.chart.cartesian.ChartContainerType.voronoi;
 import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
+import static org.patternfly.chart.cartesian.ChartStack.chartStack;
 import static org.patternfly.chart.cartesian.Interpolation.stepAfter;
 import static org.patternfly.component.card.Card.card;
 import static org.patternfly.component.card.CardActions.cardActions;
@@ -133,7 +135,9 @@ final class MeterCard implements IsElement<HTMLElement> {
         } else {
             List<Line> sparkline = MeterLines.sparkline(meter);
             updateAreas(meter, plan, sparkline);
-            parts = seriesCount > 1 ? seriesParts(seriesCount) : current(plan, sparkline);
+            parts = plan.stacked() ? total(plan, sparkline)
+                    : seriesCount > 1 ? seriesParts(seriesCount)
+                    : current(plan, sparkline);
         }
         number.textContent = parts.number();
         number.title = parts.number();
@@ -150,7 +154,7 @@ final class MeterCard implements IsElement<HTMLElement> {
             rebuildAreas(meter, plan, sparkline);
             labels = newLabels;
         }
-        double[] domain = MeterLines.sparklineDomain(sparkline);
+        double[] domain = plan.stacked() ? MeterLines.stackedDomain(sparkline) : MeterLines.sparklineDomain(sparkline);
         areaChart.domain(domain.length == 2 ? Range.y(domain[0], domain[1]) : DEFAULT_DOMAIN);
         for (Line line : sparkline) {
             ChartArea area = areas.get(line.label());
@@ -165,20 +169,26 @@ final class MeterCard implements IsElement<HTMLElement> {
     private void rebuildAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
         areas.clear();
         bar = null;
-        ChartGroup group = chartGroup();
         for (Line line : sparkline) {
             ChartArea area = chartArea().name(line.label());
             if (line.step()) {
                 area.interpolation(stepAfter);
             }
             areas.put(line.label(), area);
-            group.addArea(area);
         }
         areaChart = sparkline(meter.name())
                 .addContainer(chartContainer(voronoi)
                         .labels(data -> data.name() + ": " + pointText(plan, data.y()))
-                        .constrainToVisibleArea())
-                .addGroup(group);
+                        .constrainToVisibleArea());
+        if (plan.stacked()) {
+            ChartStack stack = chartStack();
+            areas.values().forEach(stack::addArea);
+            areaChart.addStack(stack);
+        } else {
+            ChartGroup group = chartGroup();
+            areas.values().forEach(group::addArea);
+            areaChart.addGroup(group);
+        }
         removeChildrenFrom(chartHolder);
         chartHolder.appendChild(areaChart.element());
     }
@@ -245,6 +255,12 @@ final class MeterCard implements IsElement<HTMLElement> {
             return ValueFormat.parts(Double.NaN, plan.unit());
         }
         OptionalDouble latest = MetricMath.latest(sparkline.get(0).readings());
+        return pointParts(plan, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
+    }
+
+    /** The sum of the latest values of all series. */
+    private static Parts total(ChartPlan plan, List<Line> sparkline) {
+        OptionalDouble latest = MetricMath.latest(MeterLines.totals(sparkline));
         return pointParts(plan, latest.isPresent() ? latest.getAsDouble() : Double.NaN);
     }
 

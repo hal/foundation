@@ -19,15 +19,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.TreeMap;
 
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricMath;
 import org.jboss.hal.model.observability.Reading;
 import org.jboss.hal.model.observability.Series;
 
+import static java.util.stream.Collectors.toList;
+
 /**
- * Computes the lines plotted for a meter, following its {@link ChartPlan}. Labels of statistics ({@code mean}, {@code max}, {@code p99}) are notation and not
- * translated.
+ * Computes the lines plotted for a meter, following its {@link ChartPlan}. Labels of statistics ({@code mean},
+ * {@code max}, {@code p99}) are notation and not translated.
  */
 final class MeterLines {
 
@@ -62,6 +66,36 @@ final class MeterLines {
         }
         double padding = (max - min) * DOMAIN_PADDING_FACTOR;
         return new double[]{min - padding, max + padding};
+    }
+
+    /** The sum of all lines per point in time, sorted by time. Lines without a reading at a point in time count as 0. */
+    static List<Reading> totals(List<Line> lines) {
+        Map<Long, Double> sums = new TreeMap<>();
+        for (Line line : lines) {
+            for (Reading reading : line.readings()) {
+                if (Double.isFinite(reading.value())) {
+                    sums.merge(reading.time(), reading.value(), Double::sum);
+                }
+            }
+        }
+        List<Reading> totals = new ArrayList<>(sums.size());
+        sums.forEach((time, sum) -> totals.add(new Reading(time, sum, -1)));
+        return totals;
+    }
+
+    /**
+     * The y-domain of stacked lines: from 0 to the largest total, padded by 10%, so that the stack isn't clipped. ± 1 if
+     * all totals are 0.
+     *
+     * @return {@code [0, max]}, or an empty array if there are no finite values
+     */
+    static double[] stackedDomain(List<Line> lines) {
+        OptionalDouble max = totals(lines).stream().mapToDouble(Reading::value).max();
+        if (!max.isPresent()) {
+            return new double[0];
+        }
+        double top = max.getAsDouble();
+        return new double[]{0, top > 0 ? top * (1 + DOMAIN_PADDING_FACTOR) : 1};
     }
 
     /** One line per series: gauge value, counter rate or distribution mean. Histograms have no lines. */
@@ -120,7 +154,9 @@ final class MeterLines {
             case COUNTER -> MetricMath.rates(series.readings(statistic.get()), meter.temporality());
             case DISTRIBUTION -> MetricMath.means(series.readings(ChartPlan.COUNT), series.readings(statistic.get()),
                     meter.temporality());
-            default -> series.readings(statistic.get()).stream().filter(reading -> plan.defined(reading.value())).toList();
+            default -> series.readings(statistic.get()).stream()
+                    .filter(reading -> plan.defined(reading.value()))
+                    .collect(toList());
         };
     }
 
