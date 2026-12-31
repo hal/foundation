@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.jboss.elemento.IsElement;
 import org.jboss.elemento.intl.DateTimeFormat;
@@ -27,33 +28,39 @@ import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricMath;
 import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Percentile;
+import org.jboss.hal.model.observability.Reading;
 import org.jboss.hal.model.observability.Series;
 import org.patternfly.chart.Data;
 import org.patternfly.chart.LegendData;
 import org.patternfly.chart.Range;
 import org.patternfly.chart.cartesian.Chart;
+import org.patternfly.chart.cartesian.ChartArea;
 import org.patternfly.chart.cartesian.ChartBar;
 import org.patternfly.chart.cartesian.ChartContainer;
 import org.patternfly.chart.cartesian.ChartGroup;
 import org.patternfly.chart.cartesian.ChartLine;
+import org.patternfly.chart.cartesian.ChartStack;
 
 import elemental2.core.JsDate;
 import elemental2.dom.HTMLElement;
 
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.elemento.Elements.setVisible;
 import static org.jboss.elemento.intl.DateTimeFormat.dateTimeFormat;
 import static org.jboss.elemento.intl.DateTimeFormatOptions.dateTimeFormatOptions;
 import static org.jboss.elemento.intl.Format.medium;
+import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
 import static org.patternfly.chart.ChartThemeColor.multiUnordered;
 import static org.patternfly.chart.Data.data;
 import static org.patternfly.chart.LegendData.legendData;
 import static org.patternfly.chart.LegendPosition.bottom;
 import static org.patternfly.chart.Padding.padding;
 import static org.patternfly.chart.cartesian.Chart.chart;
+import static org.patternfly.chart.cartesian.ChartArea.chartArea;
 import static org.patternfly.chart.cartesian.ChartAxis.chartAxis;
 import static org.patternfly.chart.cartesian.ChartBar.chartBar;
 import static org.patternfly.chart.cartesian.ChartContainer.chartContainer;
@@ -61,6 +68,7 @@ import static org.patternfly.chart.cartesian.ChartContainerType.voronoi;
 import static org.patternfly.chart.cartesian.ChartContainerType.voronoiCursor;
 import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
 import static org.patternfly.chart.cartesian.ChartLine.chartLine;
+import static org.patternfly.chart.cartesian.ChartStack.chartStack;
 import static org.patternfly.chart.cartesian.Dimension.x;
 import static org.patternfly.chart.cartesian.Interpolation.stepAfter;
 import static org.patternfly.style.Classes.util;
@@ -82,12 +90,16 @@ final class DetailChart implements IsElement<HTMLElement> {
     private final HTMLElement root;
     private final HTMLElement chartHolder;
     private final HTMLElement percentiles;
-    private final Map<String, ChartLine> lines;
+    /** Sets the data of a line or stacked area, by label. */
+    private final Map<String, Consumer<Data[]>> lines;
     private ChartBar bar;
+    /** Totals per point in time of stacked charts, for the tooltip title. */
+    private Map<Long, Double> totals;
     private List<String> labels;
 
     DetailChart(Meter meter) {
         this.lines = new LinkedHashMap<>();
+        this.totals = Map.of();
         this.labels = List.of();
         this.root = div()
                 .add(chartHolder = div().style("height", HEIGHT + "px").element())
@@ -121,10 +133,13 @@ final class DetailChart implements IsElement<HTMLElement> {
             rebuildLines(meter, plan, detail);
             labels = newLabels;
         }
+        totals = plan.stacked()
+                ? MeterLines.totals(detail).stream().collect(toMap(Reading::time, Reading::value))
+                : Map.of();
         for (Line line : detail) {
-            ChartLine chartLine = lines.get(line.label());
-            if (chartLine != null) {
-                chartLine.data(line.readings().stream()
+            Consumer<Data[]> setter = lines.get(line.label());
+            if (setter != null) {
+                setter.accept(line.readings().stream()
                         .map(reading -> data((double) reading.time(), reading.value(), line.label()))
                         .toArray(Data[]::new));
             }
@@ -141,7 +156,7 @@ final class DetailChart implements IsElement<HTMLElement> {
                 .mouseFollowTooltips();
         if (legend) {
             container.labels(data -> MeterCard.pointText(plan, data.y()))
-                    .legendTooltip(data -> time(data.xAsNumber()));
+                    .legendTooltip(data -> tooltipTitle(plan, data.xAsNumber()));
         } else {
             container.labels(data -> time(data.xAsNumber()) + ": " + MeterCard.pointText(plan, data.y()));
         }
@@ -159,6 +174,16 @@ final class DetailChart implements IsElement<HTMLElement> {
                     .legendPosition(bottom)
                     .legendAllowWrap();
         }
+        if (plan.stacked()) {
+            addStack(chart, detail);
+        } else {
+            addLines(chart, detail);
+        }
+        removeChildrenFrom(chartHolder);
+        chartHolder.appendChild(chart.element());
+    }
+
+    private void addLines(Chart chart, List<Line> detail) {
         ChartGroup group = chartGroup();
         for (Line line : detail) {
             ChartLine chartLine = chartLine().name(line.label());
@@ -168,12 +193,31 @@ final class DetailChart implements IsElement<HTMLElement> {
             if (line.dashed()) {
                 chartLine.strokeDasharray(DASH);
             }
-            lines.put(line.label(), chartLine);
+            lines.put(line.label(), chartLine::data);
             group.addLine(chartLine);
         }
         chart.addGroup(group);
-        removeChildrenFrom(chartHolder);
-        chartHolder.appendChild(chart.element());
+    }
+
+    private void addStack(Chart chart, List<Line> detail) {
+        ChartStack stack = chartStack();
+        for (Line line : detail) {
+            ChartArea area = chartArea().name(line.label());
+            if (line.step()) {
+                area.interpolation(stepAfter);
+            }
+            lines.put(line.label(), area::data);
+            stack.addArea(area);
+        }
+        chart.addStack(stack);
+    }
+
+    /** The time of the data points, plus the total of all series for stacked charts. */
+    private String tooltipTitle(ChartPlan plan, double time) {
+        Double total = plan.stacked() ? totals.get((long) time) : null;
+        return total != null
+                ? observabilityMsg().timeWithTotal(time(time), MeterCard.pointText(plan, total))
+                : time(time);
     }
 
     // ------------------------------------------------------ bars

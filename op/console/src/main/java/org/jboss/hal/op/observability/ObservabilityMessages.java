@@ -75,6 +75,13 @@ public interface ObservabilityMessages {
     @Message("Labels")
     String labelsColumn();
 
+    /**
+     * Tooltip title of a stacked chart: the time of the data points and the total of all series, e.g.
+     * "12:00:05 · total 80 threads".
+     */
+    @Message("{time} · total {total}")
+    String timeWithTotal(String time, String total);
+
     /** Shown while the first metrics are loaded. */
     @Message("Loading metrics")
     String loading();

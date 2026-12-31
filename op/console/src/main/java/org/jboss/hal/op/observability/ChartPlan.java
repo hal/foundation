@@ -72,10 +72,20 @@ import org.jboss.hal.model.observability.Series;
  *     {@code G1 Eden Space} (Micrometer).</li>
  * </ol>
  *
- * @param kind the chart kind
- * @param unit the unit to display values in
+ * <h2>Presentation rules</h2>
+ * <ol start="7">
+ *     <li><strong>Stacked areas</strong> ({@link #stacked()}): gauges with more than one series whose unit is a count or
+ *     bytes. Their series are parts of a whole, so they are stacked, the y-axis starts at 0 and the card shows the total
+ *     instead of the number of series. Ratios, durations and unitless meters (the server sends no unit for some Micrometer
+ *     meters, so they might not add up) are not stacked; neither are counters, for now.
+ *     Examples: {@code jvm.thread.count} (OpenTelemetry), {@code jvm.threads.states} (Micrometer).</li>
+ * </ol>
+ *
+ * @param kind    the chart kind
+ * @param unit    the unit to display values in
+ * @param stacked whether the series are stacked
  */
-record ChartPlan(ChartKind kind, MetricUnit unit) {
+record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked) {
 
     /** Meters whose values are ratios between 0 and 1 (rule 3). */
     static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "cpu_process_cpu_load",
@@ -87,10 +97,14 @@ record ChartPlan(ChartKind kind, MetricUnit unit) {
     static final String TOTAL = "total";
     static final String VALUE = "value";
     private static final List<String> COUNTER_STATISTICS = List.of(COUNT, SUM, TOTAL);
+    /** Unit categories whose values add up (rule 7). */
+    private static final Set<MetricUnit.Category> ADDITIVE = Set.of(MetricUnit.Category.COUNT, MetricUnit.Category.BYTES);
 
     /** Applies the rules to a meter. */
     static ChartPlan of(Meter meter) {
-        return new ChartPlan(kind(meter), unit(meter));
+        ChartKind kind = kind(meter);
+        MetricUnit unit = unit(meter);
+        return new ChartPlan(kind, unit, stacked(meter, kind, unit));
     }
 
     /** Whether values are rates per second. */
@@ -154,5 +168,10 @@ record ChartPlan(ChartKind kind, MetricUnit unit) {
         boolean dimensionless = meter.source() == MetricSource.OPENTELEMETRY
                 && MetricUnit.DIMENSIONLESS.equals(meter.unit().label());
         return dimensionless || RATIOS.contains(meter.name()) ? MetricUnit.ratio() : meter.unit();
+    }
+
+    /** Rule 7. */
+    private static boolean stacked(Meter meter, ChartKind kind, MetricUnit unit) {
+        return kind == ChartKind.GAUGE && meter.series().size() > 1 && ADDITIVE.contains(unit.category());
     }
 }

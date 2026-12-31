@@ -62,6 +62,28 @@ class MeterLinesTest {
     }
 
     @Test
+    void totalsSumTheSeriesPerPoll() {
+        List<Reading> totals = MeterLines.totals(MeterLines.sparkline(TelemetryFixtures.jvmThreadsStates()));
+
+        assertEquals(List.of(TelemetryFixtures.T1, TelemetryFixtures.T2), totals.stream().map(Reading::time).toList());
+        assertEquals(List.of(80.0, 80.0), totals.stream().map(Reading::value).toList());
+    }
+
+    @Test
+    void totalsSkipUndefinedValues() {
+        List<Reading> totals = MeterLines.totals(MeterLines.sparkline(TelemetryFixtures.jvmMemoryMax()));
+
+        assertEquals(List.of(536_870_912.0, 536_870_912.0), totals.stream().map(Reading::value).toList());
+    }
+
+    @Test
+    void stackedDomainStartsAtZeroAndCoversTheTotal() {
+        assertArrayEquals(new double[]{0, 88}, MeterLines.stackedDomain(List.of(line(10, 20), line(30, 60))), 1e-9);
+        assertArrayEquals(new double[]{0, 1}, MeterLines.stackedDomain(List.of(line(0, 0))), 1e-9);
+        assertEquals(0, MeterLines.stackedDomain(List.of()).length);
+    }
+
+    @Test
     void counterSparklineIsRate() {
         List<Line> lines = MeterLines.sparkline(meter(
                 sample("c", "micrometer", "COUNTER", "count", 1000, 10),
