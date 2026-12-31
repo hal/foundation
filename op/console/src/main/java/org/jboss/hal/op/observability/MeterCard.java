@@ -139,6 +139,8 @@ final class MeterCard implements IsElement<HTMLElement> {
                     : seriesCount > 1 ? seriesParts(seriesCount)
                     : current(plan, sparkline);
         }
+        // keep the space of the chart, so that all cards have the same height
+        chartHolder.style.visibility = plan.constant() ? "hidden" : "";
         number.textContent = parts.number();
         number.title = parts.number();
         // keep the unit line when there's no unit, so that all cards have the same height

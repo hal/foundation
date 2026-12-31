@@ -79,17 +79,28 @@ import org.jboss.hal.model.observability.Series;
  *     instead of the number of series. Ratios, durations and unitless meters (the server sends no unit for some Micrometer
  *     meters, so they might not add up) are not stacked; neither are counters, for now.
  *     Examples: {@code jvm.thread.count} (OpenTelemetry), {@code jvm.threads.states} (Micrometer).</li>
+ *     <li><strong>Constant meters</strong> ({@link #constant()}): meters in {@link #CONSTANTS} never change (CPU counts,
+ *     pool sizes, limits) or only count up ({@code jvm_uptime}). A sparkline of them is a flat or straight line without
+ *     information, so the card shows only the value. The other rules still apply, e.g. a multi-series constant shows the
+ *     total. Values that are flat over the window are <em>not</em> enough: {@code io.queue.size} sits at 0 until it
+ *     doesn't. Examples: {@code system.cpu.count}, {@code jvm.memory.limit}.</li>
  * </ol>
  *
- * @param kind    the chart kind
- * @param unit    the unit to display values in
- * @param stacked whether the series are stacked
+ * @param kind     the chart kind
+ * @param unit     the unit to display values in
+ * @param stacked  whether the series are stacked
+ * @param constant whether the meter is shown without a chart on its card
  */
-record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked) {
+record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean constant) {
 
     /** Meters whose values are ratios between 0 and 1 (rule 3). */
     static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "cpu_process_cpu_load",
             "jvm.gc.overhead", "jvm.memory.usage.after.gc");
+
+    /** Meters whose values never change or only count up, shown without a chart (rule 8). */
+    static final Set<String> CONSTANTS = Set.of("jvm.cpu.count", "system.cpu.count", "cpu_available_processors",
+            "io.max.pool.size", "io.core.pool.size", "memory_max_heap", "memory_max_nonheap", "jvm.gc.max.data.size",
+            "jvm.memory.limit", "jvm.memory.max", "jvm_uptime");
 
     static final String ACTIVE = "active";
     static final String COUNT = "count";
@@ -104,7 +115,7 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked) {
     static ChartPlan of(Meter meter) {
         ChartKind kind = kind(meter);
         MetricUnit unit = unit(meter);
-        return new ChartPlan(kind, unit, stacked(meter, kind, unit));
+        return new ChartPlan(kind, unit, stacked(meter, kind, unit), CONSTANTS.contains(meter.name()));
     }
 
     /** Whether values are rates per second. */
