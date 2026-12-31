@@ -80,6 +80,29 @@ final class TelemetryFixtures {
         return meter(samples.toArray(ModelNode[]::new));
     }
 
+    /** Used memory per pool, pairs with {@link #jvmMemoryMax()}. */
+    static Meter jvmMemoryUsedMicrometer() {
+        List<ModelNode> samples = new ArrayList<>();
+        for (long t : new long[]{T1, T2}) {
+            samples.add(memory("jvm.memory.used", t, 25_165_824, "area", "heap", "id", "G1 Eden Space"));
+            samples.add(memory("jvm.memory.used", t, 45_172_072, "area", "heap", "id", "G1 Old Gen"));
+        }
+        return meter(samples.toArray(ModelNode[]::new));
+    }
+
+    /** Single-series heap usage, pairs with {@link #memoryMaxHeap()}. */
+    static Meter memoryUsedHeap() {
+        return meter(
+                unit(sample("memory_used_heap", MICROMETER, "GAUGE", "value", T1, 73_000_000), "bytes"),
+                unit(sample("memory_used_heap", MICROMETER, "GAUGE", "value", T2, 73_213_176), "bytes"));
+    }
+
+    static Meter memoryMaxHeap() {
+        return meter(
+                unit(sample("memory_max_heap", MICROMETER, "GAUGE", "value", T1, 536_870_912), "bytes"),
+                unit(sample("memory_max_heap", MICROMETER, "GAUGE", "value", T2, 536_870_912), "bytes"));
+    }
+
     /** Multi-series gauge whose series add up (threads by state). */
     static Meter jvmThreadsStates() {
         List<ModelNode> samples = new ArrayList<>();
@@ -146,6 +169,18 @@ final class TelemetryFixtures {
                     "jvm.thread.daemon", "true", "jvm.thread.state", "waiting"));
             samples.add(otelDiscrete("jvm.thread.count", "GAUGE", "value", t, 32, "{thread}",
                     "jvm.thread.daemon", "false", "jvm.thread.state", "waiting"));
+        }
+        return meter(samples.toArray(ModelNode[]::new));
+    }
+
+    /** Used memory per pool, pairs with {@link #jvmMemoryLimit()}, which has no limit for Eden. */
+    static Meter jvmMemoryUsedOtel() {
+        List<ModelNode> samples = new ArrayList<>();
+        for (long t : new long[]{T1, T2}) {
+            samples.add(otelDiscrete("jvm.memory.used", "GAUGE", "value", t, 26_214_400, "By",
+                    "jvm.memory.pool.name", "G1 Eden Space", "jvm.memory.type", "heap"));
+            samples.add(otelDiscrete("jvm.memory.used", "GAUGE", "value", t, 45_172_072, "By",
+                    "jvm.memory.pool.name", "G1 Old Gen", "jvm.memory.type", "heap"));
         }
         return meter(samples.toArray(ModelNode[]::new));
     }

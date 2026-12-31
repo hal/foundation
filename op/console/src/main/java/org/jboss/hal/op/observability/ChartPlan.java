@@ -16,6 +16,7 @@
 package org.jboss.hal.op.observability;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -84,14 +85,36 @@ import org.jboss.hal.model.observability.Series;
  *     information, so the card shows only the value. The other rules still apply, e.g. a multi-series constant shows the
  *     total. Values that are flat over the window are <em>not</em> enough: {@code io.queue.size} sits at 0 until it
  *     doesn't. Examples: {@code system.cpu.count}, {@code jvm.memory.limit}.</li>
+ *     <li><strong>Limits</strong> ({@link #limit()}): meters in {@link #LIMITS} have an upper bound in another meter of
+ *     the same source, matched series by series on the given attributes. The server sends no metadata about bounds, so
+ *     the pairs are curated. Undefined limits (rule 6) count as no limit. A single-series meter shows its limit as a
+ *     threshold line in the detail chart; a multi-series meter shows each series' limit in the tooltip ("45 MB of
+ *     512 MB"), because per-series lines don't fit stacked areas and a total isn't meaningful when only some series
+ *     have a limit. Examples: {@code memory_used_heap} → {@code memory_max_heap}, {@code jvm.memory.used} →
+ *     {@code jvm.memory.limit} (OpenTelemetry).</li>
  * </ol>
  *
  * @param kind     the chart kind
  * @param unit     the unit to display values in
  * @param stacked  whether the series are stacked
  * @param constant whether the meter is shown without a chart on its card
+ * @param limit    where the limit of the meter is, {@code null} if it has none
  */
-record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean constant) {
+record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean constant, Limit limit) {
+
+    /**
+     * Where the limit of a meter is (rule 9).
+     *
+     * @param name   the name of the limit meter
+     * @param source the source of the limit meter, the same as the one of the meter
+     * @param keys   the attributes whose values must be equal in a series and its limit series; empty for single-series
+     *               meters
+     */
+    record Limit(String name, MetricSource source, List<String> keys) {}
+
+    /** A meter with a limit, identified by name and source. */
+    record UsedMeter(String name, MetricSource source) {}
+
 
     /** Meters whose values are ratios between 0 and 1 (rule 3). */
     static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "cpu_process_cpu_load",
@@ -101,6 +124,19 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
     static final Set<String> CONSTANTS = Set.of("jvm.cpu.count", "system.cpu.count", "cpu_available_processors",
             "io.max.pool.size", "io.core.pool.size", "memory_max_heap", "memory_max_nonheap", "jvm.gc.max.data.size",
             "jvm.memory.limit", "jvm.memory.max", "jvm_uptime");
+
+    /** Meters with a limit in another meter of the same source (rule 9). */
+    static final Map<UsedMeter, Limit> LIMITS = Map.of(
+            new UsedMeter("jvm.memory.used", MetricSource.OPENTELEMETRY),
+            new Limit("jvm.memory.limit", MetricSource.OPENTELEMETRY, List.of("jvm.memory.pool.name", "jvm.memory.type")),
+            new UsedMeter("jvm.memory.used", MetricSource.MICROMETER),
+            new Limit("jvm.memory.max", MetricSource.MICROMETER, List.of("area", "id")),
+            new UsedMeter("memory_used_heap", MetricSource.MICROMETER),
+            new Limit("memory_max_heap", MetricSource.MICROMETER, List.of()),
+            new UsedMeter("jvm.gc.live.data.size", MetricSource.MICROMETER),
+            new Limit("jvm.gc.max.data.size", MetricSource.MICROMETER, List.of()),
+            new UsedMeter("io.busy.task.thread.count", MetricSource.MICROMETER),
+            new Limit("io.max.pool.size", MetricSource.MICROMETER, List.of("name", "type")));
 
     static final String ACTIVE = "active";
     static final String COUNT = "count";
@@ -115,7 +151,8 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean stacked, boolean const
     static ChartPlan of(Meter meter) {
         ChartKind kind = kind(meter);
         MetricUnit unit = unit(meter);
-        return new ChartPlan(kind, unit, stacked(meter, kind, unit), CONSTANTS.contains(meter.name()));
+        return new ChartPlan(kind, unit, stacked(meter, kind, unit), CONSTANTS.contains(meter.name()),
+                LIMITS.get(new UsedMeter(meter.name(), meter.source())));
     }
 
     /** Whether values are rates per second. */

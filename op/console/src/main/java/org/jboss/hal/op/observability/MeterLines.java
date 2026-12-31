@@ -18,6 +18,7 @@ package org.jboss.hal.op.observability;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
@@ -98,6 +99,42 @@ final class MeterLines {
         return new double[]{0, top > 0 ? top * (1 + DOMAIN_PADDING_FACTOR) : 1};
     }
 
+    /**
+     * The defined readings of the limit of a series (rule 9): the series of the limit meter in {@code meters} whose
+     * attributes match the series on the keys of the plan's limit. Empty if the meter has no limit, the limit meter or
+     * series is missing, or all its readings are undefined.
+     */
+    static List<Reading> limit(ChartPlan plan, Series series, List<Meter> meters) {
+        ChartPlan.Limit limit = plan.limit();
+        if (limit == null) {
+            return List.of();
+        }
+        for (Meter meter : meters) {
+            if (meter.name().equals(limit.name()) && meter.source() == limit.source()) {
+                ChartPlan limitPlan = ChartPlan.of(meter);
+                for (Series candidate : meter.series()) {
+                    if (matches(series, candidate, limit.keys())) {
+                        return limitPlan.statistic(candidate)
+                                .map(statistic -> candidate.readings(statistic).stream()
+                                        .filter(reading -> limitPlan.defined(reading.value()))
+                                        .collect(toList()))
+                                .orElse(List.of());
+                    }
+                }
+            }
+        }
+        return List.of();
+    }
+
+    private static boolean matches(Series series, Series candidate, List<String> keys) {
+        for (String key : keys) {
+            if (!Objects.equals(series.attributes().get(key), candidate.attributes().get(key))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** One line per series: gauge value, counter rate or distribution mean. Histograms have no lines. */
     static List<Line> sparkline(Meter meter) {
         return sparkline(meter, ChartPlan.of(meter));
@@ -135,8 +172,7 @@ final class MeterLines {
         }
         List<Line> lines = new ArrayList<>();
         for (Series series : meter.series()) {
-            String label = series.label().isEmpty() ? meter.name() : series.label();
-            lines.add(new Line(label, readings(meter, plan, series), false, plan.step(series)));
+            lines.add(new Line(label(meter, series), readings(meter, plan, series), false, plan.step(series)));
         }
         return lines;
     }
@@ -160,6 +196,10 @@ final class MeterLines {
         };
     }
 
+/** The label of the line of a series: the series label, or the meter name for a series without attributes. */
+    static String label(Meter meter, Series series) {
+        return series.label().isEmpty() ? meter.name() : series.label();
+    }
     static String rankLabel(double rank) {
         double percent = rank * 100;
         return percent == Math.rint(percent) ? "p" + (long) percent : "p" + percent;

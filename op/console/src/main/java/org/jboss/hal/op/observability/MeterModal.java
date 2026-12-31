@@ -59,10 +59,10 @@ final class MeterModal {
     private final HTMLElement dataHolder;
     private Meter meter;
 
-    MeterModal(Meter meter, Runnable onClose) {
+    MeterModal(Meter meter, List<Meter> meters, Runnable onClose) {
         this.key = meter.key();
         this.meter = meter;
-        this.chart = new DetailChart(meter);
+        this.chart = new DetailChart(meter, meters);
         this.dataHolder = div().element();
         String chartTab = Id.unique("chart");
         this.dataTab = Id.unique("data");
@@ -97,10 +97,13 @@ final class MeterModal {
         modal.close();
     }
 
-    /** Updates the chart; the data tab keeps its snapshot until it is selected again. */
-    void update(Meter meter) {
+    /**
+     * Updates the chart; the data tab keeps its snapshot until it is selected again. {@code meters} is the whole snapshot,
+     * needed for limits in other meters.
+     */
+    void update(Meter meter, List<Meter> meters) {
         this.meter = meter;
-        chart.update(meter);
+        chart.update(meter, meters);
     }
 
     // ------------------------------------------------------ data

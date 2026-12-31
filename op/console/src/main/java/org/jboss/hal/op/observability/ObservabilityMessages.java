@@ -82,6 +82,14 @@ public interface ObservabilityMessages {
     @Message("{time} · total {total}")
     String timeWithTotal(String time, String total);
 
+    /** Legend entry and tooltip name of the limit line of a meter, e.g. the maximum heap size. */
+    @Message("Limit")
+    String limit();
+
+    /** Tooltip value of a series with a limit, e.g. "45 MB of 512 MB". */
+    @Message("{value} of {limit}")
+    String valueOfLimit(String value, String limit);
+
     /** Shown while the first metrics are loaded. */
     @Message("Loading metrics")
     String loading();

@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jboss.hal.dmr.ModelNode;
+import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.Reading;
 import org.junit.jupiter.api.Test;
 
@@ -81,6 +82,47 @@ class MeterLinesTest {
         assertArrayEquals(new double[]{0, 88}, MeterLines.stackedDomain(List.of(line(10, 20), line(30, 60))), 1e-9);
         assertArrayEquals(new double[]{0, 1}, MeterLines.stackedDomain(List.of(line(0, 0))), 1e-9);
         assertEquals(0, MeterLines.stackedDomain(List.of()).length);
+    }
+
+    @Test
+    void limitMatchesSeriesByAttributes() {
+        Meter used = TelemetryFixtures.jvmMemoryUsedOtel();
+        List<Meter> meters = List.of(used, TelemetryFixtures.jvmMemoryLimit());
+        ChartPlan plan = ChartPlan.of(used);
+
+        // series are sorted by label: Eden, Old Gen
+        assertEquals(List.of(), MeterLines.limit(plan, used.series().get(0), meters));
+        assertEquals(List.of(536_870_912.0, 536_870_912.0),
+                MeterLines.limit(plan, used.series().get(1), meters).stream().map(Reading::value).toList());
+    }
+
+    @Test
+    void undefinedLimitIsNoLimit() {
+        Meter used = TelemetryFixtures.jvmMemoryUsedMicrometer();
+        List<Meter> meters = List.of(used, TelemetryFixtures.jvmMemoryMax());
+        ChartPlan plan = ChartPlan.of(used);
+
+        // Eden has -1 as maximum
+        assertEquals(List.of(), MeterLines.limit(plan, used.series().get(0), meters));
+        assertEquals(2, MeterLines.limit(plan, used.series().get(1), meters).size());
+    }
+
+    @Test
+    void singleSeriesLimitNeedsNoKeys() {
+        Meter used = TelemetryFixtures.memoryUsedHeap();
+        List<Reading> limit = MeterLines.limit(ChartPlan.of(used), used.series().get(0),
+                List.of(used, TelemetryFixtures.memoryMaxHeap()));
+
+        assertEquals(List.of(536_870_912.0, 536_870_912.0), limit.stream().map(Reading::value).toList());
+    }
+
+    @Test
+    void missingLimitMeterIsNoLimit() {
+        Meter used = TelemetryFixtures.memoryUsedHeap();
+
+        assertEquals(List.of(), MeterLines.limit(ChartPlan.of(used), used.series().get(0), List.of(used)));
+        assertEquals(List.of(), MeterLines.limit(ChartPlan.of(TelemetryFixtures.jvmThreadsLive()),
+                TelemetryFixtures.jvmThreadsLive().series().get(0), List.of()));
     }
 
     @Test

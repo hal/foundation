@@ -120,6 +120,11 @@ final class MeterGallery implements IsElement<HTMLElement> {
         return meters.stream().filter(meter -> meter.key().equals(key)).findFirst().orElse(null);
     }
 
+    /** All meters of the last update, including the ones hidden by the filter. */
+    List<Meter> meters() {
+        return meters;
+    }
+
     /** Whether the last update contained any meter. */
     boolean hasMeters() {
         return !meters.isEmpty();

@@ -16,6 +16,7 @@
 package org.jboss.hal.op.observability;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ import org.patternfly.chart.cartesian.ChartContainer;
 import org.patternfly.chart.cartesian.ChartGroup;
 import org.patternfly.chart.cartesian.ChartLine;
 import org.patternfly.chart.cartesian.ChartStack;
+import org.patternfly.chart.cartesian.ChartThreshold;
 
 import elemental2.core.JsDate;
 import elemental2.dom.HTMLElement;
@@ -69,6 +71,7 @@ import static org.patternfly.chart.cartesian.ChartContainerType.voronoiCursor;
 import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
 import static org.patternfly.chart.cartesian.ChartLine.chartLine;
 import static org.patternfly.chart.cartesian.ChartStack.chartStack;
+import static org.patternfly.chart.cartesian.ChartThreshold.chartThreshold;
 import static org.patternfly.chart.cartesian.Dimension.x;
 import static org.patternfly.chart.cartesian.Interpolation.stepAfter;
 import static org.patternfly.style.Classes.util;
@@ -84,6 +87,8 @@ final class DetailChart implements IsElement<HTMLElement> {
     private static final int PADDING_LEFT = 90;
     private static final int BAR_DOMAIN_PADDING = 60;
     private static final String DASH = "3,3";
+    /** A neutral colour for limit lines and their legend symbol, so that a limit doesn't look like another series. */
+    private static final String LIMIT_COLOR = "var(--pf-t--chart--color--black--500)";
     private static final String PERCENTILE_SEPARATOR = " · ";
     private static final DateTimeFormat TIME = dateTimeFormat(dateTimeFormatOptions().timeStyle(medium));
 
@@ -95,17 +100,22 @@ final class DetailChart implements IsElement<HTMLElement> {
     private ChartBar bar;
     /** Totals per point in time of stacked charts, for the tooltip title. */
     private Map<Long, Double> totals;
+    /** The latest limit per line label of multi-series meters, for the tooltip. */
+    private Map<String, Double> limits;
+    /** The limit line of a single-series meter, {@code null} if there is none. */
+    private ChartThreshold threshold;
     private List<String> labels;
 
-    DetailChart(Meter meter) {
+    DetailChart(Meter meter, List<Meter> meters) {
         this.lines = new LinkedHashMap<>();
         this.totals = Map.of();
+        this.limits = Map.of();
         this.labels = List.of();
         this.root = div()
                 .add(chartHolder = div().style("height", HEIGHT + "px").element())
                 .add(percentiles = div().css(util("mt-md")).element())
                 .element();
-        update(meter);
+        update(meter, meters);
     }
 
     @Override
@@ -113,49 +123,82 @@ final class DetailChart implements IsElement<HTMLElement> {
         return root;
     }
 
-    void update(Meter meter) {
+    /** Updates the chart; {@code meters} is the whole snapshot, needed for limits in other meters. */
+    void update(Meter meter, List<Meter> meters) {
         ChartPlan plan = ChartPlan.of(meter);
         if (plan.kind() == ChartKind.HISTOGRAM) {
             updateBars(meter);
             percentiles.textContent = percentileText(meter);
             setVisible(percentiles, !percentiles.textContent.isEmpty());
         } else {
-            updateLines(meter, plan, MeterLines.detail(meter));
+            updateLines(meter, plan, MeterLines.detail(meter), limitReadings(meter, plan, meters));
             setVisible(percentiles, false);
         }
     }
 
     // ------------------------------------------------------ lines
 
-    private void updateLines(Meter meter, ChartPlan plan, List<Line> detail) {
+    private void updateLines(Meter meter, ChartPlan plan, List<Line> detail, Map<String, List<Reading>> limitReadings) {
+        // rule 9: a threshold line for single-series meters, the limit in the tooltip otherwise
+        List<Reading> thresholdReadings = detail.size() == 1
+                ? limitReadings.getOrDefault(detail.get(0).label(), List.of())
+                : List.of();
         List<String> newLabels = detail.stream().map(Line::label).collect(toList());
-        if (!newLabels.equals(labels) || bar != null) {
-            rebuildLines(meter, plan, detail);
+        if (!newLabels.equals(labels) || bar != null || thresholdReadings.isEmpty() == (threshold != null)) {
+            rebuildLines(meter, plan, detail, !thresholdReadings.isEmpty());
             labels = newLabels;
         }
         totals = plan.stacked()
                 ? MeterLines.totals(detail).stream().collect(toMap(Reading::time, Reading::value))
                 : Map.of();
+        limits = new HashMap<>();
+        if (detail.size() > 1) {
+            limitReadings.forEach((label, readings) -> MetricMath.latest(readings)
+                    .ifPresent(latest -> limits.put(label, latest)));
+        }
         for (Line line : detail) {
             Consumer<Data[]> setter = lines.get(line.label());
             if (setter != null) {
-                setter.accept(line.readings().stream()
-                        .map(reading -> data((double) reading.time(), reading.value(), line.label()))
-                        .toArray(Data[]::new));
+                setter.accept(toData(line.label(), line.readings()));
             }
+        }
+        if (threshold != null) {
+            threshold.data(toData(observabilityMsg().limit(), thresholdReadings));
         }
     }
 
-    private void rebuildLines(Meter meter, ChartPlan plan, List<Line> detail) {
+    /** The limit readings per line label (rule 9), empty if the meter has no limit. */
+    private static Map<String, List<Reading>> limitReadings(Meter meter, ChartPlan plan, List<Meter> meters) {
+        if (plan.limit() == null) {
+            return Map.of();
+        }
+        Map<String, List<Reading>> readings = new HashMap<>();
+        for (Series series : meter.series()) {
+            List<Reading> limit = MeterLines.limit(plan, series, meters);
+            if (!limit.isEmpty()) {
+                readings.put(MeterLines.label(meter, series), limit);
+            }
+        }
+        return readings;
+    }
+
+    private static Data[] toData(String name, List<Reading> readings) {
+        return readings.stream()
+                .map(reading -> data((double) reading.time(), reading.value(), name))
+                .toArray(Data[]::new);
+    }
+
+    private void rebuildLines(Meter meter, ChartPlan plan, List<Line> detail, boolean withThreshold) {
         lines.clear();
         bar = null;
-        boolean legend = detail.size() > 1;
+        threshold = null;
+        boolean legend = detail.size() > 1 || withThreshold;
         ChartContainer container = chartContainer(voronoiCursor)
                 .cursorDimension(x)
                 .voronoiDimension(x)
                 .mouseFollowTooltips();
         if (legend) {
-            container.labels(data -> MeterCard.pointText(plan, data.y()))
+            container.labels(data -> pointText(plan, data.name(), data.y()))
                     .legendTooltip(data -> tooltipTitle(plan, data.xAsNumber()));
         } else {
             container.labels(data -> time(data.xAsNumber()) + ": " + MeterCard.pointText(plan, data.y()));
@@ -166,11 +209,7 @@ final class DetailChart implements IsElement<HTMLElement> {
                 .addAxis(chartAxis().dependentAxis().showGrid()
                         .tickFormat(tick -> MeterCard.pointText(plan, tick.asNumber())));
         if (legend) {
-            chart.legendData(detail.stream()
-                            .map(line -> line.dashed()
-                                    ? legendData(line.label(), line.label()).symbol("dash")
-                                    : legendData(line.label(), line.label()))
-                            .toArray(LegendData[]::new))
+            chart.legendData(legendEntries(detail, withThreshold))
                     .legendPosition(bottom)
                     .legendAllowWrap();
         }
@@ -179,8 +218,33 @@ final class DetailChart implements IsElement<HTMLElement> {
         } else {
             addLines(chart, detail);
         }
+        if (withThreshold) {
+            threshold = chartThreshold().name(observabilityMsg().limit()).stroke(LIMIT_COLOR);
+            chart.addThreshold(threshold);
+        }
         removeChildrenFrom(chartHolder);
         chartHolder.appendChild(chart.element());
+    }
+
+    private static LegendData[] legendEntries(List<Line> detail, boolean withThreshold) {
+        List<LegendData> legend = new ArrayList<>();
+        for (Line line : detail) {
+            LegendData data = legendData(line.label(), line.label());
+            legend.add(line.dashed() ? data.symbol("dash") : data);
+        }
+        if (withThreshold) {
+            legend.add(legendData(observabilityMsg().limit(), observabilityMsg().limit())
+                    .symbol("threshold")
+                    .symbolFill(LIMIT_COLOR));
+        }
+        return legend.stream().toArray(LegendData[]::new);
+    }
+
+    /** The value of a data point in the tooltip, with the limit of its series if there is one (rule 9). */
+    private String pointText(ChartPlan plan, String name, double value) {
+        String text = MeterCard.pointText(plan, value);
+        Double limit = limits.get(name);
+        return limit != null ? observabilityMsg().valueOfLimit(text, MeterCard.pointText(plan, limit)) : text;
     }
 
     private void addLines(Chart chart, List<Line> detail) {

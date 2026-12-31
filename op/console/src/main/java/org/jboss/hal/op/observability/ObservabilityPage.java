@@ -373,7 +373,7 @@ public class ObservabilityPage implements Page {
     private void open(String key) {
         Meter meter = gallery.meter(key);
         if (meter != null && modal == null) {
-            modal = new MeterModal(meter, () -> modal = null);
+            modal = new MeterModal(meter, gallery.meters(), () -> modal = null);
             modal.open();
         }
     }
@@ -383,7 +383,7 @@ public class ObservabilityPage implements Page {
         if (modal != null) {
             Meter meter = gallery.meter(modal.key());
             if (meter != null) {
-                modal.update(meter);
+                modal.update(meter, gallery.meters());
             }
         }
     }
