@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MetricSource;
 import org.jboss.hal.model.observability.MetricUnit.Category;
 import org.jboss.hal.model.observability.Series;
 import org.junit.jupiter.api.DynamicTest;
@@ -38,6 +39,7 @@ import static org.jboss.hal.op.observability.TestSamples.withBuckets;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -260,6 +262,31 @@ class ChartPlanTest {
         assertTrue(ChartPlan.of(meter(sample("jvm.cpu.count", "opentelemetry", "GAUGE", "value", 1, 10))).constant());
         assertTrue(ChartPlan.of(meter(sample("cpu_available_processors", "micrometer", "GAUGE", "value", 1, 10)))
                 .constant());
+    }
+
+    // ------------------------------------------------------ rule 9: limits
+
+    @Test
+    void usedMetersReferenceTheirLimit() {
+        assertEquals(new ChartPlan.Limit("jvm.memory.limit", MetricSource.OPENTELEMETRY,
+                List.of("jvm.memory.pool.name", "jvm.memory.type")),
+                ChartPlan.of(TelemetryFixtures.jvmMemoryUsedOtel()).limit());
+        assertEquals(new ChartPlan.Limit("jvm.memory.max", MetricSource.MICROMETER, List.of("area", "id")),
+                ChartPlan.of(TelemetryFixtures.jvmMemoryUsedMicrometer()).limit());
+        assertEquals(new ChartPlan.Limit("memory_max_heap", MetricSource.MICROMETER, List.of()),
+                ChartPlan.of(TelemetryFixtures.memoryUsedHeap()).limit());
+    }
+
+    @Test
+    void otherMetersHaveNoLimit() {
+        assertNull(ChartPlan.of(TelemetryFixtures.jvmThreadsLive()).limit());
+        assertNull(ChartPlan.of(TelemetryFixtures.jvmMemoryLimit()).limit());
+    }
+
+    @Test
+    void limitsAreSourceSpecific() {
+        // memory_used_heap is a Micrometer name
+        assertNull(ChartPlan.of(meter(sample("memory_used_heap", "opentelemetry", "GAUGE", "value", 1, 1))).limit());
     }
 
     // ------------------------------------------------------ helpers
