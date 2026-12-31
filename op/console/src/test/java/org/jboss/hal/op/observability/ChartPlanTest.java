@@ -55,39 +55,44 @@ class ChartPlanTest {
      * @param statistic expected statistic of the first series (rule 4), {@code null} for none
      * @param step      expected step interpolation of the first series (rule 5)
      * @param stacked   expected stacking (rule 7)
+     * @param constant  expected constant presentation (rule 8)
      */
     private record Row(String name, Supplier<Meter> meter, ChartKind kind, Category unit, String statistic,
-            boolean step, boolean stacked) {}
+            boolean step, boolean stacked, boolean constant) {}
 
     private static final List<Row> ROWS = List.of(
             // micrometer
-            new Row("jvm.threads.live", TelemetryFixtures::jvmThreadsLive, GAUGE, Category.COUNT, "value", false, false),
+            new Row("jvm.threads.live", TelemetryFixtures::jvmThreadsLive, GAUGE, Category.COUNT, "value", false, false,
+                    false),
             new Row("process.cpu.usage", TelemetryFixtures::processCpuUsage, GAUGE, Category.RATIO, "value", false,
-                    false),
+                    false, false),
             new Row("cpu_process_cpu_load", TelemetryFixtures::cpuProcessCpuLoad, GAUGE, Category.RATIO, "value", false,
-                    false),
+                    false, false),
             new Row("cpu_system_load_average", TelemetryFixtures::cpuSystemLoadAverage, GAUGE, Category.UNITLESS, "value",
-                    false, false),
-            new Row("jvm.memory.max", TelemetryFixtures::jvmMemoryMax, GAUGE, Category.BYTES, "value", false, true),
+                    false, false, false),
+            new Row("jvm.memory.max", TelemetryFixtures::jvmMemoryMax, GAUGE, Category.BYTES, "value", false, true, true),
             new Row("jvm.threads.states", TelemetryFixtures::jvmThreadsStates, GAUGE, Category.COUNT, "value", false,
-                    true),
+                    true, false),
             new Row("system.cpu.count", TelemetryFixtures::systemCpuCount, GAUGE, Category.UNITLESS, "value", false,
-                    false),
-            new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false, false),
+                    false, true),
+            new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false, false, true),
             new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count",
-                    false, false),
+                    false, false, false),
             new Row("jvm.gc.pause", TelemetryFixtures::jvmGcPause, DISTRIBUTION, Category.DURATION, "total", false,
-                    false),
+                    false, false),
             // opentelemetry
             new Row("jvm.cpu.recent_utilization", TelemetryFixtures::jvmCpuRecentUtilization, GAUGE, Category.RATIO,
-                    "value", false, false),
-            new Row("jvm.thread.count", TelemetryFixtures::jvmThreadCount, GAUGE, Category.COUNT, "value", true, true),
-            new Row("jvm.memory.limit", TelemetryFixtures::jvmMemoryLimit, GAUGE, Category.BYTES, "value", true, false),
-            new Row("jvm.cpu.time", TelemetryFixtures::jvmCpuTime, COUNTER, Category.DURATION, "sum", false, false),
+                    "value", false, false, false),
+            new Row("jvm.thread.count", TelemetryFixtures::jvmThreadCount, GAUGE, Category.COUNT, "value", true, true,
+                    false),
+            new Row("jvm.memory.limit", TelemetryFixtures::jvmMemoryLimit, GAUGE, Category.BYTES, "value", true, false,
+                    true),
+            new Row("jvm.cpu.time", TelemetryFixtures::jvmCpuTime, COUNTER, Category.DURATION, "sum", false, false,
+                    false),
             new Row("otel.sdk.metric_reader.collection.duration", TelemetryFixtures::otelCollectionDuration,
-                    DISTRIBUTION, Category.DURATION, "sum", false, false),
+                    DISTRIBUTION, Category.DURATION, "sum", false, false, false),
             new Row("jvm.gc.duration", TelemetryFixtures::jvmGcDuration, HISTOGRAM, Category.DURATION, null, false,
-                    false));
+                    false, false));
 
     @TestFactory
     Stream<DynamicTest> realMeters() {
@@ -100,7 +105,8 @@ class ChartPlanTest {
                     () -> assertEquals(row.unit(), plan.unit().category(), "unit"),
                     () -> assertEquals(Optional.ofNullable(row.statistic()), plan.statistic(first), "statistic"),
                     () -> assertEquals(row.step(), plan.step(first), "step"),
-                    () -> assertEquals(row.stacked(), plan.stacked(), "stacked"));
+                    () -> assertEquals(row.stacked(), plan.stacked(), "stacked"),
+                    () -> assertEquals(row.constant(), plan.constant(), "constant"));
         }));
     }
 
@@ -237,6 +243,23 @@ class ChartPlanTest {
                 with(sample("undertow.bytes.sent", "micrometer", "COUNTER", "count", 1, 1, "name", "a"), "unit", "bytes"),
                 with(sample("undertow.bytes.sent", "micrometer", "COUNTER", "count", 1, 2, "name", "b"), "unit", "bytes")))
                 .stacked());
+    }
+
+    // ------------------------------------------------------ rule 8: constant meters
+
+    @Test
+    void flatGaugesThatAreNotListedKeepTheirChart() {
+        // io.queue.size sits at 0 until it doesn't
+        assertFalse(ChartPlan.of(meter(
+                sample("io.queue.size", "micrometer", "GAUGE", "value", 1, 0),
+                sample("io.queue.size", "micrometer", "GAUGE", "value", 2, 0))).constant());
+    }
+
+    @Test
+    void constantNamesApplyToBothSources() {
+        assertTrue(ChartPlan.of(meter(sample("jvm.cpu.count", "opentelemetry", "GAUGE", "value", 1, 10))).constant());
+        assertTrue(ChartPlan.of(meter(sample("cpu_available_processors", "micrometer", "GAUGE", "value", 1, 10)))
+                .constant());
     }
 
     // ------------------------------------------------------ helpers
