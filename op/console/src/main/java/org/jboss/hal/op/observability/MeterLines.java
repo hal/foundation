@@ -23,8 +23,11 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
 
+import org.jboss.hal.model.observability.Bucket;
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricMath;
+import org.jboss.hal.model.observability.MetricSample;
+import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.Reading;
 import org.jboss.hal.model.observability.Series;
 
@@ -135,7 +138,7 @@ final class MeterLines {
         return true;
     }
 
-    /** One line per series: gauge value, counter rate or distribution mean. Histograms have no lines. */
+    /** One line per series: gauge value, counter rate or distribution mean. */
     static List<Line> sparkline(Meter meter) {
         return sparkline(meter, ChartPlan.of(meter));
     }
@@ -165,11 +168,34 @@ final class MeterLines {
         return lines;
     }
 
-    private static List<Line> sparkline(Meter meter, ChartPlan plan) {
-        if (plan.kind() == ChartKind.HISTOGRAM) {
-            // histograms are drawn as bars
-            return List.of();
+    /** Rule 1: the bucket counts recorded within the window, merged over all series and fitted to the bars. */
+    static Bars bars(Meter meter) {
+        List<List<Bucket>> layouts = new ArrayList<>();
+        String unit = "";
+        long from = Long.MAX_VALUE;
+        long to = Long.MIN_VALUE;
+        for (Series series : meter.series()) {
+            List<Bucket> recent = MetricMath.recentBuckets(series.samples(), meter.temporality());
+            if (!recent.isEmpty()) {
+                if (layouts.isEmpty()) {
+                    unit = series.bucketUnit();
+                }
+                layouts.add(recent);
+            }
+            for (MetricSample sample : series.samples()) {
+                if (!sample.buckets().isEmpty()) {
+                    from = Math.min(from, sample.timestamp());
+                    to = Math.max(to, sample.timestamp());
+                }
+            }
         }
+        if (layouts.isEmpty()) {
+            return new Bars(List.of(), MetricUnit.of(unit), 0, 0);
+        }
+        return new Bars(MetricMath.fit(MetricMath.merge(layouts), MetricMath.MAX_BARS), MetricUnit.of(unit), from, to);
+    }
+
+    private static List<Line> sparkline(Meter meter, ChartPlan plan) {
         List<Line> lines = new ArrayList<>();
         for (Series series : meter.series()) {
             lines.add(new Line(label(meter, series), readings(meter, plan, series), false, plan.step(series)));

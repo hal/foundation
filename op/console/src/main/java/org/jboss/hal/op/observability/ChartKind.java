@@ -15,7 +15,7 @@
  */
 package org.jboss.hal.op.observability;
 
-/** How a meter is charted. Decided by {@link ChartPlan}. */
+/** The trend a meter is charted as. Decided by {@link ChartPlan}. */
 enum ChartKind {
 
     /** Current values as lines. */
@@ -23,7 +23,5 @@ enum ChartKind {
     /** Rate per second. */
     COUNTER,
     /** Mean, maximum and percentiles of a timer or distribution summary. */
-    DISTRIBUTION,
-    /** Bars of the latest bucket counts. */
-    HISTOGRAM
+    DISTRIBUTION
 }

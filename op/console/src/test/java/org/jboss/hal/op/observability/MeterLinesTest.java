@@ -19,7 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jboss.hal.dmr.ModelNode;
+import org.jboss.hal.model.observability.Bucket;
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MetricUnit.Category;
 import org.jboss.hal.model.observability.Reading;
 import org.junit.jupiter.api.Test;
 
@@ -123,6 +125,33 @@ class MeterLinesTest {
         assertEquals(List.of(), MeterLines.limit(ChartPlan.of(used), used.series().get(0), List.of(used)));
         assertEquals(List.of(), MeterLines.limit(ChartPlan.of(TelemetryFixtures.jvmThreadsLive()),
                 TelemetryFixtures.jvmThreadsLive().series().get(0), List.of()));
+    }
+
+    @Test
+    void histogramSparklineIsMean() {
+        List<Line> lines = MeterLines.sparkline(TelemetryFixtures.jvmGcDuration());
+
+        assertEquals(1, lines.size());
+        assertEquals(1, lines.get(0).readings().size());
+        assertEquals(TelemetryFixtures.T2, lines.get(0).readings().get(0).time());
+        assertEquals(0.0025, lines.get(0).readings().get(0).value(), 1e-9);
+    }
+
+    @Test
+    void barsShowTheRecordingsWithinTheWindow() {
+        Bars bars = MeterLines.bars(TelemetryFixtures.jvmGcDuration());
+
+        assertEquals(List.of(new Bucket(null, 0.01, 2)), bars.buckets());
+        assertEquals(Category.DURATION, bars.unit().category());
+        assertEquals(TelemetryFixtures.T1, bars.from());
+        assertEquals(TelemetryFixtures.T2, bars.to());
+    }
+
+    @Test
+    void barsOfMeterWithoutBucketsAreEmpty() {
+        Bars bars = MeterLines.bars(TelemetryFixtures.jvmThreadsLive());
+
+        assertEquals(List.of(), bars.buckets());
     }
 
     @Test

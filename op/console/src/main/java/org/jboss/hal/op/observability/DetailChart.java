@@ -93,6 +93,7 @@ final class DetailChart implements IsElement<HTMLElement> {
     private static final DateTimeFormat TIME = dateTimeFormat(dateTimeFormatOptions().timeStyle(medium));
 
     private final HTMLElement root;
+    private final HTMLElement caption;
     private final HTMLElement chartHolder;
     private final HTMLElement percentiles;
     /** Sets the data of a line or stacked area, by label. */
@@ -112,6 +113,7 @@ final class DetailChart implements IsElement<HTMLElement> {
         this.limits = Map.of();
         this.labels = List.of();
         this.root = div()
+                .add(caption = div().css(util("mb-sm")).element())
                 .add(chartHolder = div().style("height", HEIGHT + "px").element())
                 .add(percentiles = div().css(util("mt-md")).element())
                 .element();
@@ -126,12 +128,16 @@ final class DetailChart implements IsElement<HTMLElement> {
     /** Updates the chart; {@code meters} is the whole snapshot, needed for limits in other meters. */
     void update(Meter meter, List<Meter> meters) {
         ChartPlan plan = ChartPlan.of(meter);
-        if (plan.kind() == ChartKind.HISTOGRAM) {
-            updateBars(meter);
+        if (plan.histogram()) {
+            Bars bars = MeterLines.bars(meter);
+            updateBars(meter, bars);
+            caption.textContent = captionText(bars);
+            setVisible(caption, true);
             percentiles.textContent = percentileText(meter);
             setVisible(percentiles, !percentiles.textContent.isEmpty());
         } else {
             updateLines(meter, plan, MeterLines.detail(meter), limitReadings(meter, plan, meters));
+            setVisible(caption, false);
             setVisible(percentiles, false);
         }
     }
@@ -286,7 +292,7 @@ final class DetailChart implements IsElement<HTMLElement> {
 
     // ------------------------------------------------------ bars
 
-    private void updateBars(Meter meter) {
+    private void updateBars(Meter meter, Bars bars) {
         if (bar == null) {
             lines.clear();
             labels = List.of();
@@ -302,12 +308,32 @@ final class DetailChart implements IsElement<HTMLElement> {
             removeChildrenFrom(chartHolder);
             chartHolder.appendChild(chart.element());
         }
-        List<Bucket> buckets = MetricMath.fit(MetricMath.merge(meter.series().stream()
-                .map(Series::latestBuckets).collect(toList())), MetricMath.MAX_BARS);
-        MetricUnit unit = MetricUnit.of(meter.series().get(0).bucketUnit());
-        bar.data(buckets.stream()
-                .map(bucket -> data(MeterCard.range(bucket, unit), bucket.count()))
+        bar.data(bars.buckets().stream()
+                .map(bucket -> data(range(bucket, bars.unit()), bucket.count()))
                 .toArray(Data[]::new));
+    }
+
+    /** Rule 1: what the bars cover, e.g. "Recordings between 3:40:20 PM and 3:50:20 PM". */
+    private static String captionText(Bars bars) {
+        if (bars.from() == bars.to()) {
+            return observabilityMsg().recordingsAfter(time(bars.from()));
+        }
+        String from = time(bars.from());
+        String to = time(bars.to());
+        return bars.buckets().isEmpty()
+                ? observabilityMsg().noRecordingsBetween(from, to)
+                : observabilityMsg().recordingsBetween(from, to);
+    }
+
+    private static String range(Bucket bucket, MetricUnit unit) {
+        String lower = bucket.lower() != null ? ValueFormat.format(bucket.lower(), unit) : "";
+        String upper = bucket.upper() != null ? ValueFormat.format(bucket.upper(), unit) : "";
+        if (bucket.lower() == null) {
+            return "≤ " + upper;
+        } else if (bucket.upper() == null) {
+            return "> " + lower;
+        }
+        return lower + " – " + upper;
     }
 
     /** The latest percentiles of each series, e.g. "p50: 1.2 ms · p99: 4 ms". */

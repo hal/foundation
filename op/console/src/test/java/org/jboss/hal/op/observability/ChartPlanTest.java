@@ -31,7 +31,6 @@ import org.junit.jupiter.api.TestFactory;
 import static org.jboss.hal.op.observability.ChartKind.COUNTER;
 import static org.jboss.hal.op.observability.ChartKind.DISTRIBUTION;
 import static org.jboss.hal.op.observability.ChartKind.GAUGE;
-import static org.jboss.hal.op.observability.ChartKind.HISTOGRAM;
 import static org.jboss.hal.op.observability.TestSamples.meter;
 import static org.jboss.hal.op.observability.TestSamples.sample;
 import static org.jboss.hal.op.observability.TestSamples.with;
@@ -58,43 +57,45 @@ class ChartPlanTest {
      * @param step      expected step interpolation of the first series (rule 5)
      * @param stacked   expected stacking (rule 7)
      * @param constant  expected constant presentation (rule 8)
+     * @param histogram expected bucket bars in the detail chart (rule 1)
      */
     private record Row(String name, Supplier<Meter> meter, ChartKind kind, Category unit, String statistic,
-            boolean step, boolean stacked, boolean constant) {}
+            boolean step, boolean stacked, boolean constant, boolean histogram) {}
 
     private static final List<Row> ROWS = List.of(
             // micrometer
             new Row("jvm.threads.live", TelemetryFixtures::jvmThreadsLive, GAUGE, Category.COUNT, "value", false, false,
-                    false),
+                    false, false),
             new Row("process.cpu.usage", TelemetryFixtures::processCpuUsage, GAUGE, Category.RATIO, "value", false,
-                    false, false),
+                    false, false, false),
             new Row("cpu_process_cpu_load", TelemetryFixtures::cpuProcessCpuLoad, GAUGE, Category.RATIO, "value", false,
-                    false, false),
+                    false, false, false),
             new Row("cpu_system_load_average", TelemetryFixtures::cpuSystemLoadAverage, GAUGE, Category.UNITLESS, "value",
-                    false, false, false),
-            new Row("jvm.memory.max", TelemetryFixtures::jvmMemoryMax, GAUGE, Category.BYTES, "value", false, true, true),
+                    false, false, false, false),
+            new Row("jvm.memory.max", TelemetryFixtures::jvmMemoryMax, GAUGE, Category.BYTES, "value", false, true, true,
+                    false),
             new Row("jvm.threads.states", TelemetryFixtures::jvmThreadsStates, GAUGE, Category.COUNT, "value", false,
-                    true, false),
+                    true, false, false),
             new Row("system.cpu.count", TelemetryFixtures::systemCpuCount, GAUGE, Category.UNITLESS, "value", false,
-                    false, true),
-            new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false, false, true),
+                    false, true, false),
+            new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false, false, true, false),
             new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count",
-                    false, false, false),
+                    false, false, false, false),
             new Row("jvm.gc.pause", TelemetryFixtures::jvmGcPause, DISTRIBUTION, Category.DURATION, "total", false,
-                    false, false),
+                    false, false, false),
             // opentelemetry
             new Row("jvm.cpu.recent_utilization", TelemetryFixtures::jvmCpuRecentUtilization, GAUGE, Category.RATIO,
-                    "value", false, false, false),
+                    "value", false, false, false, false),
             new Row("jvm.thread.count", TelemetryFixtures::jvmThreadCount, GAUGE, Category.COUNT, "value", true, true,
-                    false),
+                    false, false),
             new Row("jvm.memory.limit", TelemetryFixtures::jvmMemoryLimit, GAUGE, Category.BYTES, "value", true, false,
-                    true),
+                    true, false),
             new Row("jvm.cpu.time", TelemetryFixtures::jvmCpuTime, COUNTER, Category.DURATION, "sum", false, false,
-                    false),
+                    false, false),
             new Row("otel.sdk.metric_reader.collection.duration", TelemetryFixtures::otelCollectionDuration,
-                    DISTRIBUTION, Category.DURATION, "sum", false, false, false),
-            new Row("jvm.gc.duration", TelemetryFixtures::jvmGcDuration, HISTOGRAM, Category.DURATION, null, false,
-                    false, false));
+                    DISTRIBUTION, Category.DURATION, "sum", false, false, false, false),
+            new Row("jvm.gc.duration", TelemetryFixtures::jvmGcDuration, DISTRIBUTION, Category.DURATION, "sum", false,
+                    false, false, true));
 
     @TestFactory
     Stream<DynamicTest> realMeters() {
@@ -108,24 +109,28 @@ class ChartPlanTest {
                     () -> assertEquals(Optional.ofNullable(row.statistic()), plan.statistic(first), "statistic"),
                     () -> assertEquals(row.step(), plan.step(first), "step"),
                     () -> assertEquals(row.stacked(), plan.stacked(), "stacked"),
-                    () -> assertEquals(row.constant(), plan.constant(), "constant"));
+                    () -> assertEquals(row.constant(), plan.constant(), "constant"),
+                    () -> assertEquals(row.histogram(), plan.histogram(), "histogram"));
         }));
     }
 
     // ------------------------------------------------------ rule 1: bounded buckets
 
     @Test
-    void boundedBucketsWinOverType() {
-        assertEquals(HISTOGRAM, ChartPlan.of(meter(withBuckets(
+    void boundedBucketsAddBarsButKeepTheTrendOfTheType() {
+        ChartPlan plan = ChartPlan.of(meter(withBuckets(
                 sample("x", "micrometer", "TIMER", "count", 1, 31),
-                new double[]{0.01}, new long[]{29, 2}))).kind());
+                new double[]{0.01}, new long[]{29, 2})));
+
+        assertTrue(plan.histogram());
+        assertEquals(DISTRIBUTION, plan.kind());
     }
 
     @Test
     void unboundedBucketIsNoHistogram() {
-        assertEquals(DISTRIBUTION, ChartPlan.of(meter(withBuckets(
+        assertFalse(ChartPlan.of(meter(withBuckets(
                 sample("x", "opentelemetry", "DISTRIBUTION_SUMMARY", "count", 1, 5),
-                new double[]{}, new long[]{5}))).kind());
+                new double[]{}, new long[]{5}))).histogram());
     }
 
     // ------------------------------------------------------ rule 2: meter type

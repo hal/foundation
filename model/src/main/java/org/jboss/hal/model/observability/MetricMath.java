@@ -16,6 +16,7 @@
 package org.jboss.hal.model.observability;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -124,6 +125,68 @@ public final class MetricMath {
             fitted.add(new Bucket(buckets.get(index).lower(), buckets.get(end - 1).upper(), count));
         }
         return List.copyOf(fitted);
+    }
+
+    /**
+     * The bucket counts recorded within the samples, in the layout of the latest sample. Samples without buckets are
+     * ignored, the others are ordered by time.
+     * <ul>
+     *     <li>{@link Temporality#DELTA}: the sum of all samples.</li>
+     *     <li>otherwise (cumulative, including Micrometer): the increase from the first to the latest sample, summed
+     *     interval by interval. Like in {@link #rates(List, Temporality)}, intervals across a reset (different start
+     *     time or a decreasing count) are skipped, so are intervals with different bounds. A single sample has no
+     *     recent recordings.</li>
+     * </ul>
+     * Returns an empty list if no sample has buckets.
+     */
+    public static List<Bucket> recentBuckets(List<MetricSample> samples, Temporality temporality) {
+        List<MetricSample> ordered = new ArrayList<>();
+        for (MetricSample sample : samples) {
+            if (!sample.buckets().isEmpty()) {
+                ordered.add(sample);
+            }
+        }
+        if (ordered.isEmpty()) {
+            return List.of();
+        }
+        ordered.sort(Comparator.comparingLong(MetricSample::timestamp));
+        List<Bucket> latest = ordered.get(ordered.size() - 1).buckets();
+        long[] counts = new long[latest.size()];
+        MetricSample previous = null;
+        for (MetricSample current : ordered) {
+            List<Bucket> buckets = current.buckets();
+            if (temporality == Temporality.DELTA) {
+                if (sameBounds(latest, buckets)) {
+                    add(counts, buckets, null);
+                }
+            } else if (previous != null && current.timestamp() > previous.timestamp()
+                    && current.startTime() == previous.startTime() && sameBounds(latest, buckets)
+                    && sameBounds(buckets, previous.buckets()) && notDecreasing(previous.buckets(), buckets)) {
+                add(counts, buckets, previous.buckets());
+            }
+            previous = current;
+        }
+        List<Bucket> recent = new ArrayList<>();
+        for (int i = 0; i < latest.size(); i++) {
+            recent.add(new Bucket(latest.get(i).lower(), latest.get(i).upper(), counts[i]));
+        }
+        return List.copyOf(recent);
+    }
+
+    /** Adds the counts of {@code buckets}, minus those of {@code subtrahend} if not {@code null}. */
+    private static void add(long[] counts, List<Bucket> buckets, List<Bucket> subtrahend) {
+        for (int i = 0; i < counts.length; i++) {
+            counts[i] += buckets.get(i).count() - (subtrahend != null ? subtrahend.get(i).count() : 0);
+        }
+    }
+
+    private static boolean notDecreasing(List<Bucket> previous, List<Bucket> current) {
+        for (int i = 0; i < current.size(); i++) {
+            if (current.get(i).count() < previous.get(i).count()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The value of the last reading, empty if there are no readings. */
