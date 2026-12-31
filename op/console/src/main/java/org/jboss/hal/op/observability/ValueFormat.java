@@ -148,7 +148,7 @@ final class ValueFormat {
             case BYTES -> split(primitives.bytes(Math.round(base)));
             case DURATION -> seconds(base, primitives, compact);
             case RATIO -> Parts.of(primitives.percent(value));
-            case COUNT, OTHER -> Parts.of(primitives.number(base), unit.label());
+            case COUNT, OTHER -> Parts.of(primitives.number(base), unit.label(base));
             default -> Parts.of(primitives.number(base));
         };
     }
@@ -160,7 +160,7 @@ final class ValueFormat {
         return switch (unit.category()) {
             case BYTES, DURATION -> parts(perSecond, unit, primitives, compact).perSecond();
             case COUNT, OTHER -> Parts.of(primitives.number(perSecond * unit.factor()),
-                    observabilityMsg().perSecondUnit(unit.label()));
+                    observabilityMsg().perSecondUnit(unit.label(perSecond * unit.factor())));
             // the server sends no unit for Micrometer counts: don't claim "events", they might be bytes
             default -> Parts.of(primitives.number(perSecond)).perSecond();
         };

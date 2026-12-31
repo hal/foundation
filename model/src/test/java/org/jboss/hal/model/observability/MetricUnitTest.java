@@ -49,4 +49,27 @@ class MetricUnitTest {
     void ratio() {
         assertEquals(RATIO, MetricUnit.ratio().category());
     }
+
+    @Test
+    void openTelemetryCountNounsArePluralisedExceptForOne() {
+        assertEquals("thread", MetricUnit.of("{thread}").label(1));
+        assertEquals("threads", MetricUnit.of("{thread}").label(73));
+        assertEquals("threads", MetricUnit.of("{thread}").label(0));
+        assertEquals("threads", MetricUnit.of("{thread}").label(1.5));
+        assertEquals("classes", MetricUnit.of("{class}").label(2));
+        assertEquals("entries", MetricUnit.of("{entry}").label(2));
+        assertEquals("days", MetricUnit.of("{day}").label(2));
+        assertEquals("boxes", MetricUnit.of("{box}").label(2));
+        assertEquals("batches", MetricUnit.of("{batch}").label(2));
+        assertEquals("processes", MetricUnit.of("{process}").label(2));
+        assertEquals("requests", MetricUnit.of("{requests}").label(2));
+    }
+
+    @Test
+    void otherLabelsAreNotPluralised() {
+        assertEquals("threads", MetricUnit.of("threads").label(1));
+        assertEquals("classes", MetricUnit.of("classes").label(2));
+        assertEquals("requests/min", MetricUnit.of("requests/min").label(2));
+        assertEquals("", MetricUnit.of("bytes").label(2));
+    }
 }
