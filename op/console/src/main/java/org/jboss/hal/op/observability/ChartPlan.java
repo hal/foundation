@@ -102,6 +102,10 @@ import org.jboss.hal.model.observability.Series;
  *     512 MB"), because per-series lines don't fit stacked areas and a total isn't meaningful when only some series
  *     have a limit. Examples: {@code memory_used_heap} → {@code memory_max_heap}, {@code jvm.memory.used} →
  *     {@code jvm.memory.limit} (OpenTelemetry).</li>
+ *     <li><strong>Sparkline lines</strong> ({@link #lines()}): meters with more than one series that are not stacked
+ *     (rule 7) draw lines on their card. Overlapping areas would hide each other: the largest area covers the plot.
+ *     Single-series and stacked meters draw areas; the detail chart always draws such series as lines.
+ *     Examples: {@code jvm.gc.pause} (Micrometer, a series per GC action), {@code gc_time}.</li>
  * </ol>
  *
  * @param kind      the chart kind
@@ -110,8 +114,10 @@ import org.jboss.hal.model.observability.Series;
  * @param stacked   whether the series are stacked
  * @param constant  whether the meter is shown without a chart on its card
  * @param limit     where the limit of the meter is, {@code null} if it has none
+ * @param lines     whether the card's sparkline draws lines instead of areas
  */
-record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean stacked, boolean constant, Limit limit) {
+record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean stacked, boolean constant, Limit limit,
+        boolean lines) {
 
     /**
      * Where the limit of a meter is (rule 9).
@@ -182,8 +188,9 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
     static ChartPlan of(Meter meter) {
         ChartKind kind = kind(meter);
         MetricUnit unit = unit(meter);
-        return new ChartPlan(kind, unit, hasBoundedBuckets(meter), stacked(meter, kind, unit), CONSTANTS.contains(meter.name()),
-                LIMITS.get(new UsedMeter(meter.name(), meter.source())));
+        boolean stacked = stacked(meter, kind, unit);
+        return new ChartPlan(kind, unit, hasBoundedBuckets(meter), stacked, CONSTANTS.contains(meter.name()),
+                LIMITS.get(new UsedMeter(meter.name(), meter.source())), meter.series().size() > 1 && !stacked);
     }
 
     /** Whether values are rates per second. */
