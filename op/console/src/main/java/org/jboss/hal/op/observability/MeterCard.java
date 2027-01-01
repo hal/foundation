@@ -30,6 +30,7 @@ import org.patternfly.chart.Range;
 import org.patternfly.chart.cartesian.Chart;
 import org.patternfly.chart.cartesian.ChartArea;
 import org.patternfly.chart.cartesian.ChartGroup;
+import org.patternfly.chart.cartesian.ChartLine;
 import org.patternfly.chart.cartesian.ChartStack;
 
 import elemental2.dom.HTMLElement;
@@ -49,6 +50,7 @@ import static org.patternfly.chart.cartesian.ChartAxis.chartAxis;
 import static org.patternfly.chart.cartesian.ChartContainer.chartContainer;
 import static org.patternfly.chart.cartesian.ChartContainerType.voronoi;
 import static org.patternfly.chart.cartesian.ChartGroup.chartGroup;
+import static org.patternfly.chart.cartesian.ChartLine.chartLine;
 import static org.patternfly.chart.cartesian.ChartStack.chartStack;
 import static org.patternfly.chart.cartesian.Interpolation.stepAfter;
 import static org.patternfly.component.card.Card.card;
@@ -82,13 +84,14 @@ final class MeterCard implements IsElement<HTMLElement> {
     private final HTMLElement number;
     private final HTMLElement unit;
     private final HTMLElement chartHolder;
-    private final Map<String, ChartArea> areas;
+    /** Sets the data of an area or line of the sparkline, by label. */
+    private final Map<String, Consumer<Data[]>> marks;
     private Chart areaChart;
     private List<String> labels;
 
     MeterCard(Meter meter, Consumer<String> onOpen) {
         this.key = meter.key();
-        this.areas = new LinkedHashMap<>();
+        this.marks = new LinkedHashMap<>();
         this.labels = List.of();
         this.root = card().compact()
                 // clickable cards share a common name (radio group of the selectable actions)
@@ -125,7 +128,7 @@ final class MeterCard implements IsElement<HTMLElement> {
         ChartPlan plan = ChartPlan.of(meter);
         int seriesCount = meter.series().size();
         List<Line> sparkline = MeterLines.sparkline(meter);
-        updateAreas(meter, plan, sparkline);
+        updateSparkline(meter, plan, sparkline);
         Parts parts = plan.stacked() ? total(plan, sparkline)
                 : seriesCount > 1 ? seriesParts(seriesCount)
                 : current(plan, sparkline);
@@ -138,46 +141,56 @@ final class MeterCard implements IsElement<HTMLElement> {
         unit.title = parts.unit();
     }
 
-    // ------------------------------------------------------ areas
+    // ------------------------------------------------------ sparkline
 
-    private void updateAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
+    private void updateSparkline(Meter meter, ChartPlan plan, List<Line> sparkline) {
         List<String> newLabels = sparkline.stream().map(Line::label).collect(toList());
         if (!newLabels.equals(labels)) {
-            rebuildAreas(meter, plan, sparkline);
+            rebuildSparkline(meter, plan, sparkline);
             labels = newLabels;
         }
         double[] domain = plan.stacked() ? MeterLines.stackedDomain(sparkline) : MeterLines.sparklineDomain(sparkline);
         areaChart.domain(domain.length == 2 ? Range.y(domain[0], domain[1]) : DEFAULT_DOMAIN);
         for (Line line : sparkline) {
-            ChartArea area = areas.get(line.label());
-            if (area != null) {
-                area.data(line.readings().stream()
+            Consumer<Data[]> mark = marks.get(line.label());
+            if (mark != null) {
+                mark.accept(line.readings().stream()
                         .map(reading -> data((double) reading.time(), reading.value(), line.label()))
                         .toArray(Data[]::new));
             }
         }
     }
 
-    private void rebuildAreas(Meter meter, ChartPlan plan, List<Line> sparkline) {
-        areas.clear();
-        for (Line line : sparkline) {
-            ChartArea area = chartArea().name(line.label());
-            if (line.step()) {
-                area.interpolation(stepAfter);
-            }
-            areas.put(line.label(), area);
-        }
+    private void rebuildSparkline(Meter meter, ChartPlan plan, List<Line> sparkline) {
+        marks.clear();
         areaChart = sparkline(meter.name())
                 .addContainer(chartContainer(voronoi)
                         .labels(data -> data.name() + ": " + pointText(plan, data.y()))
                         .constrainToVisibleArea());
         if (plan.stacked()) {
             ChartStack stack = chartStack();
-            areas.values().forEach(stack::addArea);
+            for (Line line : sparkline) {
+                ChartArea area = area(line);
+                marks.put(line.label(), area::data);
+                stack.addArea(area);
+            }
             areaChart.addStack(stack);
         } else {
             ChartGroup group = chartGroup();
-            areas.values().forEach(group::addArea);
+            for (Line line : sparkline) {
+                if (plan.lines()) {
+                    ChartLine chartLine = chartLine().name(line.label());
+                    if (line.step()) {
+                        chartLine.interpolation(stepAfter);
+                    }
+                    marks.put(line.label(), chartLine::data);
+                    group.addLine(chartLine);
+                } else {
+                    ChartArea area = area(line);
+                    marks.put(line.label(), area::data);
+                    group.addArea(area);
+                }
+            }
             areaChart.addGroup(group);
         }
         removeChildrenFrom(chartHolder);
@@ -192,6 +205,14 @@ final class MeterCard implements IsElement<HTMLElement> {
      * A chart without width (it adapts to the width of its column) with faint horizontal grid lines, but without axis
      * lines, ticks and tick labels, so that even a flat series reads as a chart.
      */
+    private static ChartArea area(Line line) {
+        ChartArea area = chartArea().name(line.label());
+        if (line.step()) {
+            area.interpolation(stepAfter);
+        }
+        return area;
+    }
+
     private static Chart sparkline(String name) {
         return chart()
                 .ariaTitle(name)
