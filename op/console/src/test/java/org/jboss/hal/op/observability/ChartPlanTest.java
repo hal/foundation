@@ -79,6 +79,8 @@ class ChartPlanTest {
             new Row("system.cpu.count", TelemetryFixtures::systemCpuCount, GAUGE, Category.UNITLESS, "value", false,
                     false, true, false),
             new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false, false, true, false),
+            new Row("cpu_process_cpu_time", TelemetryFixtures::cpuProcessCpuTime, COUNTER, Category.DURATION, "value",
+                    false, false, false, false),
             new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count",
                     false, false, false, false),
             new Row("jvm.gc.pause", TelemetryFixtures::jvmGcPause, DISTRIBUTION, Category.DURATION, "total", false,

@@ -131,6 +131,13 @@ final class TelemetryFixtures {
                 unit(sample("jvm_uptime", MICROMETER, "GAUGE", "value", T2, 65_595.764), "seconds"));
     }
 
+    /** Gauge of the accumulated CPU time: only counts up, charted as rate. */
+    static Meter cpuProcessCpuTime() {
+        return meter(
+                unit(sample("cpu_process_cpu_time", MICROMETER, "GAUGE", "value", T1, 1380.0), "seconds"),
+                unit(sample("cpu_process_cpu_time", MICROMETER, "GAUGE", "value", T2, 1380.25), "seconds"));
+    }
+
     /** Counter with statistic {@code count}, no unit. */
     static Meter jvmThreadsStarted() {
         return meter(

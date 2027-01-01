@@ -42,7 +42,11 @@ import org.jboss.hal.model.observability.Series;
  *     <li><strong>Meter type → kind.</strong> {@code COUNTER} → {@link ChartKind#COUNTER} (rate per second);
  *     {@code TIMER} and {@code DISTRIBUTION_SUMMARY} → {@link ChartKind#DISTRIBUTION} (mean);
  *     {@code GAUGE}, {@code UNDEFINED} and unknown types → {@link ChartKind#GAUGE} (current value).
- *     Examples: {@code jvm.threads.started}, {@code jvm.gc.pause}, {@code jvm.threads.live}.</li>
+ *     Examples: {@code jvm.threads.started}, {@code jvm.gc.pause}, {@code jvm.threads.live}.
+ *     Meters in {@link #CUMULATIVE} are reported as gauges but only count up, like a counter: they are
+ *     {@link ChartKind#COUNTER}s, whatever their type, so that the chart shows how fast they grow instead of an
+ *     ever-growing total. Example: {@code cpu_process_cpu_time} (Micrometer, in seconds), shown in ms/s like
+ *     {@code jvm.cpu.time}.</li>
  *     <li><strong>Ratios → {@linkplain MetricUnit#ratio() ratio unit}.</strong> Values between 0 and 1, displayed as
  *     percentage:
  *     <ul>
@@ -122,6 +126,9 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
     static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "cpu_process_cpu_load",
             "jvm.gc.overhead", "jvm.memory.usage.after.gc");
 
+    /** Gauges that only count up and are charted as counters (rule 2). */
+    static final Set<String> CUMULATIVE = Set.of("cpu_process_cpu_time");
+
     /** Meters whose values never change or only count up, shown without a chart (rule 8). */
     static final Set<String> CONSTANTS = Set.of("jvm.cpu.count", "system.cpu.count", "cpu_available_processors",
             "io.max.pool.size", "io.core.pool.size", "memory_max_heap", "memory_max_nonheap", "jvm.gc.max.data.size",
@@ -197,6 +204,9 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
 
     /** Rule 2. */
     private static ChartKind kind(Meter meter) {
+        if (CUMULATIVE.contains(meter.name())) {
+            return ChartKind.COUNTER;
+        }
         return switch (meter.type()) {
             case COUNTER -> ChartKind.COUNTER;
             case TIMER, DISTRIBUTION_SUMMARY -> ChartKind.DISTRIBUTION;
