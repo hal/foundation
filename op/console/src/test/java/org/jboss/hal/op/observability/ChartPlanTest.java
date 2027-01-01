@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricSource;
+import org.jboss.hal.model.observability.MetricUnit;
 import org.jboss.hal.model.observability.MetricUnit.Category;
 import org.jboss.hal.model.observability.Series;
 import org.junit.jupiter.api.DynamicTest;
@@ -82,6 +83,8 @@ class ChartPlanTest {
             new Row("cpu_process_cpu_time", TelemetryFixtures::cpuProcessCpuTime, COUNTER, Category.DURATION, "value",
                     false, false, false, false),
             new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count",
+                    false, false, false, false),
+            new Row("process.cpu.time", TelemetryFixtures::processCpuTime, COUNTER, Category.DURATION, "count",
                     false, false, false, false),
             new Row("jvm.gc.pause", TelemetryFixtures::jvmGcPause, DISTRIBUTION, Category.DURATION, "total", false,
                     false, false, false),
@@ -163,6 +166,31 @@ class ChartPlanTest {
     void samplesOfRatioMetersAreRatios() {
         Meter meter = TelemetryFixtures.processCpuUsage();
         assertEquals(Category.RATIO, ChartPlan.of(meter).unit(meter.series().get(0).samples().get(0)).category());
+    }
+
+    @Test
+    void curatedUnitIsInNanoseconds() {
+        MetricUnit unit = ChartPlan.of(TelemetryFixtures.processCpuTime()).unit();
+        assertEquals(1e-9, unit.factor());
+    }
+
+    @Test
+    void reportedUnitWinsOverCuratedUnit() {
+        assertEquals(1.0, ChartPlan.of(meter(
+                with(sample("process.cpu.time", "micrometer", "COUNTER", "total", 1, 5), "unit", "seconds")))
+                .unit().factor());
+    }
+
+    @Test
+    void curatedUnitOnlyForMicrometer() {
+        assertEquals(Category.UNITLESS, ChartPlan.of(meter(
+                sample("process.cpu.time", "opentelemetry", "COUNTER", "sum", 1, 5))).unit().category());
+    }
+
+    @Test
+    void samplesWithoutUnitOfCuratedMetersGetTheCuratedUnit() {
+        Meter meter = TelemetryFixtures.processCpuTime();
+        assertEquals(Category.DURATION, ChartPlan.of(meter).unit(meter.series().get(0).samples().get(0)).category());
     }
 
     @Test

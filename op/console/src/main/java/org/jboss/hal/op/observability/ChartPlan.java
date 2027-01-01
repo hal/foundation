@@ -55,8 +55,13 @@ import org.jboss.hal.model.observability.Series;
  *         <li>Meters in {@link #RATIOS}. Micrometer reports them without a unit, so only the name tells; the list wins
  *         over the reported unit. Example: {@code process.cpu.usage}.</li>
  *     </ul>
- *     All other meters use the reported unit. In the data table, every sample of a ratio meter is a ratio; samples of
- *     other meters keep their own unit ({@link #unit(MetricSample)}), e.g. a timer's {@code count} has none.</li>
+ *     <strong>Curated units.</strong> Micrometer meters in {@link #UNITS} get the listed unit when the server reports
+ *     none. The server converts their values to base units but drops the unit for counters (tracked in #572); drop
+ *     entries once it reports them. Example: {@code process.cpu.time} (CPU nanoseconds), shown in ms/s like
+ *     {@code jvm.cpu.time}.
+ *     All other meters use the reported unit. In the data table, every sample of a ratio meter is a ratio; samples
+ *     without unit of a meter in {@link #UNITS} get the curated unit; samples of other meters keep their own unit
+ *     ({@link #unit(MetricSample)}), e.g. a timer's {@code count} has none.</li>
  * </ol>
  *
  * <h2>Series rules</h2>
@@ -126,6 +131,16 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
     static final Set<String> RATIOS = Set.of("system.cpu.usage", "process.cpu.usage", "cpu_process_cpu_load",
             "jvm.gc.overhead", "jvm.memory.usage.after.gc");
 
+    /** Units of Micrometer meters that the server reports without unit (rule 3). */
+    static final Map<String, String> UNITS = Map.of(
+            "process.cpu.time", "ns",
+            "gc_time", "seconds",
+            "jvm.gc.memory.allocated", "bytes",
+            "jvm.gc.memory.promoted", "bytes",
+            "undertow.bytes.received", "bytes",
+            "undertow.bytes.sent", "bytes",
+            "undertow.processing.time", "seconds");
+
     /** Gauges that only count up and are charted as counters (rule 2). */
     static final Set<String> CUMULATIVE = Set.of("cpu_process_cpu_time");
 
@@ -171,7 +186,13 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
 
     /** Rule 3 for a single sample in the data table. */
     MetricUnit unit(MetricSample sample) {
-        return unit.category() == MetricUnit.Category.RATIO ? unit : MetricUnit.of(sample.unit());
+        if (unit.category() == MetricUnit.Category.RATIO) {
+            return unit;
+        }
+        MetricUnit reported = MetricUnit.of(sample.unit());
+        return reported.category() == MetricUnit.Category.UNITLESS
+                ? curated(sample.name(), sample.source()).orElse(reported)
+                : reported;
     }
 
     /** Rule 4: the statistic plotted for a series, empty for gauge series without statistics. */
@@ -224,7 +245,17 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
     private static MetricUnit unit(Meter meter) {
         boolean dimensionless = meter.source() == MetricSource.OPENTELEMETRY
                 && MetricUnit.DIMENSIONLESS.equals(meter.unit().label());
-        return dimensionless || RATIOS.contains(meter.name()) ? MetricUnit.ratio() : meter.unit();
+        if (dimensionless || RATIOS.contains(meter.name())) {
+            return MetricUnit.ratio();
+        }
+        return meter.unit().category() == MetricUnit.Category.UNITLESS
+                ? curated(meter.name(), meter.source()).orElse(meter.unit())
+                : meter.unit();
+    }
+
+    /** Rule 3: the curated unit of a Micrometer meter, for meters and samples reported without unit. */
+    private static Optional<MetricUnit> curated(String name, MetricSource source) {
+        return source == MetricSource.MICROMETER ? Optional.ofNullable(UNITS.get(name)).map(MetricUnit::of) : Optional.empty();
     }
 
     /** Rule 7. */
