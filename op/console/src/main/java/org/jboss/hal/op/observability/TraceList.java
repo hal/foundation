@@ -42,6 +42,7 @@ import static org.patternfly.component.table.Td.td;
 import static org.patternfly.component.table.Th.th;
 import static org.patternfly.component.table.Thead.thead;
 import static org.patternfly.component.table.Tr.tr;
+import static org.patternfly.component.table.Wrap.fitContent;
 import static org.patternfly.component.tooltip.Tooltip.tooltip;
 import static org.patternfly.icon.IconSets.fas.circleExclamation;
 import static org.patternfly.style.Classes.util;
@@ -79,7 +80,8 @@ final class TraceList implements IsElement<HTMLElement> {
                 .addItem(th(STARTED).text(observabilityMsg().started()))
                 .addItem(th(DURATION).text(observabilityMsg().duration()))
                 .addItem(th(SPANS).text(observabilityMsg().spans()))
-                .addItem(th(STATUS).text(observabilityMsg().status()));
+                // fits its content: in the compact list next to the drawer, the header was truncated
+                .addItem(th(STATUS).wrap(fitContent).text(observabilityMsg().status()));
         this.tbody = tbody();
         this.table = table().compact()
                 .selectionMode(single)
