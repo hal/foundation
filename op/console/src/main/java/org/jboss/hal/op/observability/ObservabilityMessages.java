@@ -71,6 +71,10 @@ public interface ObservabilityMessages {
     @Message("Value")
     String valueColumn();
 
+    /** Shown above the samples table if it shows only the newest readings, e.g. "Showing the newest 500 of 3,120 readings". */
+    @Message("Showing the newest {shown} of {total} readings")
+    String newestReadings(String shown, String total);
+
     /** Column header in the samples table: the attributes (tags) of the sample. */
     @Message("Labels")
     String labelsColumn();

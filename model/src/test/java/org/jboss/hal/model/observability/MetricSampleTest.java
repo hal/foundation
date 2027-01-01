@@ -24,6 +24,7 @@ import static org.jboss.hal.model.observability.Samples.sample;
 import static org.jboss.hal.model.observability.Samples.sampleWithoutValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MetricSampleTest {
@@ -74,6 +75,17 @@ class MetricSampleTest {
 
         assertEquals(List.of(new Percentile(0.5, 0.1), new Percentile(0.99, 0.5)), s.percentiles());
         assertEquals("seconds", s.percentileUnit());
+    }
+
+
+    @Test
+    void bucketsAndPercentilesAreParsedOnce() {
+        MetricSample s = sample("http.requests", "micrometer", "TIMER", "count", 1000L, 10)
+                .withBuckets(new double[]{0.01}, new long[]{9, 1})
+                .withPercentiles("seconds", 0.5, 0.1);
+
+        assertSame(s.buckets(), s.buckets());
+        assertSame(s.percentiles(), s.percentiles());
     }
 
     @Test
