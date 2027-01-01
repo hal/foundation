@@ -20,11 +20,17 @@ import java.util.List;
 import org.jboss.elemento.IsElement;
 import org.jboss.elemento.logger.Logger;
 import org.jboss.hal.model.observability.Trace;
+import org.gwtproject.event.shared.HandlerRegistration;
 import org.patternfly.component.drawer.Drawer;
 
+import elemental2.dom.DomGlobal;
+import elemental2.dom.Element;
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.elemento.DomGlobal.window;
 import static org.jboss.elemento.Elements.div;
+import static org.jboss.elemento.EventType.bind;
+import static org.jboss.elemento.EventType.resize;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
 import static org.jboss.hal.ui.brick.EmptyStateBricks.error;
@@ -46,6 +52,10 @@ import static org.patternfly.component.emptystate.EmptyState.emptyState;
 import static org.patternfly.component.emptystate.EmptyStateActions.emptyStateActions;
 import static org.patternfly.component.emptystate.EmptyStateFooter.emptyStateFooter;
 import static org.patternfly.component.title.Title.title;
+import static org.patternfly.style.Classes.component;
+import static org.patternfly.style.Classes.main;
+import static org.patternfly.style.Classes.page;
+import static org.patternfly.style.Classes.section;
 import static org.patternfly.style.Size.lg;
 
 /**
@@ -57,6 +67,9 @@ final class TracesView implements IsElement<HTMLElement> {
     private static final Logger logger = Logger.getLogger(TracesView.class.getName());
     private static final String DRAWER_SIZE = "66%";
     private static final String SEPARATOR = " · ";
+    /** The drawer never gets smaller than this; on lower screens the page scrolls a bit. */
+    private static final int MIN_DRAWER_HEIGHT = 320;
+    private static final String HEIGHT = "height";
 
     private final TelemetryClient client;
     private final TelemetryPoller poller;
@@ -75,6 +88,7 @@ final class TracesView implements IsElement<HTMLElement> {
     private ObservabilityFilter filter;
     private List<Trace> traces;
     private String openTraceId;
+    private HandlerRegistration resizeHandler;
     private int request;
     private boolean active;
     private boolean loaded;
@@ -263,6 +277,34 @@ final class TracesView implements IsElement<HTMLElement> {
         removeChildrenFrom(panelBody);
         panelBody.appendChild(new TraceWaterfall(trace).element());
         drawer.expand(false);
+        fitHeight();
+        if (resizeHandler == null) {
+            resizeHandler = bind(DomGlobal.window, resize, event -> fitHeight());
+        }
+    }
+
+    /**
+     * Limits the open drawer to the visible part of the page, so that the trace list and the panel scroll on their own
+     * instead of the page: otherwise the list moves out of view while reading span details.
+     */
+    private void fitHeight() {
+        Element scroller = root.closest("main");
+        HTMLElement pageSection = (HTMLElement) root.closest("." + component(page, main, section));
+        if (scroller == null || pageSection == null) {
+            return;
+        }
+        double top = root.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+        double bottom = parseDouble(window.getComputedStyle(pageSection).getPropertyValue("padding-block-end"));
+        double height = Math.max(MIN_DRAWER_HEIGHT, scroller.clientHeight - top - bottom);
+        root.style.setProperty(HEIGHT, height + "px");
+    }
+
+    private static double parseDouble(String pixels) {
+        try {
+            return Double.parseDouble(pixels.replace("px", "").trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private void close() {
@@ -272,6 +314,11 @@ final class TracesView implements IsElement<HTMLElement> {
 
     /** Resets the list and the panel after the drawer was collapsed, by {@link #close()} or the close button. */
     private void closed() {
+        if (resizeHandler != null) {
+            resizeHandler.removeHandler();
+            resizeHandler = null;
+        }
+        root.style.removeProperty(HEIGHT);
         openTraceId = null;
         list.select("");
         list.compact(false);

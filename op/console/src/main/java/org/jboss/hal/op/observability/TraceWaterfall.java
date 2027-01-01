@@ -86,7 +86,6 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
     private final HTMLElement details;
     private final HTMLElement root;
     private Tr rootRow;
-    private Tr selected;
 
     TraceWaterfall(Trace trace) {
         this.trace = trace;
@@ -169,11 +168,7 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
         if (!children.isEmpty()) {
             // prepended after the children were built: every parent row comes before its descendants
             parentRows.add(0, tr);
-            // PFJ inserts each child row directly after its parent row, which reverses the order: add them reversed.
-            // https://github.com/patternfly-java/patternfly-java/issues/660 - revisit (drop the reversal) once PFJ fixes this.
-            for (int i = children.size() - 1; i >= 0; i--) {
-                tr.addChild(children.get(i));
-            }
+            children.forEach(tr::addChild);
         }
         return tr;
     }
@@ -225,11 +220,6 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
     // ------------------------------------------------------ details
 
     private void select(Tr tr) {
-        if (selected != null && selected != tr) {
-            // PFJ's single selection only clears the top-level rows of a tree table
-            table.select(selected, false, false);
-        }
-        selected = tr;
         Span span = tr.get(SPAN_KEY);
         removeChildrenFrom(details);
         details.appendChild(details(span).element());
