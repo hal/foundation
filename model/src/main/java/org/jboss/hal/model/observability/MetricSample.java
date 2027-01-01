@@ -52,6 +52,10 @@ public class MetricSample extends ModelNode {
     private static final String UPPER_BOUND = "upper-bound";
     private static final String VALUE = "value";
 
+    // parsed on first use and kept: the sample is read, not modified, once it's grouped into meters
+    private List<Bucket> buckets;
+    private List<Percentile> percentiles;
+
     public MetricSample(ModelNode node) {
         set(node);
     }
@@ -115,6 +119,13 @@ public class MetricSample extends ModelNode {
 
     /** The buckets. A missing lower bound is the previous bucket's upper bound; a missing bound is open. */
     public List<Bucket> buckets() {
+        if (buckets == null) {
+            buckets = parseBuckets();
+        }
+        return buckets;
+    }
+
+    private List<Bucket> parseBuckets() {
         if (!hasDefined(BUCKETS)) {
             return Collections.emptyList();
         }
@@ -136,6 +147,13 @@ public class MetricSample extends ModelNode {
 
     /** The published percentiles sorted by rank. */
     public List<Percentile> percentiles() {
+        if (percentiles == null) {
+            percentiles = parsePercentiles();
+        }
+        return percentiles;
+    }
+
+    private List<Percentile> parsePercentiles() {
         if (!hasDefined(PERCENTILES)) {
             return Collections.emptyList();
         }

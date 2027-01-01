@@ -15,14 +15,11 @@
  */
 package org.jboss.hal.op.observability;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import org.jboss.elemento.Id;
 import org.jboss.hal.model.observability.Meter;
 import org.jboss.hal.model.observability.MetricSample;
-import org.jboss.hal.model.observability.Series;
 import org.patternfly.component.modal.Modal;
 
 import elemental2.dom.HTMLElement;
@@ -30,6 +27,8 @@ import elemental2.dom.HTMLElement;
 import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.removeChildrenFrom;
 import static org.jboss.hal.op.observability.ObservabilityMessages.observabilityMsg;
+import static org.patternfly.component.content.Content.content;
+import static org.patternfly.component.content.ContentType.small;
 import static org.patternfly.component.label.Label.label;
 import static org.patternfly.component.modal.Modal.modal;
 import static org.patternfly.component.modal.ModalBody.modalBody;
@@ -108,23 +107,23 @@ final class MeterModal {
 
     // ------------------------------------------------------ data
 
-    private record Row(MetricSample sample, String labels) {}
-
     private void showData() {
         ChartPlan plan = ChartPlan.of(meter);
-        List<Row> rows = new ArrayList<>();
-        for (Series series : meter.series()) {
-            series.samples().forEach(sample -> rows.add(new Row(sample, series.label())));
-        }
-        rows.sort(Comparator.comparingLong((Row row) -> row.sample().timestamp()).reversed());
+        DataRows data = DataRows.of(meter);
         removeChildrenFrom(dataHolder);
+        if (data.capped()) {
+            dataHolder.appendChild(content(small).css(util("pt-md"))
+                    .text(observabilityMsg().newestReadings(ValueFormat.number(data.rows().size()),
+                            ValueFormat.number(data.total())))
+                    .element());
+        }
         dataHolder.appendChild(table().compact()
                 .addHead(thead().addRow(tr(Id.unique("head"))
                         .addItem(th("time").text(observabilityMsg().timeColumn()))
                         .addItem(th("statistic").text(observabilityMsg().statisticColumn()))
                         .addItem(th("value").text(observabilityMsg().valueColumn()))
                         .addItem(th("labels").text(observabilityMsg().labelsColumn()))))
-                .addBody(tbody().addRows(rows, row -> tr(Id.unique("row"))
+                .addBody(tbody().addRows(data.rows(), row -> tr(Id.unique("row"))
                         .addItem(td(observabilityMsg().timeColumn()).text(DetailChart.time(row.sample().timestamp())))
                         // statistics are DMR values, not translated
                         .addItem(td(observabilityMsg().statisticColumn()).text(row.sample().statistic()))
