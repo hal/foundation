@@ -91,6 +91,8 @@ final class MeterCard implements IsElement<HTMLElement> {
         this.areas = new LinkedHashMap<>();
         this.labels = List.of();
         this.root = card().compact()
+                // clickable cards share a common name (radio group of the selectable actions)
+                .name(METER_CARD)
                 .clickable((event, card) -> onOpen.accept(key))
                 .addHeader(cardHeader()
                         .addTitle(cardTitle()
