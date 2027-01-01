@@ -34,14 +34,14 @@ class ObservabilityFilterTest {
 
     @Test
     void roundTripsQuery() {
-        ObservabilityFilter f = new ObservabilityFilter("foo.war", MetricSource.MICROMETER, "jvm.mem", METRICS);
+        ObservabilityFilter f = new ObservabilityFilter("foo.war", MetricSource.MICROMETER, "jvm.mem", METRICS, false);
 
         assertEquals(Map.of("deployment", "foo.war", "source", "micrometer", "filter", "jvm.mem"), f.toQuery());
         assertEquals(f, ObservabilityFilter.of(f.toQuery()));
         assertEquals(Map.of(), ObservabilityFilter.DEFAULT.toQuery());
         assertEquals(ObservabilityFilter.DEFAULT, ObservabilityFilter.of(Map.of()));
 
-        ObservabilityFilter traces = new ObservabilityFilter("foo.war", MetricSource.MICROMETER, "jvm.mem", TRACES);
+        ObservabilityFilter traces = new ObservabilityFilter("foo.war", MetricSource.MICROMETER, "jvm.mem", TRACES, false);
         assertEquals(Map.of("deployment", "foo.war", "source", "micrometer", "filter", "jvm.mem", "view", "traces"),
                 traces.toQuery());
         assertEquals(traces, ObservabilityFilter.of(traces.toQuery()));
@@ -78,8 +78,22 @@ class ObservabilityFilterTest {
     void withersReplaceOneField() {
         ObservabilityFilter f = ObservabilityFilter.DEFAULT.withDeployment("a.war").withSource(MetricSource.OPENTELEMETRY);
 
-        assertEquals(new ObservabilityFilter("a.war", MetricSource.OPENTELEMETRY, "", METRICS), f);
+        assertEquals(new ObservabilityFilter("a.war", MetricSource.OPENTELEMETRY, "", METRICS, false), f);
         assertEquals("", f.withDeployment("").deployment());
+    }
+
+    @Test
+    void showAllIsPersistedOnlyIfSet() {
+        ObservabilityFilter all = ObservabilityFilter.DEFAULT.withShowAll(true);
+
+        assertEquals(Map.of("all", "true"), all.toQuery());
+        assertEquals(all, ObservabilityFilter.of(all.toQuery()));
+        assertFalse(ObservabilityFilter.of(Map.of("all", "bogus")).showAll());
+    }
+
+    @Test
+    void withViewKeepsShowAll() {
+        assertTrue(ObservabilityFilter.DEFAULT.withShowAll(true).withView(TRACES).showAll());
     }
 
     @Test

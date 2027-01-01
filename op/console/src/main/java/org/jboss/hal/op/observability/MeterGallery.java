@@ -24,33 +24,45 @@ import java.util.function.Consumer;
 
 import org.jboss.elemento.IsElement;
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MeterCatalog;
 
 import elemental2.dom.HTMLElement;
 
+import static org.jboss.elemento.Elements.div;
 import static org.jboss.elemento.Elements.setVisible;
 import static org.patternfly.layout.gallery.Gallery.gallery;
 
 /**
- * The cards of all meters in name order. Cards are added, updated in place and removed by meter key; existing cards are never
- * moved (moving a chart element re-mounts it).
+ * The cards of all meters in name order, with the {@link StaticValues static values} above them. Which meters get a visible
+ * card follows the {@link MeterCatalog}: duplicates and SDK internals are hidden and meters with fixed values are listed as
+ * static values, unless the filter shows all meters. Cards are added, updated in place and removed by meter key; existing
+ * cards are never moved (moving a chart element re-mounts it).
  */
 final class MeterGallery implements IsElement<HTMLElement> {
 
     private static final String MIN_WIDTH = "18rem";
 
     private final HTMLElement root;
+    private final HTMLElement cardHolder;
+    private final StaticValues staticValues;
     private final Consumer<String> onOpen;
     private final Map<String, MeterCard> cards;
     private List<Meter> meters;
+    private MeterCatalog.Curated curated;
+    private Set<String> cardKeys;
     private int visible;
 
     MeterGallery(Consumer<String> onOpen) {
         this.onOpen = onOpen;
         this.cards = new LinkedHashMap<>();
         this.meters = List.of();
-        this.root = gallery().gutter()
+        this.curated = MeterCatalog.curate(List.of());
+        this.cardKeys = Set.of();
+        this.staticValues = new StaticValues();
+        this.cardHolder = gallery().gutter()
                 .style("--pf-v6-l-gallery--GridTemplateColumns--min", MIN_WIDTH)
                 .element();
+        this.root = div().add(staticValues).add(cardHolder).element();
     }
 
     @Override
@@ -61,8 +73,9 @@ final class MeterGallery implements IsElement<HTMLElement> {
     /** Adds, updates and removes cards so that they match {@code meters} (sorted by name), and applies the filter. */
     void update(List<Meter> meters, ObservabilityFilter filter) {
         this.meters = meters;
-        Set<String> keys = new HashSet<>();
-        meters.forEach(meter -> keys.add(meter.key()));
+        this.curated = MeterCatalog.curate(meters);
+        this.cardKeys = keys(curated.cards());
+        Set<String> keys = keys(meters);
         cards.entrySet().removeIf(entry -> {
             boolean gone = !keys.contains(entry.getKey());
             if (gone) {
@@ -78,18 +91,17 @@ final class MeterGallery implements IsElement<HTMLElement> {
             MeterCard card = cards.get(meter.key());
             if (card == null) {
                 card = new MeterCard(meter, onOpen);
-                root.insertBefore(card.element(), next != null ? next.element() : null);
+                cardHolder.insertBefore(card.element(), next != null ? next.element() : null);
                 cards.put(meter.key(), card);
             } else {
                 card.update(meter);
             }
-            boolean matches = filter.matches(meter);
-            setVisible(card.element(), matches);
-            if (matches) {
+            if (show(card, meter, filter)) {
                 visible++;
             }
             next = card;
         }
+        updateStaticValues(filter);
     }
 
     /** Shows only the cards matching {@code filter}, without new data. */
@@ -97,14 +109,11 @@ final class MeterGallery implements IsElement<HTMLElement> {
         visible = 0;
         for (Meter meter : meters) {
             MeterCard card = cards.get(meter.key());
-            if (card != null) {
-                boolean matches = filter.matches(meter);
-                setVisible(card.element(), matches);
-                if (matches) {
-                    visible++;
-                }
+            if (card != null && show(card, meter, filter)) {
+                visible++;
             }
         }
+        updateStaticValues(filter);
     }
 
     /** Removes all cards, e.g. when the scope changes. */
@@ -112,7 +121,10 @@ final class MeterGallery implements IsElement<HTMLElement> {
         cards.values().forEach(card -> card.element().remove());
         cards.clear();
         meters = List.of();
+        curated = MeterCatalog.curate(List.of());
+        cardKeys = Set.of();
         visible = 0;
+        staticValues.update(List.of(), ObservabilityFilter.DEFAULT);
     }
 
     /** The meter of the last update with the given key, {@code null} if there is none. */
@@ -130,8 +142,28 @@ final class MeterGallery implements IsElement<HTMLElement> {
         return !meters.isEmpty();
     }
 
-    /** Whether no card is visible. */
+    /** Whether neither a card nor a static value is visible. */
     boolean isEmpty() {
-        return visible == 0;
+        return visible == 0 && staticValues.isEmpty();
+    }
+
+    // ------------------------------------------------------ internal
+
+    /** Shows the card if the meter matches the filter and is a curated card (or the filter shows all meters). */
+    private boolean show(MeterCard card, Meter meter, ObservabilityFilter filter) {
+        boolean shown = filter.matches(meter) && (filter.showAll() || cardKeys.contains(meter.key()));
+        setVisible(card.element(), shown);
+        return shown;
+    }
+
+    /** All meters are cards if the filter shows all meters: no static values then. */
+    private void updateStaticValues(ObservabilityFilter filter) {
+        staticValues.update(filter.showAll() ? List.of() : curated.statics(), filter);
+    }
+
+    private static Set<String> keys(List<Meter> meters) {
+        Set<String> keys = new HashSet<>();
+        meters.forEach(meter -> keys.add(meter.key()));
+        return keys;
     }
 }
