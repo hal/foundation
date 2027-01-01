@@ -216,6 +216,10 @@ public interface ObservabilityMessages {
     @Message("{count, plural, one {# span} other {# spans}}")
     String spanCount(int count);
 
+    /** Label of a span nested deeper than the trace waterfall indents, with its level in the span tree. */
+    @Message("Level {level}")
+    String spanLevel(int level);
+
     /** Placeholder in traces filter input. */
     @Message("Filter by trace name")
     String filterTraces();

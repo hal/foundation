@@ -19,6 +19,11 @@
     --hal-c-trace-waterfall__scale--Height: var(--pf-t--global--spacer--lg);
 }
 
+/* a compact indent step (PatternFly: 32px), so deep span trees leave room for the timing column */
+.hal-c-trace-waterfall .pf-v6-c-table {
+    --pf-v6-c-table__tree-view-main--nested-indent--base: var(--pf-t--global--spacer--md);
+}
+
 .hal-c-trace-waterfall__scale {
     position: relative;
     height: var(--hal-c-trace-waterfall__scale--Height);
