@@ -276,10 +276,10 @@ public class ObservabilityPage implements Page {
         show(loading);
     }
 
-    /** Clears the name filter (and the source on the metrics tab); keeps the scope and the tab. */
+    /** Clears the name filter (and the source on the metrics tab); keeps the scope, the tab and the all metrics switch. */
     private void clearFilters() {
         ObservabilityFilter cleared = filter.view() == ObservabilityView.METRICS
-                ? ObservabilityFilter.DEFAULT.withDeployment(filter.deployment())
+                ? ObservabilityFilter.DEFAULT.withDeployment(filter.deployment()).withShowAll(filter.showAll())
                 : filter.withText("");
         toolbar.filter(cleared);
         onFilter(cleared);

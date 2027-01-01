@@ -30,24 +30,28 @@ import org.jboss.hal.model.observability.Trace;
  * @param source     the metric source, {@link MetricSource#UNDEFINED} for all sources
  * @param text       the case-insensitive name filter, empty for all meters/traces
  * @param view       the visible tab, {@link ObservabilityView#METRICS} by default
+ * @param showAll    whether to show all meters, including duplicates and SDK internals, as cards
  */
-record ObservabilityFilter(String deployment, MetricSource source, String text, ObservabilityView view) {
+record ObservabilityFilter(String deployment, MetricSource source, String text, ObservabilityView view,
+        boolean showAll) {
 
     static final ObservabilityFilter DEFAULT = new ObservabilityFilter("", MetricSource.UNDEFINED, "",
-            ObservabilityView.METRICS);
+            ObservabilityView.METRICS, false);
 
+    private static final String ALL = "all";
     private static final String DEPLOYMENT = "deployment";
     private static final String FILTER = "filter";
     private static final String SOURCE = "source";
     private static final String VIEW = "view";
 
     /** The names of all query parameters used by the filter. */
-    static final List<String> PARAMETERS = List.of(DEPLOYMENT, SOURCE, FILTER, VIEW);
+    static final List<String> PARAMETERS = List.of(DEPLOYMENT, SOURCE, FILTER, VIEW, ALL);
 
     /** Reads the filter from query parameters; missing or unknown values fall back to the defaults. */
     static ObservabilityFilter of(Map<String, String> query) {
         return new ObservabilityFilter(query.getOrDefault(DEPLOYMENT, ""), MetricSource.of(query.get(SOURCE)),
-                query.getOrDefault(FILTER, ""), ObservabilityView.of(query.get(VIEW)));
+                query.getOrDefault(FILTER, ""), ObservabilityView.of(query.get(VIEW)),
+                Boolean.parseBoolean(query.get(ALL)));
     }
 
     ObservabilityFilter {
@@ -72,6 +76,9 @@ record ObservabilityFilter(String deployment, MetricSource source, String text, 
         if (view != ObservabilityView.METRICS) {
             query.put(VIEW, view.id());
         }
+        if (showAll) {
+            query.put(ALL, String.valueOf(true));
+        }
         return query;
     }
 
@@ -84,19 +91,23 @@ record ObservabilityFilter(String deployment, MetricSource source, String text, 
     }
 
     ObservabilityFilter withDeployment(String deployment) {
-        return new ObservabilityFilter(deployment, source, text, view);
+        return new ObservabilityFilter(deployment, source, text, view, showAll);
     }
 
     ObservabilityFilter withSource(MetricSource source) {
-        return new ObservabilityFilter(deployment, source, text, view);
+        return new ObservabilityFilter(deployment, source, text, view, showAll);
     }
 
     ObservabilityFilter withText(String text) {
-        return new ObservabilityFilter(deployment, source, text, view);
+        return new ObservabilityFilter(deployment, source, text, view, showAll);
     }
 
     /** Switches the tab; clears {@link #text()} since metrics and traces have different name spaces. */
     ObservabilityFilter withView(ObservabilityView view) {
-        return new ObservabilityFilter(deployment, source, "", view);
+        return new ObservabilityFilter(deployment, source, "", view, showAll);
+    }
+
+    ObservabilityFilter withShowAll(boolean showAll) {
+        return new ObservabilityFilter(deployment, source, text, view, showAll);
     }
 }

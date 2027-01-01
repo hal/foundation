@@ -51,6 +51,21 @@ public interface ObservabilityMessages {
     @Message("Live")
     String live();
 
+    /**
+     * Label of the switch that shows all meters as cards, including the duplicates of legacy WildFly metrics, the SDK
+     * internals and the meters with fixed values.
+     */
+    @Message("All metrics")
+    String allMetrics();
+
+    /** Title of the card that lists the meters whose values are fixed while the server runs (CPUs, memory limits, ...). */
+    @Message("Static values")
+    String staticValues();
+
+    /** Value of a limit that is not defined, e.g. the maximum non-heap memory. */
+    @Message("Unlimited")
+    String unlimited();
+
     /** Title of the detail modal tab that shows the chart of a meter. */
     @Message("Chart")
     String chart();

@@ -66,6 +66,8 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
     private final SingleSelect source;
     private final ToolbarItem sourceItem;
     private final SearchInputGroup search;
+    private final Switch allMetrics;
+    private final ToolbarItem allMetricsItem;
     private final HTMLElement root;
     private ObservabilityFilter filter;
 
@@ -96,17 +98,22 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
                 .onClear((event, input) -> change(filter.withText("")));
         search.input().apply(input -> input.autocomplete = "off");
         FilterShortcut.register(search);
+        allMetrics = switch_(Id.unique(), "observability-all-metrics", initial.showAll())
+                .label(observabilityMsg().allMetrics())
+                .onChange((event, component, value) -> change(filter.withShowAll(value)));
         Switch live = switch_(Id.unique(), "observability-live", true)
                 .label(observabilityMsg().live())
                 .onChange((event, component, value) -> onLive.accept(value));
 
         sourceItem = toolbarItem().add(source);
+        allMetricsItem = toolbarItem().add(allMetrics);
         root = toolbar().ouiaId(PAGE_OBSERVABILITY_TOOLBAR)
                 .addContent(toolbarContent()
                         .addGroup(toolbarGroup(filterGroup)
                                 .addItem(toolbarItem().add(scope))
                                 .addItem(sourceItem)
-                                .addItem(toolbarItem().css(modifier("search-filter")).add(search)))
+                                .addItem(toolbarItem().css(modifier("search-filter")).add(search))
+                                .addItem(allMetricsItem))
                         .addGroup(toolbarGroup(actionGroup).css(modifier("align-end"))
                                 .addItem(toolbarItem().add(live))
                                 .addItem(toolbarItem().add(button().plain().icon(arrowsRotate())
@@ -130,8 +137,8 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
     }
 
     /**
-     * Shows {@code filter} without firing the filter callback. The source select is shown on the metrics tab only and the
-     * search placeholder follows the tab.
+     * Shows {@code filter} without firing the filter callback. The source select and the all metrics switch are shown on
+     * the metrics tab only and the search placeholder follows the tab.
      */
     void filter(ObservabilityFilter filter) {
         this.filter = filter;
@@ -145,7 +152,11 @@ final class ObservabilityToolbar implements IsElement<HTMLElement> {
             search.value(filter.text(), false);
         }
         boolean metrics = filter.view() == ObservabilityView.METRICS;
+        if (allMetrics.value() != filter.showAll()) {
+            allMetrics.value(filter.showAll(), false);
+        }
         setVisible(sourceItem.element(), metrics);
+        setVisible(allMetricsItem.element(), metrics);
         search.placeholder(metrics ? filterMsg().filterByName() : observabilityMsg().filterTraces());
     }
 
