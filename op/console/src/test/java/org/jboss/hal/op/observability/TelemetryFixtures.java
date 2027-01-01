@@ -145,6 +145,13 @@ final class TelemetryFixtures {
                 sample("jvm.threads.started", MICROMETER, "COUNTER", "count", T2, 239));
     }
 
+    /** Counter of CPU nanoseconds with statistic {@code count}, reported without unit. */
+    static Meter processCpuTime() {
+        return meter(
+                sample("process.cpu.time", MICROMETER, "COUNTER", "count", T1, 18_709_513_000.0),
+                sample("process.cpu.time", MICROMETER, "COUNTER", "count", T2, 18_959_513_000.0));
+    }
+
     /** Timer with {@code count}, {@code total} and {@code max}. */
     static Meter jvmGcPause() {
         String[] tags = {"action", "end of minor GC", "cause", "G1 Evacuation Pause", "gc", "G1 Young Generation"};
