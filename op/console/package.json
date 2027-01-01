@@ -21,7 +21,7 @@
     "intl-messageformat": "13.1.0"
   },
   "devDependencies": {
-    "@cyclonedx/cdxgen": "12.9.3",
+    "@cyclonedx/cdxgen": "12.9.5",
     "esbuild": "^0.28.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
