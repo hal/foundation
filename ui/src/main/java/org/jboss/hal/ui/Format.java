@@ -56,7 +56,7 @@ public class Format {
      */
     public static String humanReadableBytes(long size) {
         if (size <= 0) {
-            return "0";
+            return numberFormat(numberFormatOptions().style(unit).unit(byte_)).format(0);
         }
         Unit[] units = new Unit[]{byte_, kilobyte, megabyte, gigabyte, terabyte};
         int digitGroups = (int) (Math.log10(size) / Math.log10(1024));

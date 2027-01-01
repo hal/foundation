@@ -82,7 +82,7 @@ class ChartPlanTest {
             new Row("jvm_uptime", TelemetryFixtures::jvmUptime, GAUGE, Category.DURATION, "value", false, false, true, false),
             new Row("cpu_process_cpu_time", TelemetryFixtures::cpuProcessCpuTime, COUNTER, Category.DURATION, "value",
                     false, false, false, false),
-            new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.UNITLESS, "count",
+            new Row("jvm.threads.started", TelemetryFixtures::jvmThreadsStarted, COUNTER, Category.COUNT, "count",
                     false, false, false, false),
             new Row("process.cpu.time", TelemetryFixtures::processCpuTime, COUNTER, Category.DURATION, "count",
                     false, false, false, false),
@@ -179,6 +179,14 @@ class ChartPlanTest {
         assertEquals(1.0, ChartPlan.of(meter(
                 with(sample("process.cpu.time", "micrometer", "COUNTER", "total", 1, 5), "unit", "seconds")))
                 .unit().factor());
+    }
+
+    @Test
+    void curatedCountNounIsPluralised() {
+        MetricUnit unit = ChartPlan.of(meter(sample("undertow.request.count", "micrometer", "COUNTER", "count", 1, 5)))
+                .unit();
+        assertEquals(Category.COUNT, unit.category());
+        assertEquals("requests", unit.label(2));
     }
 
     @Test

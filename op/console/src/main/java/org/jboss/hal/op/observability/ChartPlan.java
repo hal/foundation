@@ -57,8 +57,8 @@ import org.jboss.hal.model.observability.Series;
  *     </ul>
  *     <strong>Curated units.</strong> Micrometer meters in {@link #UNITS} get the listed unit when the server reports
  *     none. The server converts their values to base units but drops the unit for counters (tracked in #572); drop
- *     entries once it reports them. Example: {@code process.cpu.time} (CPU nanoseconds), shown in ms/s like
- *     {@code jvm.cpu.time}.
+ *     entries once it reports them. Examples: {@code process.cpu.time} (CPU nanoseconds), shown in ms/s like
+ *     {@code jvm.cpu.time}; {@code jvm.threads.started} (threads), shown in threads/s instead of a bare "/s".
  *     All other meters use the reported unit. In the data table, every sample of a ratio meter is a ratio; samples
  *     without unit of a meter in {@link #UNITS} get the curated unit; samples of other meters keep their own unit
  *     ({@link #unit(MetricSample)}), e.g. a timer's {@code count} has none.</li>
@@ -132,14 +132,21 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
             "jvm.gc.overhead", "jvm.memory.usage.after.gc");
 
     /** Units of Micrometer meters that the server reports without unit (rule 3). */
-    static final Map<String, String> UNITS = Map.of(
-            "process.cpu.time", "ns",
-            "gc_time", "seconds",
-            "jvm.gc.memory.allocated", "bytes",
-            "jvm.gc.memory.promoted", "bytes",
-            "undertow.bytes.received", "bytes",
-            "undertow.bytes.sent", "bytes",
-            "undertow.processing.time", "seconds");
+    static final Map<String, String> UNITS = Map.ofEntries(
+            Map.entry("process.cpu.time", "ns"),
+            Map.entry("gc_time", "seconds"),
+            Map.entry("undertow.processing.time", "seconds"),
+            Map.entry("jvm.gc.memory.allocated", "bytes"),
+            Map.entry("jvm.gc.memory.promoted", "bytes"),
+            Map.entry("undertow.bytes.received", "bytes"),
+            Map.entry("undertow.bytes.sent", "bytes"),
+            Map.entry("classloader_loaded_classes", "classes"),
+            Map.entry("classloader_unloaded_classes", "classes"),
+            Map.entry("jvm.classes.loaded.count", "classes"),
+            Map.entry("jvm.classes.unloaded", "classes"),
+            Map.entry("jvm.threads.started", "threads"),
+            Map.entry("undertow.request.count", "{request}"),
+            Map.entry("undertow.error.count", "{error}"));
 
     /** Gauges that only count up and are charted as counters (rule 2). */
     static final Set<String> CUMULATIVE = Set.of("cpu_process_cpu_time");
