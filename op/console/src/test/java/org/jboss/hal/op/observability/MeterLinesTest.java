@@ -164,6 +164,15 @@ class MeterLinesTest {
     }
 
     @Test
+    void cumulativeGaugeSparklineIsRate() {
+        List<Line> lines = MeterLines.sparkline(TelemetryFixtures.cpuProcessCpuTime());
+
+        assertEquals(1, lines.get(0).readings().size());
+        assertEquals(TelemetryFixtures.T2, lines.get(0).readings().get(0).time());
+        assertEquals(0.05, lines.get(0).readings().get(0).value(), 1e-9);
+    }
+
+    @Test
     void openTelemetrySumCounterSparklineIsRate() {
         // monotonic OTel sums arrive as COUNTER with statistic "sum"
         ModelNode first = with(sample("c", "opentelemetry", "COUNTER", "sum", 1000, 10), "temporality", "CUMULATIVE");
