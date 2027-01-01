@@ -74,6 +74,8 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
     private static final String ERROR = "error";
     private static final String MIN_BAR_WIDTH = "2px";
     private static final String NEAREST = "nearest";
+    /** The first tick of the time scale: the start of the trace needs no unit. */
+    private static final String ZERO = "0";
     private static final double PERCENT = 100;
     /** Spans ending after this fraction of the trace show their duration before the bar instead of after it. */
     private static final double DURATION_BEFORE_THRESHOLD = 0.8;
@@ -181,7 +183,7 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
             scale.appendChild(span().css(halComponent(TRACE_WATERFALL, "tick"))
                     .style("left", percent)
                     .style("transform", "translateX(-" + percent + ")")
-                    .text(ValueFormat.millis(tick.millis()))
+                    .text(tick.millis() == 0 ? ZERO : ValueFormat.millis(tick.millis()))
                     .element());
         }
         return th(TIMING_COLUMN).aria(Aria.label, observabilityMsg().duration()).add(scale);
