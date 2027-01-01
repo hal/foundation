@@ -332,6 +332,22 @@ class ChartPlanTest {
         assertNull(ChartPlan.of(meter(sample("memory_used_heap", "opentelemetry", "GAUGE", "value", 1, 1))).limit());
     }
 
+    // ------------------------------------------------------ rule 10: sparkline lines
+
+    @Test
+    void multiSeriesMetersThatAreNotStackedDrawLines() {
+        // unitless: not stacked (rule 7)
+        assertTrue(ChartPlan.of(meter(
+                sample("x", "micrometer", "GAUGE", "value", 1, 0.5, "id", "a"),
+                sample("x", "micrometer", "GAUGE", "value", 1, 0.7, "id", "b"))).lines());
+    }
+
+    @Test
+    void stackedAndSingleSeriesMetersDrawAreas() {
+        assertFalse(ChartPlan.of(TelemetryFixtures.jvmThreadsStates()).lines());
+        assertFalse(ChartPlan.of(TelemetryFixtures.jvmThreadsLive()).lines());
+    }
+
     // ------------------------------------------------------ helpers
 
     private static Optional<String> statistic(String type, String statistic) {
