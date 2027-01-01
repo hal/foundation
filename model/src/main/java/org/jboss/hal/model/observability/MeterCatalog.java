@@ -59,7 +59,8 @@ public final class MeterCatalog {
             "jvm_uptime",
             "memory_max_heap",
             "memory_max_nonheap",
-            "system.cpu.count");
+            "system.cpu.count",
+            "undertow.max.active.sessions");
 
     /** Meters of the OpenTelemetry SDK about itself. */
     private static final String INTERNAL_PREFIX = "otel.sdk.";
@@ -89,10 +90,15 @@ public final class MeterCatalog {
         List<Meter> statics = new ArrayList<>();
         for (Meter meter : meters) {
             if (!hidden(meter, present)) {
-                (STATICS.contains(meter.name()) ? statics : cards).add(meter);
+                (isStatic(meter.name()) ? statics : cards).add(meter);
             }
         }
         return new Curated(cards, statics);
+    }
+
+    /** Whether the values of the meter are fixed while the JVM runs (hardware, limits and configured sizes). */
+    public static boolean isStatic(String name) {
+        return STATICS.contains(name);
     }
 
     /**

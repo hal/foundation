@@ -82,6 +82,15 @@ class MeterCatalogTest {
     }
 
     @Test
+    void sessionLimitIsAStaticValue() {
+        MeterCatalog.Curated curated = MeterCatalog.curate(meters(gauge("undertow.max.active.sessions", -1)));
+
+        assertEquals(List.of(), curated.cards());
+        assertEquals(List.of("undertow.max.active.sessions"), names(curated.statics()));
+        assertTrue(MeterCatalog.isStatic("undertow.max.active.sessions"));
+    }
+
+    @Test
     void duplicateStaticMeterIsHidden() {
         MeterCatalog.Curated curated = MeterCatalog.curate(meters(
                 gauge("cpu_available_processors", 10),
