@@ -83,7 +83,8 @@ final class DetailChart implements IsElement<HTMLElement> {
     private static final int PADDING_TOP = 20;
     private static final int PADDING_RIGHT = 30;
     private static final int PADDING_BOTTOM = 50;
-    private static final int PADDING_BOTTOM_LEGEND = 110;
+    /** Room for the x-axis and one legend row; the chart grows by the height of further rows (legendAllowWrap). */
+    private static final int PADDING_BOTTOM_LEGEND = 80;
     private static final int PADDING_LEFT = 90;
     private static final int BAR_DOMAIN_PADDING = 60;
     private static final String DASH = "3,3";
@@ -114,7 +115,8 @@ final class DetailChart implements IsElement<HTMLElement> {
         this.labels = List.of();
         this.root = div()
                 .add(caption = div().css(util("mb-sm")).element())
-                .add(chartHolder = div().style("height", HEIGHT + "px").element())
+                // min-height: the chart grows by the extra height of a wrapped legend (legendAllowWrap)
+                .add(chartHolder = div().style("min-height", HEIGHT + "px").element())
                 .add(percentiles = div().css(util("mt-md")).element())
                 .element();
         update(meter, meters);
