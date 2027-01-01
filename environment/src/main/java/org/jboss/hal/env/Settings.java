@@ -226,9 +226,12 @@ public class Settings {
             return defaultValue;
         }
 
-        /** Splits the value on the pipe character ({@code |}) and returns the parts as a set. */
+        /**
+         * Splits the value on the pipe character ({@code |}) and returns the parts as a set. Returns an empty set if the
+         * value is {@code null} or not {@linkplain #defined() defined}.
+         */
         public Set<String> asSet() {
-            if (value != null) {
+            if (value != null && defined()) {
                 String[] values = value.split(SEPARATOR_REGEX);
                 return new HashSet<>(asList(values));
             }

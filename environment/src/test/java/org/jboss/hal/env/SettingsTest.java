@@ -16,10 +16,12 @@
 package org.jboss.hal.env;
 
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class SettingsTest {
 
@@ -47,5 +49,23 @@ class SettingsTest {
     @Test
     void removesDuplicates() {
         assertEquals(List.of("en"), Settings.localeCandidates("en", "en"));
+    }
+
+    // ------------------------------------------------------ unset values
+
+    @Test
+    void unsetValueIsAnEmptySet() {
+        Settings.Value value = new Settings().get(Settings.Key.RUN_AS);
+
+        assertFalse(value.defined());
+        assertEquals(Set.of(), value.asSet());
+    }
+
+    @Test
+    void unsetValueFallsBackForOtherConversions() {
+        Settings.Value value = new Settings().get(Settings.Key.MODEL_GRAPH_PORT);
+
+        assertFalse(value.asBoolean());
+        assertEquals(42, value.asInt(42));
     }
 }
