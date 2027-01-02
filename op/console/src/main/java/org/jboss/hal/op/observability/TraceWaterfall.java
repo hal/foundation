@@ -32,6 +32,7 @@ import org.patternfly.component.table.Table;
 import org.patternfly.component.table.Tbody;
 import org.patternfly.component.table.Td;
 import org.patternfly.component.table.Th;
+import org.patternfly.component.table.TitleCell;
 import org.patternfly.component.table.Tr;
 import org.patternfly.core.Aria;
 
@@ -46,6 +47,7 @@ import static org.jboss.hal.op.observability.ObservabilityMessages.observability
 import static org.jboss.hal.resources.HalClasses.halComponent;
 import static org.jboss.hal.resources.HalClasses.halModifier;
 import static org.patternfly.component.SelectionMode.single;
+import static org.patternfly.component.label.Label.label;
 import static org.patternfly.component.list.DescriptionList.descriptionList;
 import static org.patternfly.component.list.DescriptionListDescription.descriptionListDescription;
 import static org.patternfly.component.list.DescriptionListGroup.descriptionListGroup;
@@ -79,6 +81,16 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
     private static final double PERCENT = 100;
     /** Spans ending after this fraction of the trace show their duration before the bar instead of after it. */
     private static final double DURATION_BEFORE_THRESHOLD = 0.8;
+    /**
+     * PatternFly indents tree table rows up to this {@code aria-level} only. Deeper rows keep the indent of this level and
+     * show their level in a label, so deep traces don't crowd out the timing column.
+     */
+    private static final int MAX_INDENTED_LEVEL = 10;
+    private static final String TREE_VIEW_INDENT = "--pf-v6-c-table__tree-view-main--PaddingInlineStart";
+    private static final String TREE_VIEW_GRID_INDENT = "--pf-v6-c-table--m-tree-view-grid__tbody--cell--PaddingInlineStart";
+    /** The indent PatternFly's tree table uses for {@link #MAX_INDENTED_LEVEL}. */
+    private static final String MAX_INDENT = "calc(var(--pf-v6-c-table__tree-view-main--nested-indent--base) * "
+            + (MAX_INDENTED_LEVEL - 1) + " + var(--pf-v6-c-table__tree-view-main--indent--base))";
 
     private final Trace trace;
     private final List<Tr> parentRows;
@@ -130,31 +142,32 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
 
     // ------------------------------------------------------ rows
 
-    /**
-     * One row per span: the tree from the top-level spans, then any span not reachable from them (a parent cycle) as an
-     * additional top-level row, as in {@link Trace#spans()}.
-     */
     private Tbody rows() {
         Tbody tbody = tbody();
         Set<String> rendered = new HashSet<>();
         for (Span span : trace.topLevel()) {
-            tbody.addRow(row(span, rendered));
+            tbody.addRow(row(span, 1, rendered));
         }
         for (Span span : trace.spans()) {
             if (!rendered.contains(span.spanId())) {
-                tbody.addRow(row(span, rendered));
+                tbody.addRow(row(span, 1, rendered));
             }
         }
         return tbody;
     }
 
-    private Tr row(Span span, Set<String> rendered) {
+    private Tr row(Span span, int level, Set<String> rendered) {
         rendered.add(span.spanId());
+        TitleCell title = titleCell().text(span.name());
         Tr tr = tr(span.spanId())
                 .store(SPAN_KEY, span)
                 .clickable()
-                .addTitleCell(titleCell().text(span.name()))
+                .addTitleCell(title)
                 .addItem(timingTd(span));
+        if (level > MAX_INDENTED_LEVEL) {
+            tr.style(TREE_VIEW_INDENT, MAX_INDENT).style(TREE_VIEW_GRID_INDENT, MAX_INDENT);
+            title.add(label(observabilityMsg().spanLevel(level)).compact().css(util("ml-sm")));
+        }
         if (span.spanId().equals(trace.root().spanId())) {
             rootRow = tr;
         }
@@ -162,7 +175,7 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
         List<Tr> children = new ArrayList<>();
         for (Span child : trace.children(span)) {
             if (!rendered.contains(child.spanId())) {
-                children.add(row(child, rendered));
+                children.add(row(child, level + 1, rendered));
             }
         }
         if (!children.isEmpty()) {
@@ -172,6 +185,7 @@ final class TraceWaterfall implements IsElement<HTMLElement>, Attachable {
         }
         return tr;
     }
+
 
     // ------------------------------------------------------ timing
 
