@@ -201,9 +201,6 @@
                         <environment.stability>${environment.stability}</environment.stability>
                     </defines>
                     <initialScriptFilename>console.js</initialScriptFilename>
-                    <translationsFile>
-                        <auto>true</auto>
-                    </translationsFile>
                     <webappDirectory>${project.build.directory}/console</webappDirectory>
                 </configuration>
                 <executions>
