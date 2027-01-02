@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MeterCatalog;
 import org.jboss.hal.model.observability.MetricSample;
 import org.jboss.hal.model.observability.MetricSource;
 import org.jboss.hal.model.observability.MetricUnit;
@@ -90,7 +91,7 @@ import org.jboss.hal.model.observability.Series;
  *     instead of the number of series. Ratios, durations and unitless meters (the server sends no unit for some Micrometer
  *     meters, so they might not add up) are not stacked; neither are counters, for now.
  *     Examples: {@code jvm.thread.count} (OpenTelemetry), {@code jvm.threads.states} (Micrometer).</li>
- *     <li><strong>Constant meters</strong> ({@link #constant()}): meters in {@link #CONSTANTS} never change (CPU counts,
+ *     <li><strong>Constant meters</strong> ({@link #constant()}): {@linkplain MeterCatalog#isStatic(String) static meters} never change (CPU counts,
  *     pool sizes, limits) or only count up ({@code jvm_uptime}). A sparkline of them is a flat or straight line without
  *     information, so the card shows only the value. The other rules still apply, e.g. a multi-series constant shows the
  *     total. Values that are flat over the window are <em>not</em> enough: {@code io.queue.size} sits at 0 until it
@@ -152,15 +153,17 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
             Map.entry("jvm.classes.unloaded", "classes"),
             Map.entry("jvm.threads.started", "threads"),
             Map.entry("undertow.request.count", "{request}"),
-            Map.entry("undertow.error.count", "{error}"));
+            Map.entry("undertow.error.count", "{error}"),
+            Map.entry("undertow.total.request.time", "seconds"),
+            Map.entry("undertow.sessions.created", "{session}"),
+            Map.entry("undertow.rejected.sessions", "{session}"),
+            Map.entry("undertow.expired.sessions", "{session}"),
+            Map.entry("undertow.active.sessions", "{session}"),
+            Map.entry("undertow.highest.session.count", "{session}"),
+            Map.entry("undertow.max.active.sessions", "{session}"));
 
     /** Gauges that only count up and are charted as counters (rule 2). */
     static final Set<String> CUMULATIVE = Set.of("cpu_process_cpu_time");
-
-    /** Meters whose values never change or only count up, shown without a chart (rule 8). */
-    static final Set<String> CONSTANTS = Set.of("jvm.cpu.count", "system.cpu.count", "cpu_available_processors",
-            "io.max.pool.size", "io.core.pool.size", "memory_max_heap", "memory_max_nonheap", "jvm.gc.max.data.size",
-            "jvm.memory.limit", "jvm.memory.max", "jvm_uptime");
 
     /** Meters with a limit in another meter of the same source (rule 9). */
     static final Map<UsedMeter, Limit> LIMITS = Map.of(
@@ -189,7 +192,7 @@ record ChartPlan(ChartKind kind, MetricUnit unit, boolean histogram, boolean sta
         ChartKind kind = kind(meter);
         MetricUnit unit = unit(meter);
         boolean stacked = stacked(meter, kind, unit);
-        return new ChartPlan(kind, unit, hasBoundedBuckets(meter), stacked, CONSTANTS.contains(meter.name()),
+        return new ChartPlan(kind, unit, hasBoundedBuckets(meter), stacked, MeterCatalog.isStatic(meter.name()),
                 LIMITS.get(new UsedMeter(meter.name(), meter.source())), meter.series().size() > 1 && !stacked);
     }
 

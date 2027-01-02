@@ -27,6 +27,7 @@ import org.jboss.hal.dmr.dispatch.Dispatcher;
 import org.jboss.hal.meta.AddressTemplate;
 import org.jboss.hal.meta.MetadataRepository;
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MeterCatalog;
 import org.jboss.hal.model.observability.Meters;
 import org.jboss.hal.model.observability.MetricSample;
 import org.jboss.hal.model.observability.MetricSource;
@@ -82,7 +83,10 @@ public class TelemetryClient {
                 .then(result -> Promise.resolve(result.asList().stream().map(ModelNode::asString).sorted().collect(toList())));
     }
 
-    /** Reads the recent metrics for the scope and source of the filter and groups them into meters. */
+    /**
+     * Reads the recent metrics for the scope and source of the filter and groups them into meters; counters of time spent
+     * become timers of the mean time per event ({@link MeterCatalog#withMeans(List)}).
+     */
     Promise<List<Meter>> metrics(ObservabilityFilter filter) {
         Operation.Builder builder = new Operation.Builder(TEMPLATE.resolve(), READ_TELEMETRY)
                 .param(SIGNAL, METRICS)
@@ -95,7 +99,7 @@ public class TelemetryClient {
         }
         return dispatcher.execute(builder.build(), false).then(result -> {
             List<MetricSample> samples = result.get(SAMPLES).asList().stream().map(MetricSample::new).collect(toList());
-            return Promise.resolve(Meters.of(samples));
+            return Promise.resolve(MeterCatalog.withMeans(Meters.of(samples)));
         });
     }
 

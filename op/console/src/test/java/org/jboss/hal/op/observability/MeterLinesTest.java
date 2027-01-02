@@ -21,6 +21,9 @@ import java.util.List;
 import org.jboss.hal.dmr.ModelNode;
 import org.jboss.hal.model.observability.Bucket;
 import org.jboss.hal.model.observability.Meter;
+import org.jboss.hal.model.observability.MeterCatalog;
+import org.jboss.hal.model.observability.Meters;
+import org.jboss.hal.model.observability.MetricSample;
 import org.jboss.hal.model.observability.MetricUnit.Category;
 import org.jboss.hal.model.observability.Reading;
 import org.junit.jupiter.api.Test;
@@ -219,6 +222,25 @@ class MeterLinesTest {
         assertTrue(MeterLines.detail(meter(with(sample("d", "micrometer", "GAUGE", "value", 1, 1), "discrete", true)))
                 .get(0).step());
         assertFalse(MeterLines.detail(meter(sample("d", "micrometer", "GAUGE", "value", 1, 1))).get(0).step());
+    }
+
+    @Test
+    void pairedTimeCounterSparklineIsMeanTimePerRequest() {
+        Meter time = MeterCatalog.withMeans(Meters.of(List.of(
+                new MetricSample(sample("undertow.request.count", "micrometer", "COUNTER", "count", 1000, 10)),
+                new MetricSample(sample("undertow.request.count", "micrometer", "COUNTER", "count", 6000, 20)),
+                new MetricSample(sample("undertow.total.request.time", "micrometer", "COUNTER", "count", 1000, 0.1)),
+                new MetricSample(sample("undertow.total.request.time", "micrometer", "COUNTER", "count", 6000, 0.4)))))
+                .get(1);
+        ChartPlan plan = ChartPlan.of(time);
+
+        assertEquals("undertow.total.request.time", time.name());
+        assertFalse(plan.rate());
+        assertEquals(Category.DURATION, plan.unit().category());
+        List<Reading> means = MeterLines.sparkline(time).get(0).readings();
+        assertEquals(1, means.size());
+        assertEquals(6000, means.get(0).time());
+        assertEquals(0.03, means.get(0).value(), 1e-9);
     }
 
     private static org.jboss.hal.model.observability.Meter timer() {

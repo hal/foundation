@@ -190,6 +190,39 @@ class ChartPlanTest {
     }
 
     @Test
+    void undertowSessionCountersCountSessions() {
+        for (String name : List.of("undertow.sessions.created", "undertow.rejected.sessions", "undertow.expired.sessions")) {
+            MetricUnit unit = ChartPlan.of(meter(sample(name, "micrometer", "COUNTER", "count", 1, 5))).unit();
+            assertEquals(Category.COUNT, unit.category(), name);
+            assertEquals("sessions", unit.label(0), name);
+        }
+    }
+
+    @Test
+    void undertowSessionGaugesCountSessions() {
+        for (String name : List.of("undertow.active.sessions", "undertow.highest.session.count",
+                "undertow.max.active.sessions")) {
+            MetricUnit unit = ChartPlan.of(meter(sample(name, "micrometer", "GAUGE", "value", 1, 5))).unit();
+            assertEquals(Category.COUNT, unit.category(), name);
+            assertEquals("sessions", unit.label(0), name);
+        }
+    }
+
+    @Test
+    void staticMetersAreConstant() {
+        assertTrue(ChartPlan.of(meter(sample("undertow.max.active.sessions", "micrometer", "GAUGE", "value", 1, -1)))
+                .constant());
+    }
+
+    @Test
+    void undertowTotalRequestTimeIsInSeconds() {
+        MetricUnit unit = ChartPlan.of(meter(sample("undertow.total.request.time", "micrometer", "COUNTER", "count", 1, 5)))
+                .unit();
+        assertEquals(Category.DURATION, unit.category());
+        assertEquals(1.0, unit.factor());
+    }
+
+    @Test
     void curatedUnitOnlyForMicrometer() {
         assertEquals(Category.UNITLESS, ChartPlan.of(meter(
                 sample("process.cpu.time", "opentelemetry", "COUNTER", "sum", 1, 5))).unit().category());

@@ -17,6 +17,7 @@ package org.jboss.hal.model.observability;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
@@ -25,8 +26,9 @@ import java.util.Set;
 import static java.util.Map.entry;
 
 /**
- * Sorts meters by a curated list of well-known names into live meters (shown as cards), static values (fixed while the JVM
- * runs) and hidden meters (duplicates and SDK internals). All methods are pure.
+ * Curated knowledge of well-known meter names: sorts meters into live meters (shown as cards), static values (fixed while the
+ * JVM runs) and hidden meters (duplicates and SDK internals), and pairs counters of time spent with the counters of the
+ * timed events. All methods are pure.
  */
 public final class MeterCatalog {
 
@@ -59,10 +61,21 @@ public final class MeterCatalog {
             "jvm_uptime",
             "memory_max_heap",
             "memory_max_nonheap",
-            "system.cpu.count");
+            "system.cpu.count",
+            "undertow.max.active.sessions");
+
+    /**
+     * Micrometer counters of time spent (the server sends them without statistic {@code total}) mapped to the counters of
+     * the events they time. The series of both meters have the same attributes.
+     */
+    static final Map<String, String> EVENT_COUNTS = Map.of(
+            "undertow.processing.time", "undertow.request.count",
+            "undertow.total.request.time", "undertow.request.count");
 
     /** Meters of the OpenTelemetry SDK about itself. */
     private static final String INTERNAL_PREFIX = "otel.sdk.";
+    private static final String COUNT = "count";
+    private static final String TOTAL = "total";
     private static final String VALUE = "value";
 
     /**
@@ -89,10 +102,15 @@ public final class MeterCatalog {
         List<Meter> statics = new ArrayList<>();
         for (Meter meter : meters) {
             if (!hidden(meter, present)) {
-                (STATICS.contains(meter.name()) ? statics : cards).add(meter);
+                (isStatic(meter.name()) ? statics : cards).add(meter);
             }
         }
         return new Curated(cards, statics);
+    }
+
+    /** Whether the values of the meter are fixed while the JVM runs (hardware, limits and configured sizes). */
+    public static boolean isStatic(String name) {
+        return STATICS.contains(name);
     }
 
     /**
@@ -113,6 +131,58 @@ public final class MeterCatalog {
             }
         }
         return found ? OptionalDouble.of(total) : OptionalDouble.empty();
+    }
+
+    /**
+     * Turns the counters of time spent ({@link #EVENT_COUNTS}) into timers, so that they're charted as the mean time per
+     * event instead of seconds per second: the time spent becomes statistic {@code total} and the count of the series of the
+     * event meter with the same attributes becomes statistic {@code count}. A counter stays as is if the event meter of the
+     * same source, or the event series of one of its series, is missing. The order of the meters is kept.
+     */
+    public static List<Meter> withMeans(List<Meter> meters) {
+        List<Meter> result = new ArrayList<>(meters.size());
+        for (Meter meter : meters) {
+            result.add(withMean(meter, meters));
+        }
+        return List.copyOf(result);
+    }
+
+    private static Meter withMean(Meter meter, List<Meter> meters) {
+        String eventName = EVENT_COUNTS.get(meter.name());
+        Meter events = eventName != null && meter.type() == MeterType.COUNTER ? find(meters, eventName, meter.source()) : null;
+        if (events == null) {
+            return meter;
+        }
+        List<Series> timed = new ArrayList<>(meter.series().size());
+        for (Series series : meter.series()) {
+            Series counts = find(events.series(), series.attributes());
+            if (counts == null) {
+                return meter;
+            }
+            Map<String, List<Reading>> readings = new LinkedHashMap<>();
+            readings.put(TOTAL, series.readings(COUNT));
+            readings.put(COUNT, counts.readings(COUNT));
+            timed.add(series.withReadings(readings));
+        }
+        return new Meter(meter.name(), meter.source(), MeterType.TIMER, meter.temporality(), meter.unit(), timed);
+    }
+
+    private static Meter find(List<Meter> meters, String name, MetricSource source) {
+        for (Meter meter : meters) {
+            if (meter.name().equals(name) && meter.source() == source && meter.type() == MeterType.COUNTER) {
+                return meter;
+            }
+        }
+        return null;
+    }
+
+    private static Series find(List<Series> series, Map<String, String> attributes) {
+        for (Series candidate : series) {
+            if (candidate.attributes().equals(attributes)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private static boolean hidden(Meter meter, Set<String> present) {
