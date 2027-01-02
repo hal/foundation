@@ -137,7 +137,81 @@ class MeterCatalogTest {
         assertTrue(MeterCatalog.total(meter).isEmpty());
     }
 
+    @Test
+    void timeCounterBecomesTimerWithRequestCounts() {
+        List<Meter> meters = MeterCatalog.withMeans(Meters.of(List.of(
+                counter("undertow.total.request.time", 1000, 0.1, "name", "servlet"),
+                counter("undertow.total.request.time", 6000, 0.4, "name", "servlet"),
+                counter("undertow.request.count", 1000, 10, "name", "servlet"),
+                counter("undertow.request.count", 6000, 20, "name", "servlet"))));
+
+        Meter time = meter(meters, "undertow.total.request.time");
+        assertEquals(MeterType.TIMER, time.type());
+        Series series = time.series().get(0);
+        assertEquals(List.of(new Reading(1000, 0.1, -1), new Reading(6000, 0.4, -1)), series.readings("total"));
+        assertEquals(List.of(new Reading(1000, 10, -1), new Reading(6000, 20, -1)), series.readings("count"));
+        assertEquals(2, series.samples().size());
+        assertEquals(MeterType.COUNTER, meter(meters, "undertow.request.count").type());
+    }
+
+    @Test
+    void processingTimeIsPairedWithRequestCount() {
+        List<Meter> meters = MeterCatalog.withMeans(Meters.of(List.of(
+                counter("undertow.processing.time", 1000, 0.1, "name", "default"),
+                counter("undertow.request.count", 1000, 10, "name", "default"))));
+
+        assertEquals(MeterType.TIMER, meter(meters, "undertow.processing.time").type());
+    }
+
+    @Test
+    void seriesArePairedByAllAttributes() {
+        List<Meter> meters = MeterCatalog.withMeans(Meters.of(List.of(
+                counter("undertow.total.request.time", 1000, 0.1, "name", "a"),
+                counter("undertow.total.request.time", 1000, 0.2, "name", "b"),
+                counter("undertow.request.count", 1000, 20, "name", "b"),
+                counter("undertow.request.count", 1000, 10, "name", "a"))));
+
+        List<Series> series = meter(meters, "undertow.total.request.time").series();
+        assertEquals(List.of(new Reading(1000, 10, -1)), series.get(0).readings("count"));
+        assertEquals(List.of(new Reading(1000, 20, -1)), series.get(1).readings("count"));
+    }
+
+    @Test
+    void timeCounterWithoutRequestCountStaysACounter() {
+        List<Meter> meters = MeterCatalog.withMeans(Meters.of(List.of(
+                counter("undertow.total.request.time", 1000, 0.1, "name", "servlet"))));
+
+        assertEquals(MeterType.COUNTER, meters.get(0).type());
+    }
+
+    @Test
+    void timeCounterStaysACounterIfASeriesHasNoRequestCount() {
+        List<Meter> meters = MeterCatalog.withMeans(Meters.of(List.of(
+                counter("undertow.total.request.time", 1000, 0.1, "name", "a"),
+                counter("undertow.total.request.time", 1000, 0.2, "name", "b"),
+                counter("undertow.request.count", 1000, 10, "name", "a"))));
+
+        assertEquals(MeterType.COUNTER, meter(meters, "undertow.total.request.time").type());
+    }
+
+    @Test
+    void requestCountOfAnotherSourceIsIgnored() {
+        List<Meter> meters = MeterCatalog.withMeans(Meters.of(List.of(
+                counter("undertow.total.request.time", 1000, 0.1, "name", "servlet"),
+                sample("undertow.request.count", "opentelemetry", "COUNTER", "count", 1000, 10, "name", "servlet"))));
+
+        assertEquals(MeterType.COUNTER, meter(meters, "undertow.total.request.time").type());
+    }
+
     // ------------------------------------------------------ helper
+
+    private static Samples.TestSample counter(String name, long timestamp, double value, String... attributes) {
+        return sample(name, "micrometer", "COUNTER", "count", timestamp, value, attributes);
+    }
+
+    private static Meter meter(List<Meter> meters, String name) {
+        return meters.stream().filter(meter -> meter.name().equals(name)).findFirst().orElseThrow();
+    }
 
     private static Samples.TestSample gauge(String name, double value) {
         return sample(name, "micrometer", "GAUGE", "value", 1000, value);

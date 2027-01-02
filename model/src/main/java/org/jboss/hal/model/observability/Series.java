@@ -58,6 +58,19 @@ public final class Series {
         this.discrete = builder.latest != null && builder.latest.discrete();
     }
 
+    private Series(Series source, Map<String, List<Reading>> readings) {
+        this.attributes = source.attributes;
+        this.label = source.label;
+        Map<String, List<Reading>> statistics = new LinkedHashMap<>();
+        readings.forEach((statistic, list) -> statistics.put(statistic, List.copyOf(list)));
+        this.readings = Collections.unmodifiableMap(statistics);
+        this.percentileReadings = source.percentileReadings;
+        this.samples = source.samples;
+        this.latestBuckets = source.latestBuckets;
+        this.latestPercentiles = source.latestPercentiles;
+        this.discrete = source.discrete;
+    }
+
     private static List<Reading> frozen(List<Reading> readings, boolean unordered) {
         if (unordered) {
             readings.sort(BY_TIME);
@@ -115,6 +128,14 @@ public final class Series {
     /** The raw samples in reply order. */
     public List<MetricSample> samples() {
         return samples;
+    }
+
+    /**
+     * A copy with other readings per statistic (time-ordered, in iteration order of the map); everything else, including
+     * the raw samples, stays the same.
+     */
+    Series withReadings(Map<String, List<Reading>> readings) {
+        return new Series(this, readings);
     }
 
     /** Collects the samples of one series; used by {@link Meters}. */
